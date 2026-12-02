@@ -1,0 +1,75 @@
+---
+/**
+ * Os takes, "sobras de estúdio" (plano §4.11, TAK-01, versão simples), dentro da banda em tinta.
+ * Os takes cortados vêm na ordem real, cada um num <del> com "Take cortado:" oculto (o riscado em
+ * geral não é anunciado), com a nota curta em itálico. O que ficou fecha a lista, destacado, e
+ * embaixo vêm "Ficou esse." com o critério e o contador, calculado da lista publicada.
+ *
+ * O risco é uma linha `aria-hidden` que se desenha (`scaleX`) quando o take passa do meio da tela
+ * (`view()`). Sem suporte ou com "reduzir movimento", tudo já vem riscado. Sem narrador neste
+ * bloco. Takes ilustrativos não levam o rótulo "sobras de estúdio" nem o contador: não são sobras. Com menos de 3 takes, o montador nem manda o bloco para cá (`temTakes`).
+ *
+ * No fim, a fórmula de crédito (D17, opção a): "Escrita, cortada e defendida por Igor Oliveira." e
+ * a direção de arte, tirada dos créditos do case. Só aparece onde a redação é só dele
+ * (src/lib/takes.ts); é o único lugar do site em que ela mora. Take da dupla sai marcado (TAK-03).
+ */
+import { encarte as copy } from '../../content/site';
+import { doisDigitos } from '../../lib/encarte';
+import { formulaDeCredito, type TakeItem } from '../../lib/takes';
+
+interface Props {
+  takes: {
+    itens: readonly TakeItem[];
+    ficou: string;
+    criterio?: string;
+    ilustrativo?: boolean | undefined;
+  };
+  credits?: readonly { role: string; name: string }[];
+}
+const { takes, credits = [] } = Astro.props;
+const riscados = takes.itens.length;
+const credito = formulaDeCredito(credits, takes);
+---
+<section class="takes" aria-labelledby="takes">
+  <div class="takes__cabeca">
+    <h2 class="titulo-secao" id="takes">{copy.takes}</h2>
+    {!takes.ilustrativo && <p class="rotulo-secao">{copy.takesRotulo}</p>}
+  </div>
+  {takes.ilustrativo && <p class="takes__criterio" data-takes-ilustrativo>{copy.takesIlustrativo}</p>}
+  <ol class="takes__lista">
+    {
+      takes.itens.map((t, i) => (
+        <li class="take">
+          <span class="take__num" aria-hidden="true">{doisDigitos(i + 1)}</span>
+          <span class="take__corpo">
+            <del class="take__texto">
+              <span class="sr-only">{copy.takeCortado}</span>
+              {t.texto}
+              <span class="risco" aria-hidden="true" data-texto={t.texto} />
+            </del>
+            {t.autoria === 'dupla' && <span class="take__nota" data-take-dupla>{copy.takeDaDupla}</span>}
+            {t.nota && (
+              <span class="take__nota">{t.nota}</span>
+            )}
+          </span>
+        </li>
+      ))
+    }
+    <li class="take take--ficou">
+      <span class="take__num" aria-hidden="true">{doisDigitos(riscados + 1)}</span>
+      <span class="take__corpo">
+        <strong class="take__texto">
+          <span class="sr-only">{copy.takeFicou}</span>
+          {takes.ficou}
+          <span class="circulo" aria-hidden="true" />
+        </strong>
+      </span>
+    </li>
+  </ol>
+  <p class="takes__criterio">
+    <strong>{copy.ficouEsse}</strong>
+    {takes.criterio ?? copy.takesCriterio}
+  </p>
+  {!takes.ilustrativo && <p class="takes__contador">{copy.takesContador(riscados)}</p>}
+  {credito && <p class="takes__formula" data-formula>{credito.formula}{credito.arte && ` ${credito.arte}`}</p>}
+</section>

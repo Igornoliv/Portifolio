@@ -1,0 +1,155 @@
+/*
+ * Movimento com propósito: só CSS + View Transitions, nenhuma biblioteca.
+ * Regra (plano §5.0): um momento grande por página; o resto fica quieto. Entre páginas, higiene.
+ * Tudo que se move está dentro de `no-preference`; `reduce` zera animações e transições.
+ * Só transform e opacity. Tempos e curvas vêm dos tokens --dur-* e --ease-* do @theme
+ * (global.css, MOV-00): aqui não entra milissegundo solto (tests/unit/onda5.test.ts).
+ * Cursor próprio: o site não tem (decisão da onda final, R8 das referências).
+ * Título que sobe ao entrar (title-in, data-animate): saiu (MOV-08 cortado, R7).
+ */
+
+/* Troca curta: de uma página para outra, sem cerimônia. É o que acontece em quase toda navegação. */
+@keyframes troca-sai {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes troca-entra {
+  from {
+    opacity: 0;
+  }
+}
+
+/* "Virar o disco" (MOV-03): só de um lado para o outro. Do A para o B gira para um lado... */
+@keyframes disc-out {
+  to {
+    transform: perspective(1400px) rotateY(-90deg);
+  }
+}
+@keyframes disc-in {
+  from {
+    transform: perspective(1400px) rotateY(90deg);
+  }
+}
+/* ...e do B de volta para o A, para o outro. */
+@keyframes disc-out-volta {
+  to {
+    transform: perspective(1400px) rotateY(90deg);
+  }
+}
+@keyframes disc-in-volta {
+  from {
+    transform: perspective(1400px) rotateY(-90deg);
+  }
+}
+
+/* Troca de faixa (Bloco 5): no mesmo lado, a faixa desliza na direção em que se anda. */
+@keyframes faixa-sai {
+  to {
+    opacity: 0;
+    transform: translateX(-3rem);
+  }
+}
+@keyframes faixa-entra {
+  from {
+    opacity: 0;
+    transform: translateX(3rem);
+  }
+}
+@keyframes faixa-sai-volta {
+  to {
+    opacity: 0;
+    transform: translateX(3rem);
+  }
+}
+@keyframes faixa-entra-volta {
+  from {
+    opacity: 0;
+    transform: translateX(-3rem);
+  }
+}
+
+html::view-transition {
+  background: var(--color-paper);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* O padrão: a página velha some e a nova aparece, juntas, em --dur-troca. Sem giro. */
+  ::view-transition-old(root) {
+    animation: troca-sai var(--dur-troca) var(--ease-acelera) both;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-new(root) {
+    animation: troca-entra var(--dur-troca) var(--ease-freia) both;
+    mix-blend-mode: normal;
+  }
+  /* A janela não muda de tamanho de uma página para a outra: sem a animação de grupo do navegador
+     (250 ms, invisível), a troca acaba quando a página nova termina de aparecer. */
+  ::view-transition-group(root) {
+    animation: none;
+  }
+
+  /*
+   * O giro. Cada página diz de que lado é (<html data-disco="A|B">, só nas faixas). Na troca,
+   * src/scripts/disco.ts compara o lado de saída com o de chegada e marca a página NOVA com
+   * data-vt (marcar a velha não adianta: o Astro troca os atributos do <html> junto com a página).
+   * Sai em --dur-sai e entra em --dur-entra: 400 ms no total.
+   */
+  html[data-vt='virar']::view-transition-old(root) {
+    animation: disc-out var(--dur-sai) var(--ease-acelera) both;
+  }
+  html[data-vt='virar']::view-transition-new(root) {
+    animation: disc-in var(--dur-entra) var(--ease-freia) var(--dur-sai) both;
+  }
+  html[data-vt='desvirar']::view-transition-old(root) {
+    animation: disc-out-volta var(--dur-sai) var(--ease-acelera) both;
+  }
+  html[data-vt='desvirar']::view-transition-new(root) {
+    animation: disc-in-volta var(--dur-entra) var(--ease-freia) var(--dur-sai) both;
+  }
+
+  html[data-vt='proxima']::view-transition-old(root) {
+    animation: faixa-sai var(--dur-troca) var(--ease-acelera) both;
+  }
+  html[data-vt='proxima']::view-transition-new(root) {
+    animation: faixa-entra var(--dur-ui) var(--ease-freia) both;
+  }
+  html[data-vt='anterior']::view-transition-old(root) {
+    animation: faixa-sai-volta var(--dur-troca) var(--ease-acelera) both;
+  }
+  html[data-vt='anterior']::view-transition-new(root) {
+    animation: faixa-entra-volta var(--dur-ui) var(--ease-freia) both;
+  }
+
+  /*
+   * Barra de faixas (transition:name="faixas"): de faixa para faixa ela fica parada (o Astro tira
+   * a animação), também quando o disco vira. Entrando ou saindo das faixas, só existe de um lado
+   * (:only-child) e acompanha a troca curta. Fica aqui, e não no estilo do Astro, porque este CSS
+   * está em todas as páginas e vale também quando a página nova não tem barra.
+   * O cabeçalho (transition:name="cabecalho") fica parado sempre: quem cuida é o Astro
+   * (transition:animate="none", no Header.astro).
+   */
+  ::view-transition-old(faixas):only-child {
+    animation: troca-sai var(--dur-troca) var(--ease-acelera) both;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-new(faixas):only-child {
+    animation: troca-entra var(--dur-troca) var(--ease-freia) both;
+    mix-blend-mode: normal;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition-duration: 0s !important;
+    scroll-behavior: auto !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

@@ -1,0 +1,61 @@
+---
+/**
+ * Vídeo curto em loop (ex-GIF, `video.tipo: 'loop'`), spec §4.3 (WCAG 2.2.2).
+ * Sem JS: controles nativos, parado no pôster, nada toca sozinho (sem `autoplay`).
+ * Com JS (src/scripts/video-curto.ts): tira os controles, mostra o botão Pausar/Tocar de 44 px e
+ * largura fixa, e toca só com metade do vídeo na tela. Os bytes só descem quando ele toca
+ * (`preload="none"`). Fica dentro da `.moldura` da peça: o botão é irmão do quadro.
+ */
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
+import { encarte as copy } from '../../content/site';
+
+interface Props {
+  /** O pôster (o `src` da peça). */
+  src: ImageMetadata;
+  alt: string;
+  mp4: string;
+  webm: string;
+}
+const { src, alt, mp4, webm } = Astro.props;
+const poster = await getImage({ src, format: 'webp', width: Math.min(src.width, 1280) });
+---
+<div class="quadro quadro--video">
+  <video
+    data-loop
+    muted
+    loop
+    playsinline
+    controls
+    preload="none"
+    poster={poster.src}
+    width={src.width}
+    height={src.height}
+    aria-label={alt}
+  >
+    <source src={webm} type="video/webm" />
+    <source src={mp4} type="video/mp4" />
+  </video>
+</div>
+<button
+  type="button"
+  class="pausar"
+  data-pausar
+  data-estado="parado"
+  data-rotulo-pausar={copy.pausar}
+  data-rotulo-tocar={copy.tocar}
+  hidden
+>
+  <svg class="pausar__icone pausar__icone--pausar" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
+    <rect x="3" y="2" width="3.5" height="12" fill="currentColor"></rect>
+    <rect x="9.5" y="2" width="3.5" height="12" fill="currentColor"></rect>
+  </svg>
+  <svg class="pausar__icone pausar__icone--tocar" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
+    <path d="M4 2l10 6-10 6z" fill="currentColor"></path>
+  </svg>
+  <span data-texto>{copy.tocar}</span>
+</button>
+
+<script>
+  import '../../scripts/video-curto';
+</script>

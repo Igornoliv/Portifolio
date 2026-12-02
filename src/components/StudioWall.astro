@@ -1,0 +1,35 @@
+---
+/**
+ * "Já foi ao ar" (HOM-11): o trabalho de mercado na home, logo depois dos dois lados. Só texto,
+ * vindo da coleção `sessoes` (CON-19): período, função e categoria. Sem autorização das casas
+ * (D11), nenhuma marca, nenhum logo, nenhuma amostra e nenhum número de alcance. A contagem é
+ * calculada. O link leva às sessões do Sobre.
+ */
+import { getCollection } from 'astro:content';
+import { home } from '../content/site';
+import { linhaDaSessao, periodoDaSessao, resumoDasSessoes } from '../lib/sessoes';
+
+const sessoes = (await getCollection('sessoes')).map((s) => s.data).sort((a, b) => a.order - b.order);
+---
+{/* BASE-09: sem sessão, a seção não aparece. */}
+{
+  sessoes.length > 0 && (
+    <section id="ja-foi-ao-ar" aria-labelledby="ja-foi" class="ja-foi scroll-mt-4" data-ja-foi>
+      <div>
+        <h2 id="ja-foi" data-ui class="font-display text-4xl uppercase leading-none md:text-5xl">{home.jaFoiAoAr}</h2>
+        <p class="mt-3 text-micro uppercase" data-ja-foi-conta>{resumoDasSessoes(sessoes)}</p>
+        <a href="/sobre/#sessoes" data-ui class="mt-2 inline-flex min-h-11 items-center text-rotulo font-bold uppercase underline underline-offset-4">
+          <span>{home.sobreOIgor}<span aria-hidden="true">&nbsp;→</span></span>
+        </a>
+      </div>
+      <ul class="ja-foi__lista">
+        {sessoes.map((s) => (
+          <li>
+            <span class="ja-foi__periodo">{periodoDaSessao(s)}</span>
+            <span>{linhaDaSessao(s)}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}

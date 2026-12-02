@@ -1,0 +1,13 @@
+# Crítica fictícia da fixture (só no build de teste, PORTFOLIO_FIXTURES=1).
+# Dois autores diferentes, de propósito: é o ramo "frase a frase" do bloco Crítica.
+case: "faixa-de-teste-16"
+itens:
+  - texto: "Frase de crítica fictícia, escrita só para o teste."
+    autor: "Pessoa Fictícia Um"
+    papel: "jurada de teste"
+    contexto: "Júri fictício do teste"
+    fonte: "júri"
+  - texto: "Segunda frase de crítica, também fictícia, para medir a altura do bloco."
+    autor: "Pessoa Fictícia Dois"
+    contexto: "Júri fictício do teste"
+    fonte: "júri"

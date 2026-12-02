@@ -1,0 +1,66 @@
+---
+/**
+ * O quadro de uma peça (spec §4): a área da imagem, que reserva a proporção, corta o leve zoom
+ * (`overflow: clip`) e leva o anel de foco duplo por dentro.
+ * - Imagem: link para a versão grande (webp, até 2400 px), que o Ver de perto abre numa janela
+ *   com mouse e o toque abre direto. `data-astro-reload` e `data-astro-prefetch="false"`: o
+ *   ClientRouter não baixa a imagem como página nem a pré-carrega no hover.
+ * - Vídeo: `loop` (VideoCurto, com Pausar) ou `filme` (controles nativos). Vídeo não entra no Ver
+ *   de perto.
+ */
+import { Picture, getImage } from 'astro:assets';
+import { encarte as copy } from '../../content/site';
+import VideoCurto from './VideoCurto.astro';
+import Filme from './Filme.astro';
+import type { Carga, PecaDoCase } from './tipos';
+
+interface Props {
+  peca: PecaDoCase;
+  carga?: Carga;
+}
+const { peca: p, carga = 'lazy' } = Astro.props;
+
+const LARGURA_GRANDE = 2400;
+const grande = p.video
+  ? undefined
+  : await getImage({ src: p.src, format: 'webp', width: Math.min(p.w, LARGURA_GRANDE), quality: 80 });
+const gw = Math.min(p.w, LARGURA_GRANDE);
+const gh = Math.round(gw / p.r);
+// Texto dos selos para a janela do Ver de perto ("Simulado|Imagem com IA").
+const selos = [p.simulated && 'Simulado', p.ai && 'Imagem com IA'].filter(Boolean).join('|');
+---
+{
+  p.video ? (
+    p.video.tipo === 'filme' ? (
+      <Filme src={p.src} alt={p.alt} mp4={p.video.mp4} webm={p.video.webm} />
+    ) : (
+      <VideoCurto src={p.src} alt={p.alt} mp4={p.video.mp4} webm={p.video.webm} />
+    )
+  ) : (
+    <a
+      class="quadro"
+      href={grande!.src}
+      data-vdp
+      data-w={gw}
+      data-h={gh}
+      data-legenda={p.caption}
+      data-selo={selos || undefined}
+      data-astro-reload
+      data-astro-prefetch="false"
+    >
+      <span class="sr-only">{copy.verDePerto}</span>
+      <Picture
+        src={p.src}
+        alt={p.alt}
+        formats={['avif', 'webp']}
+        fallbackFormat="webp"
+        widths={p.larguras}
+        width={Math.max(...p.larguras)}
+        sizes={p.sizes}
+        loading={carga === 'lazy' ? 'lazy' : 'eager'}
+        fetchpriority={carga === 'alta' ? 'high' : undefined}
+        decoding="async"
+      />
+    </a>
+  )
+}

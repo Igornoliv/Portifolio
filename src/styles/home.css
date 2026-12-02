@@ -1,0 +1,251 @@
+/*
+ * Capa da home (HOM-01). Dois ecos do disco, e só: o rosa e o IGOR✳ gigante. O resto é do Igor:
+ * o bordão riscado e reescrito, a prova e por onde começar. Importado só pelo AlbumCover.astro.
+ *
+ * O bordão parado é o estado final (frase riscada, frase nova por cima). O risco e o sublinhado
+ * são curvas em SVG, esticadas na largura do texto. O gesto ao vivo (MOM-01) está no fim deste
+ * arquivo. Tamanhos sempre com rem somado ao vw, para crescer com o zoom.
+ */
+/* O logotipo é desenho (TC-03): um SVG que enche a largura da linha, com o ✳ ao lado, no alto.
+   Nada aqui é letra medida em vw. O teto de 58rem deixa o topo da A1 aparecer em 1440×900 (R3). */
+.capa-home__logo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 11%;
+  align-items: start;
+  gap: 1.2%;
+  width: min(100%, 58rem);
+}
+.capa-home__logo [data-mark] {
+  width: 100%;
+  height: auto;
+}
+
+/* A coluna da chamada é um contêiner: a letra nunca passa de 10cqi. Cada linha é um bloco e quebra
+   onde precisar (sem nowrap), em qualquer largura. */
+.bordao-coluna {
+  container-type: inline-size;
+}
+.bordao {
+  font-family: var(--font-display);
+  font-size: min(clamp(1.75rem, 0.9rem + 4vw, 3.5rem), 10cqi);
+  font-weight: 900;
+  line-height: var(--leading-titulo);
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+}
+.bordao__linha {
+  display: block;
+  text-wrap: balance;
+}
+/* O destaque (briefing de 30/11): vermelho-tinta (label-ink, 4,97:1 no paper) e o sublinhado de
+   caneta. Cor e traço juntos: o destaque não depende só da cor. */
+.bordao__destaque {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  margin-bottom: 0.14em;
+  color: var(--color-label-ink);
+}
+.bordao__destaque svg {
+  position: absolute;
+  left: -0.06em;
+  top: calc(100% - 0.13em);
+  width: calc(100% + 0.12em);
+  height: 0.2em;
+  overflow: visible;
+  pointer-events: none;
+}
+.bordao__destaque path {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 0.085em;
+  vector-effect: non-scaling-stroke;
+}
+/* Ao lado da prova a coluna é mais estreita: 7,3cqi mantém "Um Igor virou novela." numa linha só. */
+@media (min-width: 64rem) {
+  .bordao {
+    font-size: min(clamp(1.75rem, 0.9rem + 4vw, 3.5rem), 7.3cqi);
+  }
+}
+@media (forced-colors: active) {
+  .bordao__destaque {
+    text-decoration: underline;
+  }
+}
+
+/* A prova: um adesivo com o prêmio, parado. Fundo do adesivo, tinta por cima (5,10:1). */
+.prova {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--color-label);
+  color: var(--color-ink);
+  font: 700 var(--text-micro) / 1.3 var(--font-body);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.prova__premio {
+  font: 900 clamp(1.5rem, 1.1rem + 1.4vw, 2.5rem) / 0.9 var(--font-display);
+  letter-spacing: -0.01em;
+}
+.prova__onde {
+  max-width: 24em;
+  text-wrap: balance;
+}
+/* Tela larga: o adesivo sobe para o canto de cima da capa, à direita do IGOR✳, como adesivo de
+   capa de disco. O IGOR✳ para de crescer em 17rem e sobra espaço ao lado dele. */
+@media (min-width: 80rem) {
+  .prova {
+    position: absolute;
+    top: 3.5rem;
+    right: 0;
+    max-width: 16rem;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 0.875rem 1rem 1rem;
+  }
+}
+@media (hover: hover) {
+  .prova:hover .prova__faixa {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+@media (forced-colors: active) {
+  .prova {
+    outline: 1px solid;
+  }
+}
+
+/* A fala entre os lados (HOM-09): parada, lida pelo leitor de tela. */
+.fala-entre-lados {
+  margin-top: 4rem;
+}
+@media (min-width: 48rem) {
+  .fala-entre-lados {
+    margin-top: 5rem;
+  }
+}
+
+/* "Já foi ao ar" (HOM-11): só texto. Período, função e categoria; nenhum logo, nenhum número. */
+.ja-foi {
+  display: grid;
+  gap: 1.5rem 3rem;
+  margin-top: 5rem;
+  border-top: 4px solid var(--color-ink);
+  padding-top: 1.5rem;
+}
+.ja-foi__lista {
+  border-top: 1px solid var(--color-ink);
+}
+.ja-foi__lista li {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  gap: 0.25rem 1rem;
+  border-bottom: 1px solid var(--color-ink);
+  padding-block: 0.75rem;
+  font-size: var(--text-body);
+  line-height: 1.35;
+}
+.ja-foi__periodo {
+  font: 700 var(--text-rotulo) / 1.6 var(--font-body);
+  font-variant-numeric: tabular-nums;
+}
+@media (min-width: 64rem) {
+  .ja-foi {
+    grid-template-columns: 4fr 8fr;
+    margin-top: 5rem;
+  }
+}
+
+/*
+ * Faixas bônus (HOM-10): a frase em display (do tamanho de um h3 para cima); nome e marca em
+ * Archivo 700, pequenos; sem capa. Roteiro e spot saem em formato de roteiro (CASE-08): Courier
+ * Prime regular, 17 px, quem fala em negrito.
+ */
+.bonus__lista {
+  display: grid;
+  gap: 2.5rem 2rem;
+  margin-top: 1.75rem;
+}
+@media (min-width: 48rem) {
+  .bonus__lista {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.75rem 3rem;
+  }
+  /* Número ímpar: a última ocupa as duas colunas, em vez de ficar sozinha à esquerda. */
+  .bonus__lista > li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+.bonus__faixa {
+  border-top: 1px solid var(--color-ink);
+  padding-top: 0.75rem;
+}
+.bonus__cabeca {
+  font: 700 var(--text-rotulo) / 1.4 var(--font-body);
+  letter-spacing: 0.02em;
+}
+.bonus__cabeca h3 {
+  display: inline;
+  font: inherit;
+  letter-spacing: inherit;
+  overflow-wrap: normal;
+}
+.bonus__frases {
+  margin-top: 0.75rem;
+}
+.bonus__frases > li + li {
+  margin-top: 0.6em;
+}
+.bonus__frases {
+  font: 850 var(--text-h3) / var(--leading-titulo) var(--font-display);
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+}
+.bonus__roteiro {
+  margin-top: 0.875rem;
+  font: 400 var(--text-roteiro) / 1.5 var(--font-narrador);
+}
+.bonus__roteiro > li + li {
+  margin-top: 0.5rem;
+}
+.bonus__roteiro b {
+  font-weight: 700;
+}
+.bonus__credito {
+  margin-top: 0.875rem;
+  color: var(--color-ink-soft);
+  font: 500 var(--text-rotulo) / 1.45 var(--font-body);
+}
+.bonus__mais {
+  margin-top: 3rem;
+}
+.bonus__mais > summary {
+  display: inline-flex;
+  min-height: 2.75rem;
+  cursor: pointer;
+  align-items: center;
+  font: 700 var(--text-rotulo) / 1.4 var(--font-body);
+  letter-spacing: 0.06em;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  text-transform: uppercase;
+}
+
+/* Fim do disco na home (HOM-12): o mesmo bloco do fim da última faixa. Um fechamento só. */
+.fim-do-disco {
+  margin-top: 5rem;
+  border-top: 4px solid var(--color-ink);
+  padding-top: 2rem;
+}
+@media (min-width: 48rem) {
+  .fim-do-disco {
+    margin-top: 5rem;
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "name": "Igor Oliveira · Redator",
+  "short_name": "IGOR",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#E9B3C2",
+  "theme_color": "#E9B3C2",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

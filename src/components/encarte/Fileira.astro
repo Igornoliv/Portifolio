@@ -1,0 +1,28 @@
+---
+/**
+ * Módulo `fileira` (2 a 4 peças, spec §4):
+ * - desktop: justificada de borda a borda, todas com a mesma altura (`flex-grow` = proporção),
+ *   teto de 82svh; as peças abrem uma depois da outra (M1e);
+ * - celular `pilha` (todas horizontais): empilhadas de borda a borda;
+ * - celular `trilho`: rolagem lateral nativa com encaixe, dica, setas e balanço (M5).
+ * `--soma` (soma das proporções) vai no style, ao lado do `--r` de cada peça.
+ */
+import { encarte as copy } from '../../content/site';
+import Peca from './Peca.astro';
+import Dica from './Dica.astro';
+import type { ModuloFileira } from '../../lib/encarte';
+import type { ItemGaleria } from './tipos';
+
+interface Props {
+  m: ModuloFileira<ItemGaleria>;
+  total: number;
+}
+const { m, total } = Astro.props;
+const id = `trilho-${m.pecas[0]!.num}`;
+---
+<div data-modulo="fileira" data-celular={m.celular} style={`--soma:${m.soma.toFixed(4)}`}>
+  <div class="trilho" id={id} role="group" aria-label={copy.pecas(m.pecas.length)}>
+    {m.pecas.map((p) => <Peca peca={p} total={total} />)}
+  </div>
+  {m.celular === 'trilho' && <Dica alvo={id} />}
+</div>

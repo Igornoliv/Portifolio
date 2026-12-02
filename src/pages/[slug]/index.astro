@@ -1,0 +1,113 @@
+---
+/**
+ * Página de case: o encarte (spec-layout-movimento §1). Ordem do DOM = ordem do celular:
+ * cabeçalho (rótulo, h1 medido pela coluna, linha, linha de ficha e "A ideia" em uma linha; a
+ * peça principal; a cinta). No celular, "A ideia" vem antes da peça (R6) e some da cinta; no
+ * desktop ela fica só na cinta, ao lado do h1.
+ * fio + palco com a banda no meio, crítica, parede, créditos da faixa, o sentinel de leitura e a
+ * janela do Ver de perto. O card do fim (ProximaFaixa) e a barra (BarraFaixas) são da onda 1 e
+ * ficam como estavam.
+ */
+import Base from '../../layouts/Base.astro';
+import ProximaFaixa from '../../components/ProximaFaixa.astro';
+import BarraFaixas from '../../components/BarraFaixas.astro';
+import Sangria from '../../components/encarte/Sangria.astro';
+import Cinta from '../../components/encarte/Cinta.astro';
+import Encarte from '../../components/encarte/Encarte.astro';
+import Creditos from '../../components/encarte/Creditos.astro';
+import VerDePerto from '../../components/encarte/VerDePerto.astro';
+import { encarte as copy, faixas } from '../../content/site';
+import { criticasDoCase, getPublishedCases, getTrackNav, linhaPublica, nomePublico, type CaseEntry, type TrackNav } from '../../lib/cases';
+import type { CriticaItem } from '../../lib/criticas';
+import { montarEncarte } from '../../lib/encarte';
+import { capaNaPrimeiraTela, linhasDaFicha } from '../../lib/cabeca';
+import { breadcrumbJsonLd, caseJsonLd, tituloDaAba } from '../../lib/seo';
+import '../../styles/encarte.css';
+
+export async function getStaticPaths() {
+  const cases = await getPublishedCases();
+  return Promise.all(
+    cases.map(async (entry) => ({
+      params: { slug: entry.data.slug },
+      props: { entry, nav: await getTrackNav(entry.data.slug), criticas: await criticasDoCase(entry.data.slug) },
+    })),
+  );
+}
+
+interface Props {
+  entry: CaseEntry;
+  nav: TrackNav;
+  criticas: CriticaItem[];
+}
+const { entry, nav, criticas } = Astro.props;
+const c = entry.data;
+const e = montarEncarte(c);
+// Um nome só (BASE-05): o h1, a aba, o caminho e o JSON-LD dizem o mesmo que a capa-single e a barra.
+const nome = nomePublico(entry);
+const linha = linhaPublica(entry);
+
+// Linha de ficha (CASE-01): "papel · marca · ano", o rótulo por extenso e o reconhecimento.
+// O ano fica num <span> próprio: é um dado que se procura sozinho na página.
+const ficha = linhasDaFicha(c);
+const fichaResto = ficha.slice(1);
+// fetchpriority alto só se o topo da peça principal couber na primeira tela, nas duas telas de
+// referência (CASE-05); senão ela fica eager, sem prioridade.
+const carga = capaNaPrimeiraTela({ title: nome, tagline: linha, ficha, temCinta: !!c.cinta, ideia: c.cinta?.ideia }) ? 'alta' : 'eager';
+---
+<Base title={tituloDaAba(`${nav.current.code} · ${nome}`)} description={c.seoDescription}
+  jsonLd={[
+    caseJsonLd(entry),
+    breadcrumbJsonLd([
+      { name: 'Início', path: '/' },
+      { name: faixas.trabalhosH1, path: '/trabalhos/' },
+      { name: nome, path: `/${c.slug}/` },
+    ]),
+  ]}
+  faixas
+  disco={c.side}
+>
+  <article data-case data-ordem={c.order}>
+    <header class:list={['cabeca', { 'cabeca--cinta': !!c.cinta }]}>
+      <div class="cabeca__texto">
+        <p class="cabeca__micro">Lado {c.side} · Faixa {nav.current.code}</p>
+        <h1 data-cedilha={/ç/i.test(nome) ? '' : undefined} data-longa={nome.split(/\s+/).some((p) => p.length > 10) ? '' : undefined}>{nome}</h1>
+        {linha && <p class="cabeca__linha">{linha}</p>}
+        <p class="cabeca__ficha" data-ficha>
+          <span>{c.role}&nbsp;· {c.brand}&nbsp;· <span>{c.year}</span></span>
+          {/* Espaço inquebrável antes do ponto: nenhuma linha começa com "·". */}
+          {fichaResto.map((f) => <span>{f.replaceAll(' · ', '\u00a0· ')}</span>)}
+        </p>
+        {/* R6: no celular com altura, a ideia antes da peça. Em tela baixa e no desktop, o mesmo texto fica na cinta (encarte.css). */}
+        {c.cinta && <p class="cabeca__ideia" data-ideia-antes><span>{copy.ideia}</span> {c.cinta.ideia}</p>}
+      </div>
+      <Sangria tipo="principal" peca={e.principal} total={e.total} carga={carga} />
+      {c.cinta && <Cinta cinta={c.cinta} />}
+    </header>
+
+    <Encarte e={e} caso={c} criticas={criticas} />
+
+    <Creditos credits={c.credits} notaIa={c.semSeloIa && (c.coverAi || c.gallery.some((g) => g.ai))} />
+
+    <div data-read-sentinel data-slug={c.slug} aria-hidden="true" class="h-px"></div>
+
+    <VerDePerto />
+  </article>
+
+  <ProximaFaixa nav={nav} />
+  <BarraFaixas nav={nav} />
+</Base>
+
+<script>
+  import '../../scripts/read-complete';
+</script>
+
+<script>
+  // JS novo da onda dos cases, num arquivo só (orçamento da spec §6, conferido no orcamento-js.spec.ts):
+  // o Ver de perto e as setas do trilho e da panorâmica.
+  import '../../scripts/ver-de-perto';
+  // As setas do trilho e da panorâmica: em todo case (mesmo sem trilho), para a troca de faixa
+  // pelo ClientRouter não ligar ouvintes novos no meio do caminho. A única exceção é o vídeo curto
+  // (scripts/video-curto.ts, só nos cases com vídeo em loop, pelo orçamento de JS da spec §6): liga
+  // 3 ouvintes uma vez, na primeira faixa com vídeo. O aceite.spec.ts conta exatamente isso.
+  import '../../scripts/trilho';
+</script>

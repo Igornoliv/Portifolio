@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # O nome do job ("ci") é o check obrigatório no ruleset da main.
+  ci:
+    name: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Instalar dependências
+        run: pnpm install --frozen-lockfile
+
+      - name: Tipos e Astro check
+        run: pnpm check
+
+      - name: Build
+        run: pnpm build
+
+      - name: Testes unitários
+        run: pnpm test
+
+      - name: Instalar Chromium do Playwright
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Instalar ffmpeg (metadados dos vídeos)
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Testes e2e
+        run: pnpm e2e
+
+      - name: Links internos quebrados (lychee, offline, sobre dist/)
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: >-
+            --offline --no-progress --root-dir "${{ github.workspace }}/dist"
+            './dist/**/*.html'
+          fail: true
+
+      - name: Lighthouse CI (mobile, mediana de 3, com orçamento)
+        run: pnpm dlx @lhci/cli@0.14.0 autorun --config=lighthouserc.json
+
+      - name: Relatórios (em caso de falha)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorios-ci
+          path: |
+            playwright-report/
+            test-results/
+            .lighthouseci/
+          if-no-files-found: ignore
+          retention-days: 7

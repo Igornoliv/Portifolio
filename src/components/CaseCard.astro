@@ -1,0 +1,31 @@
+---
+/**
+ * Card de uma faixa: a capa-single (CAP-01) e, fora dela, "Tira da capa →" e
+ * "categoria · N min de leitura". Só em Todas as faixas: a home tem o muro. A capa fica reta, sem inclinar nem no hover.
+ * A capa vem dentro da luva (.luva): só na parede de Todas as faixas ela desliza para fora
+ * (MOV-09, src/styles/capa.css).
+ */
+import { capa as copy } from '../content/site';
+import type { Track } from '../lib/cases';
+import { duracaoDeLeitura } from '../lib/duracao';
+import CapaSingle from './CapaSingle.astro';
+
+interface Props {
+  /** A faixa com o código de buildTracks (A1, B3). */
+  track: Track;
+  headingLevel?: 'h2' | 'h3';
+  /** `faixa`: no celular, a capa fica da altura do texto (parede compacta). */
+  formato?: 'quadrada' | 'faixa';
+}
+const { track, headingLevel = 'h3', formato = 'quadrada' } = Astro.props;
+const c = track.entry.data;
+const leitura = duracaoDeLeitura(c);
+---
+<article data-case-card>
+  <div class="luva"><CapaSingle track={track} nivel={headingLevel} formato={formato} /></div>
+  {/* "Tira da capa" e o tempo já estão no nome do link da capa; a categoria, não. */}
+  <p class="capa-fora">
+    <span class="capa-fora__tira" data-tira-da-capa aria-hidden="true">{copy.tiraDaCapa}&nbsp;→</span>
+    <span data-capa-leitura>{c.categoria}<span aria-hidden="true">{` · ${leitura.texto}`}</span></span>
+  </p>
+</article>

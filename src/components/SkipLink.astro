@@ -1,0 +1,13 @@
+---
+import { faixas as copy } from '../content/site';
+
+interface Props {
+  /** Nos cases: segundo link, logo depois do primeiro, que leva à barra de faixas (#faixas-nav). */
+  faixas?: boolean;
+}
+const { faixas = false } = Astro.props;
+const linkClass =
+  'sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-ink focus:px-4 focus:py-3 focus:text-rotulo focus:font-bold focus:text-paper';
+---
+<a href="#conteudo" class={linkClass}>Pular para o conteúdo</a>
+{faixas && <a href="#faixas-nav" class={linkClass}>{copy.pularFaixas}</a>}

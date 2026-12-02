@@ -1,0 +1,96 @@
+---
+// Card do fim do case: a próxima faixa em destaque (ou o fim do disco), e embaixo a faixa anterior
+// e a lista. Fica entre o </article> e a barra. Nenhum texto fala da navegação.
+import { faixas } from '../content/site';
+import { nomePublico, restartTrack, trackLine, type TrackNav } from '../lib/cases';
+import FimDoDisco from './FimDoDisco.astro';
+
+interface Props {
+  nav: TrackNav;
+}
+const { nav } = Astro.props;
+const { prev, next, endOfSide, endOfDisc } = nav;
+
+// No fim do disco, "Do começo" só aparece se o começo não for a própria faixa (disco de um case só).
+const comeco = restartTrack(nav);
+
+const narrador = 'font-narrador text-narrador italic uppercase';
+// Seta e texto num <span> só: o sublinhado corre contínuo e, se o texto quebra, a seta fica no começo.
+// O espaço junto da seta fica dentro do aria-hidden: o nome acessível não sobra com espaço na ponta.
+// "A1 ·" vai junto (espaço inquebrável): a linha de baixo nunca começa com o "·".
+const linkLista =
+  'inline-flex min-h-11 items-center text-rotulo font-bold uppercase underline underline-offset-4';
+// Pressionado (toque ou clique) inverte as cores na hora, sem transição (ver scripts/faixas.ts).
+const pressionado = 'active:bg-ink active:text-paper data-pressionado:bg-ink data-pressionado:text-paper';
+// O card vai de borda a borda da tela: o anel de foco fica por dentro, para aparecer nos 4 lados.
+// O nome quebra em linhas equilibradas, para a seta não sobrar sozinha na última linha.
+// Briefing de 30/11: o card precisa parecer clicável. O rótulo vira etiqueta de botão, e no hover
+// (mouse) o card inteiro inverte para tinta e a seta anda. Sem transição com "reduzir movimento".
+const card =
+  'group -mx-4 grid gap-3 px-4 py-6 first:-mt-6 focus-visible:outline-offset-[-6px] md:-mx-12 md:px-12 motion-safe:transition-colors motion-safe:duration-200 hover:bg-ink hover:text-paper';
+---
+<nav aria-label={faixas.fimLabel} class="mt-20 border-t-4 border-ink pt-8">
+  {endOfSide && <p data-narrador class={narrador}>{faixas.viraDisco}</p>}
+
+  {
+    next && (
+      <a
+        href={`/${next.entry.data.slug}/`}
+        data-faixa-link="proxima"
+        data-faixa-code={next.code}
+        data-astro-prefetch="viewport"
+        data-umami-event="proxima-faixa"
+        data-umami-event-origem="fim"
+        class:list={[card, pressionado]}
+      >
+        <span class="inline-flex min-h-8 items-center gap-2 justify-self-start border-2 border-ink bg-ink px-3 text-micro font-bold uppercase text-paper group-hover:border-paper group-hover:bg-paper group-hover:text-ink" data-proxima-etiqueta>
+          <span data-rotulo>{`${faixas.proximaFaixa} · ${next.code}`}<span aria-hidden="true"> →</span></span>
+          <span data-carregando hidden>{`${faixas.carregando} ${next.code}…`}</span>
+        </span>
+        <span class="text-balance font-display text-[clamp(2rem,8vw,6.5rem)] uppercase leading-titulo [overflow-wrap:anywhere] group-hover:underline">
+          {nomePublico(next.entry)}<span aria-hidden="true" class="inline-block motion-safe:transition-transform motion-safe:duration-200 motion-safe:group-hover:translate-x-3"> →</span>
+        </span>
+        {trackLine(next.entry) && <span class="text-xl font-bold">{trackLine(next.entry)}</span>}
+      </a>
+    )
+  }
+
+  {
+    endOfDisc && (
+      <>
+        <FimDoDisco>
+          {
+            comeco && (
+              <li>
+                <a
+                  href={`/${comeco.entry.data.slug}/`}
+                  data-faixa-link="do-comeco"
+                  data-faixa-code={comeco.code}
+                  class:list={[linkLista, '-mx-2 px-2', pressionado]}
+                >
+                  <span data-rotulo class="text-balance">{`${faixas.doComeco}: ${comeco.code} · ${nomePublico(comeco.entry)}`}<span aria-hidden="true"> →</span></span>
+                  <span data-carregando hidden>{`${faixas.carregando} ${comeco.code}…`}</span>
+                </a>
+              </li>
+            )
+          }
+        </FimDoDisco>
+      </>
+    )
+  }
+
+  <ul class="mt-10 flex flex-wrap gap-x-8 gap-y-1">
+    {
+      prev && (
+        <li>
+          <a href={`/${prev.entry.data.slug}/`} class={linkLista}>
+            <span class="text-balance"><span aria-hidden="true">← </span>{`${faixas.anterior}: ${prev.code} · ${nomePublico(prev.entry)}`}</span>
+          </a>
+        </li>
+      )
+    }
+    <li>
+      <a href="/trabalhos/#faixas" class={linkLista}>{faixas.todas}</a>
+    </li>
+  </ul>
+</nav>

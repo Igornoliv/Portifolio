@@ -1,0 +1,21 @@
+---
+/**
+ * Módulo `meia`: o texto do bloco parado em 5 colunas e a peça em 7, sangrando pelo lado
+ * (`data-lado`: `dir` põe a peça à direita). No celular, o texto e depois a peça de borda a borda.
+ */
+import Fio from './Fio.astro';
+import Peca from './Peca.astro';
+import type { ModuloMeia } from '../../lib/encarte';
+import type { ItemGaleria } from './tipos';
+
+interface Props {
+  m: ModuloMeia<ItemGaleria>;
+  total: number;
+}
+const { m, total } = Astro.props;
+const id = `fio-${m.fio.indice + 1}`;
+---
+<section data-modulo="meia" data-lado={m.lado} aria-labelledby={id}>
+  <Fio fio={m.fio} id={id} />
+  <Peca peca={m.peca} total={total} data-vertical={m.peca.r < 1 ? '' : undefined} />
+</section>

@@ -1,0 +1,9 @@
+# Crítica fictícia da fixture (só no build de teste, PORTFOLIO_FIXTURES=1).
+case: "faixa-de-teste"
+itens:
+  - texto: "Frase de crítica fictícia, escrita só para o teste."
+    contexto: "Júri fictício do teste"
+    fonte: "júri"
+  - texto: "Segunda frase de crítica, também fictícia, para medir a altura do bloco."
+    contexto: "Júri fictício do teste"
+    fonte: "júri"

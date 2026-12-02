@@ -1,0 +1,30 @@
+---
+/**
+ * O fio + palco do case (spec §1.2): percorre os módulos do montador, põe a banda no lugar
+ * (`bandaIndice`, depois do bloco floor(n / 2)), depois a crítica e a parede. Todo <img> aqui
+ * dentro é lazy: a única peça que carrega na hora é a principal, no cabeçalho.
+ */
+import Modulo from './Modulo.astro';
+import Banda from './Banda.astro';
+import Critica from './Critica.astro';
+import Parede from './Parede.astro';
+import type { CriticaItem } from '../../lib/criticas';
+import type { DadosDoCase, EncarteDoCase } from './tipos';
+
+interface Props {
+  e: EncarteDoCase;
+  caso: DadosDoCase;
+  /** As críticas do case (coleção `criticas`); sem elas, o bloco não aparece. */
+  criticas?: readonly CriticaItem[];
+}
+const { e, caso, criticas = [] } = Astro.props;
+const antes = e.bandaIndice === null ? e.modulos : e.modulos.slice(0, e.bandaIndice);
+const depois = e.bandaIndice === null ? [] : e.modulos.slice(e.bandaIndice);
+---
+<div data-gallery>
+  {antes.map((m) => <Modulo m={m} total={e.total} />)}
+  {e.bandaIndice !== null && <Banda lines={caso.lines} takes={e.temTakes ? caso.takes : undefined} credits={caso.credits} />}
+  {depois.map((m) => <Modulo m={m} total={e.total} />)}
+  {criticas.length > 0 && <Critica criticas={criticas} />}
+  {e.parede.length > 0 && <Parede pecas={e.parede} total={e.total} />}
+</div>

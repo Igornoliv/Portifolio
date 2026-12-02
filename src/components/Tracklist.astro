@@ -1,0 +1,68 @@
+---
+/**
+ * A lista de faixas de /trabalhos/ (TRB-01, R4, R5): código, nome, a linha da faixa e, embaixo,
+ * marca, categoria, tempo de leitura, rótulo curto e o selo do prêmio. A tracklist da capa da
+ * home saiu (HOM-04): a A1 mora no CTA da capa e as outras nas capas-single.
+ * R18: a faixa que tem "Os takes" no ar leva a marca "com takes" (contada da coleção; bloco com
+ * publicar: false não conta), para dar para achar os takes de fora do case.
+ */
+import { faixas } from '../content/site';
+import { linhaPublica, nomePublico, type Track } from '../lib/cases';
+import { seloDoPremio } from '../lib/capa';
+import { duracaoDeLeitura } from '../lib/duracao';
+import { takesRiscados } from '../lib/prensagem';
+
+/** Nome acessível da lista: `label` (ex.: "Lado A") ou `labelledby` (id de um rótulo visível). */
+type Nome = { label: string; labelledby?: never } | { label?: never; labelledby: string };
+type Props = Nome & {
+  class?: string;
+  /** Faixas na ordem da tracklist, com o código de buildTracks/buildTrackNav (Track.code). */
+  tracks: Track[];
+};
+
+const { label, labelledby, class: className, tracks } = Astro.props;
+---
+<ol aria-label={label} aria-labelledby={labelledby} class:list={['border-t border-ink', className]}>
+  {
+    tracks.map(({ entry, code }) => {
+      const c = entry.data;
+      const premio = seloDoPremio(c.recognition);
+      const linha = linhaPublica(entry);
+      const leitura = duracaoDeLeitura(c);
+      const comTakes = takesRiscados([c]) > 0;
+      // Os " · " escondidos montam o nome acessível: "A2 · Petfishing · Pet não é… · Petlove · Pets ·
+      // 2 minutos de leitura · Projeto de curso, não veiculado" (+ " · Ouro").
+      // O -mx-2/px-2 dá folga ao bloco invertido do hover sem tirar o código do alinhamento.
+      // Em cores forçadas o fundo do selo some; o contorno mantém a caixa e o separa do resto.
+      return (
+        <li class="border-b border-ink">
+          <a href={`/${c.slug}/`} class="group -mx-2 flex min-h-12 items-baseline gap-4 px-2 py-3 hover:bg-ink hover:text-paper">
+            <span class="w-8 shrink-0 text-micro">{code}</span>
+            <span class="min-w-0 flex-1">
+              <span class="sr-only"> · </span>
+              {/* Cada palavra inteira numa linha: nome com hífen não quebra no hífen ("GAI- / CO."). */}
+              <span data-faixa-nome class="block text-balance font-display text-lg uppercase leading-tight [overflow-wrap:anywhere]">{nomePublico(entry).split(' ').map((p, k) => <>{k > 0 && ' '}<span class="inline-block max-w-full">{p}</span></>)}</span>
+              {linha && <span class="sr-only"> · </span>}
+              {linha && <span data-faixa-linha class="mt-1 block text-pretty leading-snug">{linha}</span>}
+              {/* Duas linhas: marca, categoria e leitura; embaixo, o rótulo curto e o selo. Os pontos ficam
+                  colados ao item de antes (espaço inquebrável): nenhuma linha começa com "·". */}
+              <span class="mt-1.5 block text-micro font-semibold tracking-normal">
+                <span class="sr-only"> · </span>
+                <span>{c.brand}</span><span aria-hidden="true">&nbsp;· </span><span class="sr-only"> · </span><span>{c.categoria}</span><span aria-hidden="true">&nbsp;· </span><span class="sr-only"> · </span><span data-faixa-leitura class="whitespace-nowrap"><span aria-hidden="true">{leitura.texto}</span><span class="sr-only">{leitura.leitor}</span></span>
+              </span>
+              <span class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-micro font-semibold tracking-normal">
+                <span class="sr-only"> · </span>
+                <span data-faixa-rotulo>{c.rotuloCurto}</span>
+                {premio && <span class="sr-only"> · </span>}
+                {premio && <span class="bg-ink px-1 text-paper group-hover:bg-paper group-hover:text-ink forced-colors:outline">{premio}</span>}
+                {comTakes && <span class="sr-only"> · </span>}
+                {comTakes && <span data-faixa-takes class="border border-current px-1">{faixas.comTakes}</span>}
+              </span>
+            </span>
+            <span class="pr-1 text-rotulo font-bold" aria-hidden="true">→</span>
+          </a>
+        </li>
+      );
+    })
+  }
+</ol>

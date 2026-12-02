@@ -1,0 +1,265 @@
+/*
+ * Currículo (Sobre): a lista curta da página, a janela e a impressão. Direção "Encarte": rosa, nome
+ * enorme em Archivo 900, período à esquerda, linhas pretas. Nada se anima aqui.
+ */
+.cv-lista {
+  font: 500 var(--text-rotulo) / 1.45 var(--font-body);
+}
+.cv-lista li {
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr);
+  gap: 0 0.75rem;
+  border-bottom: 1px solid var(--color-ink);
+  padding-block: 0.625rem;
+}
+.cv-lista__periodo,
+.cv__periodo {
+  font-variant-numeric: tabular-nums;
+}
+
+/* A janela: folha rosa sobre a tinta. No celular, a tela inteira. */
+.cv-janela {
+  --focus: var(--color-ink);
+  width: min(100%, 60rem);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0 auto;
+  border: 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* Voltando com Shift+Tab, o link focado não some atrás da barra. */
+  scroll-padding-block: 7.5rem 1rem;
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+/* O anel da própria janela fica por dentro: por fora, no celular, sairia da tela. */
+.cv-janela:focus-visible {
+  outline-offset: -3px;
+}
+.cv-janela::backdrop {
+  background: color-mix(in oklab, var(--color-ink) 85%, transparent);
+}
+.cv-janela ::selection {
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+.cv-barra {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1rem;
+  border-bottom: 4px solid var(--color-ink);
+  background: var(--color-paper);
+  padding: 0.5rem 1rem;
+}
+.cv-barra__acao {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  font: 700 var(--text-rotulo) / 1.2 var(--font-body);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  text-transform: uppercase;
+}
+.cv-barra__fechar {
+  cursor: pointer;
+  border: 2px solid var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-paper);
+  padding: 0 1rem;
+  text-decoration: none;
+}
+
+.cv {
+  padding: 1.25rem 1rem 3rem;
+  font: 400 var(--text-body) / 1.5 var(--font-body);
+}
+.cv__topo {
+  display: grid;
+  gap: 1.25rem;
+  padding-bottom: 1.25rem;
+}
+.cv__nome {
+  font: 900 var(--text-h1) / 0.95 var(--font-display);
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+.cv__papel {
+  margin-top: 0.5rem;
+  font: 700 var(--text-lead) / 1.35 var(--font-body);
+}
+.cv__contato {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+  margin-top: 0.75rem;
+  font: 500 var(--text-rotulo) / 1.45 var(--font-body);
+}
+.cv__contato li:first-child {
+  width: 100%;
+}
+.cv__contato a {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  overflow-wrap: anywhere;
+}
+.cv__foto {
+  display: block;
+  width: 8rem;
+  height: auto;
+  border: 2px solid var(--color-ink);
+}
+.cv__secao {
+  border-top: 4px solid var(--color-ink);
+  padding-block: 0.875rem 1.25rem;
+}
+.cv__secao h3 {
+  font: 900 var(--text-lead) / 1.15 var(--font-display);
+  text-transform: uppercase;
+}
+.cv__corpo > p + p {
+  margin-top: 0.5rem;
+}
+.cv__item {
+  display: grid;
+  gap: 0.125rem 1rem;
+  padding-block: 0.625rem;
+}
+.cv__item + .cv__item {
+  border-top: 1px solid var(--color-ink);
+}
+.cv__periodo {
+  font: 700 var(--text-rotulo) / 1.6 var(--font-body);
+}
+.cv__item h4 {
+  font-weight: 800;
+}
+.cv__item h4 span {
+  font-weight: 500;
+}
+.cv__marcas {
+  font: 500 var(--text-rotulo) / 1.5 var(--font-body);
+}
+.cv__item a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.cv__etiquetas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin-block: 0.5rem 0.75rem;
+}
+.cv__etiquetas li {
+  border: 2px solid var(--color-ink);
+  padding: 0.125rem 0.625rem;
+  font: 700 var(--text-rotulo) / 1.5 var(--font-body);
+}
+@media (min-width: 48rem) {
+  .cv {
+    padding: 2rem 2.5rem 4rem;
+  }
+  .cv-barra {
+    padding-inline: 2.5rem;
+  }
+  .cv__topo {
+    grid-template-columns: minmax(0, 1fr) 12rem;
+    align-items: end;
+  }
+  .cv__foto {
+    width: 12rem;
+  }
+  .cv__item {
+    grid-template-columns: 10rem minmax(0, 1fr);
+  }
+}
+
+/* Tela baixa (zoom alto): a barra rola com a folha e não cobre o foco. */
+@media (max-height: 30rem) {
+  .cv-barra {
+    position: static;
+  }
+  .cv-janela {
+    scroll-padding-top: 0.75rem;
+  }
+}
+
+/* Sem JavaScript, o link leva ao currículo aberto no fim da página. */
+@media (scripting: none) {
+  .cv-janela:target {
+    position: static;
+    display: block;
+    height: auto;
+    margin-top: 3rem;
+  }
+  .cv-janela:target .cv-barra {
+    position: static;
+  }
+  .cv-janela [data-curriculo-fechar] {
+    display: none;
+  }
+}
+
+/* Impressão com a janela aberta: só o currículo, sem a barra. É daqui que sai o PDF (A4, no script). */
+@media print {
+  html:has(.cv-janela[open]) {
+    overflow: visible !important;
+    background: var(--color-paper);
+    print-color-adjust: exact;
+    font-size: 11.5px;
+  }
+  body:has(.cv-janela[open]) > :not(main),
+  main:has(> .cv-janela[open]) > :not(.cv-janela) {
+    display: none;
+  }
+  main:has(> .cv-janela[open]) {
+    padding: 0;
+  }
+  .cv-janela[open] {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .cv-janela[open] .cv-barra {
+    display: none;
+  }
+  .cv-janela[open] .cv {
+    /* Com kerning, o leitor de PDF perde o espaço antes do Y. */
+    font-kerning: none;
+    padding: 12mm 14mm;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  .cv-janela[open] .cv__item,
+  .cv-janela[open] .cv__topo {
+    break-inside: avoid;
+  }
+  .cv-janela[open] .cv__secao h3 {
+    break-after: avoid;
+  }
+  .cv-janela[open] .cv__contato a {
+    min-height: 0;
+  }
+  .cv-janela[open] .cv__topo {
+    grid-template-columns: minmax(0, 1fr) 34mm;
+  }
+  .cv-janela[open] .cv__foto {
+    width: 34mm;
+  }
+  .cv-janela[open] .cv__item {
+    /* Uma coluna: lido por máquina, o período sai junto do cargo, e não num bloco à parte. */
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 0.35rem;
+  }
+}

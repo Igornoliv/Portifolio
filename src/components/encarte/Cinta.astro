@@ -1,0 +1,32 @@
+---
+/**
+ * A cinta, "Tira da capa" (spec §1 e §4.1, enxerto da Prensagem): O problema / A ideia / O
+ * resultado / Meu papel, até 75 palavras. Ao lado do h1 no desktop (≥ 64rem), depois da peça principal no
+ * celular. Nada focável dentro. No celular, "A ideia" sobe para o cabeçalho, antes da peça (R6):
+ * o item daqui some (encarte.css), para a frase não aparecer duas vezes.
+ */
+import { encarte as copy } from '../../content/site';
+
+interface Props {
+  cinta: { problema: string; ideia: string; resultado?: string | undefined; papel: string };
+}
+const { cinta } = Astro.props;
+const itens = [
+  { k: copy.problema, v: cinta.problema, ideia: false },
+  { k: copy.ideia, v: cinta.ideia, ideia: true },
+  ...(cinta.resultado ? [{ k: copy.resultado, v: cinta.resultado, ideia: false }] : []),
+  { k: copy.papel, v: cinta.papel, ideia: false },
+];
+---
+<aside data-cinta aria-label={copy.cinta}>
+  <dl>
+    {
+      itens.map((i) => (
+        <div data-cinta-ideia={i.ideia ? '' : undefined}>
+          <dt>{i.k}</dt>
+          <dd>{i.v}</dd>
+        </div>
+      ))
+    }
+  </dl>
+</aside>

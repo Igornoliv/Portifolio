@@ -1,0 +1,94 @@
+---
+/**
+ * O currículo completo, na direção "Encarte": página rosa, nome enorme, período à esquerda, linhas
+ * pretas. É a janela do Sobre (<dialog>, aberta por src/scripts/curriculo.ts) e também a fonte do
+ * PDF (scripts/gerar-curriculo.mjs imprime esta janela). Texto real, selecionável, sem iframe.
+ */
+import '../styles/curriculo.css';
+import { Picture } from 'astro:assets';
+import fotoJardim from '../assets/sobre/igor-jardim.webp';
+import { curriculo } from '../content/curriculo';
+import { contato, site, sobre } from '../content/site';
+
+const semProtocolo = (u: string) => u.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+---
+<dialog id="curriculo-completo" class="cv-janela" data-curriculo aria-labelledby="cv-titulo">
+  <p class="cv-barra" data-cv-barra data-ui>
+    <a href={site.curriculo} download data-umami-event="contato" data-umami-event-canal="curriculo" class="cv-barra__acao">{contato.baixarCurriculo}<span aria-hidden="true">&nbsp;↓</span></a>
+    <button type="button" class="cv-barra__acao cv-barra__fechar" data-curriculo-fechar data-botao autofocus>{sobre.fechar}</button>
+  </p>
+  <article class="cv">
+    <header class="cv__topo">
+      <div>
+        <h2 id="cv-titulo" class="cv__nome"><span class="sr-only">{sobre.curriculo}: </span>{site.name}</h2>
+        <p class="cv__papel">{site.role}</p>
+        <ul class="cv__contato" aria-label={sobre.contato}>
+          <li>{curriculo.local}</li>
+          <li><a href={`mailto:${site.email}`} data-umami-event="contato" data-umami-event-canal="email">{site.email}</a></li>
+          <li><a href={site.whatsapp} target="_blank" rel="noopener noreferrer" data-umami-event="contato" data-umami-event-canal="whatsapp">{contato.chamarWhatsapp}<span class="sr-only"> ({contato.novaAba})</span></a></li>
+          <li><a href={site.linkedin} target="_blank" rel="me noopener noreferrer" data-umami-event="contato" data-umami-event-canal="linkedin">{semProtocolo(site.linkedin)}<span class="sr-only"> ({contato.novaAba})</span></a></li>
+          <li><a href={`${site.url}/`}>{semProtocolo(site.url)}</a></li>
+        </ul>
+      </div>
+      <Picture
+        src={fotoJardim}
+        alt={sobre.fotoAlt}
+        formats={['avif', 'webp']}
+        fallbackFormat="webp"
+        widths={[320, 480]}
+        width={480}
+        sizes="(min-width: 48rem) 12rem, 8rem"
+        loading="lazy"
+        decoding="async"
+        class="cv__foto"
+      />
+    </header>
+
+    <section class="cv__secao" aria-labelledby="cv-perfil">
+      <h3 id="cv-perfil">{sobre.perfil}</h3>
+      <div class="cv__corpo">{curriculo.perfil.map((p) => <p>{p}</p>)}</div>
+    </section>
+
+    <section class="cv__secao" aria-labelledby="cv-exp">
+      <h3 id="cv-exp">{sobre.experiencia}</h3>
+      <ol class="cv__corpo">
+        {curriculo.experiencias.map((e) => (
+          <li class="cv__item">
+            <p class="cv__periodo">{e.periodo}</p>
+            <div>
+              <h4>{e.cargo} <span>· {e.empresa}</span></h4>
+              <p>{e.texto}</p>
+              {e.marcas && e.marcas.length > 1 && <p class="cv__marcas"><b>{sobre.marcas}:</b> {e.marcas.join(', ')}</p>}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="cv__secao" aria-labelledby="cv-reco">
+      <h3 id="cv-reco">{sobre.reconhecimentos}</h3>
+      <ul class="cv__corpo">
+        {curriculo.reconhecimentos.map((r) => (
+          <li class="cv__item"><p class="cv__periodo">{r.ano}</p><p><b>{r.premio}</b> · {r.onde} · <a href={r.href}>{r.caso}</a></p></li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="cv__secao" aria-labelledby="cv-form">
+      <h3 id="cv-form">{sobre.formacao}</h3>
+      <ul class="cv__corpo">
+        {curriculo.formacao.map((f) => (
+          <li class="cv__item"><p class="cv__periodo">{f.periodo}</p><p><b>{f.curso}</b> · {f.lugar}</p></li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="cv__secao" aria-labelledby="cv-comp">
+      <h3 id="cv-comp">{sobre.competencias}</h3>
+      <div class="cv__corpo">
+        <ul class="cv__etiquetas">{curriculo.competencias.map((c) => <li>{c}</li>)}</ul>
+        <p><b>{sobre.idiomas}:</b> {curriculo.idiomas}.</p>
+      </div>
+    </section>
+  </article>
+</dialog>

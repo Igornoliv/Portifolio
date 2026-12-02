@@ -1,0 +1,41 @@
+---
+/** "Créditos da faixa" (era "Ficha técnica"): quem fez o quê, no fim do case. */
+import { contato, encarte as copy } from '../../content/site';
+
+interface Props {
+  credits: readonly { role: string; name: string }[];
+  /** Case sem selo de IA sobre a imagem: a nota diz. */
+  notaIa?: boolean;
+}
+const { credits, notaIa = false } = Astro.props;
+// Crédito que termina em " · https://…": o texto vira o link e o endereço não aparece escrito.
+const separa = (nome: string) => {
+  const m = nome.match(/^(.*) · (https:\/\/\S+)$/);
+  return m ? { texto: m[1]!, href: m[2]! } : { texto: nome, href: null };
+};
+---
+<section class="creditos" aria-labelledby="creditos">
+  <h2 class="titulo-secao" id="creditos">{copy.creditos}</h2>
+  <dl>
+    {
+      credits.map((cr) => {
+        const { texto, href } = separa(cr.name);
+        return (
+          <div>
+            <dt>{cr.role}</dt>
+            <dd>
+              {href ? (
+                <a class="underline underline-offset-4" href={href} target="_blank" rel="noopener noreferrer">
+                  {texto}<span class="sr-only"> ({contato.novaAba})</span>
+                </a>
+              ) : (
+                texto
+              )}
+            </dd>
+          </div>
+        );
+      })
+    }
+  </dl>
+  {notaIa && <p class="creditos__nota-ia" data-nota-ia>{copy.notaIa}</p>}
+</section>

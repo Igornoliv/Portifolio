@@ -1,0 +1,14 @@
+---
+/** Módulo `texto`: um bloco do fio sozinho (o grupo não tem peça, ou tem duas ou mais depois dele). */
+import Fio from './Fio.astro';
+import type { Fio as FioDoCase } from '../../lib/encarte';
+
+interface Props {
+  fio: FioDoCase;
+}
+const { fio } = Astro.props;
+const id = `fio-${fio.indice + 1}`;
+---
+<section data-modulo="texto" aria-labelledby={id}>
+  <Fio fio={fio} id={id} />
+</section>

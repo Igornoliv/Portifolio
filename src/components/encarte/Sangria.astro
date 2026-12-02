@@ -1,0 +1,28 @@
+---
+/**
+ * Uma peça sozinha (spec §4):
+ * - `principal`: a peça 01, de borda a borda, no cabeçalho. É o LCP: `eager`, e `fetchpriority`
+ *   alto só quando cabe na primeira tela (a página decide). Leva `data-case-cover`.
+ * - `sangrada`: horizontal grande, de borda a borda.
+ * - `solo`: centrada, com a altura presa à tela (`min(100%, 82svh · r)`).
+ */
+import Peca from './Peca.astro';
+import type { Carga, PecaDoCase } from './tipos';
+
+interface Props {
+  tipo: 'principal' | 'sangrada' | 'solo';
+  peca: PecaDoCase;
+  total: number;
+  carga?: Carga;
+}
+const { tipo, peca, total, carga } = Astro.props;
+---
+{tipo === 'principal' && <Peca peca={peca} total={total} carga={carga} data-case-cover data-modulo="principal" data-formato={peca.formato} />}
+{tipo === 'sangrada' && <Peca peca={peca} total={total} data-modulo="sangrada" />}
+{
+  tipo === 'solo' && (
+    <div data-modulo="solo">
+      <Peca peca={peca} total={total} />
+    </div>
+  )
+}

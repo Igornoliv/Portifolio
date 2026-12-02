@@ -1,0 +1,29 @@
+---
+/**
+ * Fim do disco (HOM-12, D05): a fala do narrador, a pergunta em três linhas e "Contato →".
+ * É o mesmo bloco no fim da última faixa (ProximaFaixa) e no fim da home: um fechamento só.
+ * Os links que vêm depois de "Contato" entram pelo slot, como <li>.
+ */
+import { faixas } from '../content/site';
+
+// A pergunta, uma frase por linha: nunca quebra no meio de uma frase.
+const frases = faixas.perguntaFim.split(/(?<=[.?!])\s+/);
+---
+<p data-narrador class="font-narrador text-narrador italic uppercase">{faixas.fechaCaderno}</p>
+<p data-pergunta-fim class="mt-4 font-display text-[clamp(2rem,1rem_+_5vw,5rem)] uppercase leading-titulo [overflow-wrap:anywhere]">
+  {frases.map((frase, k) => <>{k > 0 && ' '}<span class="block">{frase}</span></>)}
+</p>
+<ul class="mt-8 flex flex-wrap items-baseline gap-x-10 gap-y-2">
+  <li>
+    <a
+      href="/contato/"
+      data-ui
+      class="inline-flex min-h-11 items-center font-display text-[clamp(1.75rem,5vw,3.5rem)] uppercase leading-none"
+    >
+      {/* Borda, não text-decoration: a seta vem de fonte reserva, e o sublinhado de texto
+          mudaria de altura embaixo dela. A borda do span corre na mesma linha. */}
+      <span class="border-b-[0.06em] border-current">{faixas.contato}<span aria-hidden="true"> →</span></span>
+    </a>
+  </li>
+  <slot />
+</ul>

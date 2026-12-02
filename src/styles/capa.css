@@ -1,0 +1,179 @@
+/*
+ * Capa-single (CAP-01, plano §4.10): a capa de cada faixa, só tipográfica. Rosa e tinta, mais nada.
+ * Lado A: papel com filete de tinta. Lado B: negativo (tinta com letra de papel). Zero imagem.
+ * Importado só pelo CapaSingle.astro. Cores e fontes vêm dos tokens do @theme (global.css).
+ *
+ * O texto mede pela largura da própria capa (cqi) somada a rem: cresce com a capa e também com o
+ * zoom do navegador (só cqi cairia na mesma falha do vw, WCAG F94). Se o texto não couber no
+ * quadrado (zoom de 400%, fonte padrão maior), a capa cresce para baixo: nada é cortado.
+ */
+.capa {
+  --capa-2: var(--color-ink-soft); /* texto secundário: 6,07:1 no papel */
+  position: relative;
+  display: grid;
+  container-type: inline-size;
+  aspect-ratio: 1;
+  border: 2px solid var(--color-ink);
+  background: var(--color-capa-a);
+  color: var(--color-ink);
+}
+.capa[data-capa='B'] {
+  --capa-2: var(--color-paper-deep); /* 8,50:1 na tinta */
+  background: var(--color-capa-b);
+  color: var(--color-paper);
+}
+/* Em coluna única de celular, a capa compacta vira faixa: a altura é a do texto, não a do quadrado. */
+@media (max-width: 39.999rem) {
+  .capa[data-formato='faixa'] {
+    aspect-ratio: auto;
+  }
+}
+.capa__dentro {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding: clamp(0.75rem, 5cqi, 2rem);
+}
+.capa__topo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.capa__codigo {
+  font: 900 clamp(1rem, 4.5cqi + 0.25rem, 1.75rem) / 1 var(--font-display);
+}
+/* Adesivo: só com prêmio. Fundo do adesivo com tinta por cima (5,10:1), nos dois lados. Parado. */
+.capa__adesivo {
+  padding: 0.3rem 0.5rem;
+  background: var(--color-label);
+  color: var(--color-ink);
+  font: 700 var(--text-micro) / 1 var(--font-body);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.capa__nome {
+  margin-top: clamp(0.5rem, 4cqi, 1.5rem);
+  font-family: var(--font-display);
+  font-weight: 900;
+  line-height: var(--leading-titulo);
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  text-wrap: balance;
+  overflow-wrap: normal;
+}
+/* Três tamanhos, pela contagem de caracteres do nome (src/lib/capa.ts). A palavra mais longa de
+   cada faixa cabe inteira numa linha: "PETFISHING" (g), "TRANSPLANET" (m), "INFLUÊNCIA" (p). */
+.capa[data-corpo='g'] .capa__nome {
+  font-size: clamp(1.5rem, 11cqi + 0.125rem, 6rem);
+}
+.capa[data-corpo='m'] .capa__nome {
+  font-size: clamp(1.375rem, 9.75cqi + 0.125rem, 5.25rem);
+}
+.capa[data-corpo='p'] .capa__nome {
+  font-size: clamp(1.25rem, 8.5cqi + 0.125rem, 4.5rem);
+}
+/* O link do nome cobre a capa inteira: o card é a capa. O anel de foco fica no nome. */
+.capa__nome a {
+  text-decoration: none;
+}
+.capa__nome a::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+@media (hover: hover) {
+  .capa:hover .capa__nome a {
+    text-decoration: underline;
+    text-decoration-thickness: 0.07em;
+    text-underline-offset: 0.12em;
+  }
+}
+.capa__linha {
+  margin-top: clamp(0.5rem, 3cqi, 1.25rem);
+  max-width: 24em;
+  font: 500 clamp(0.9375rem, 3.75cqi + 0.3rem, 1.25rem) / 1.25 var(--font-body);
+  text-wrap: pretty;
+}
+.capa__pe {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: auto;
+  border-top: 2px solid currentColor;
+  padding-top: clamp(0.5rem, 2.5cqi, 0.875rem);
+  color: var(--capa-2);
+  font: 600 clamp(0.75rem, 1cqi + 0.5625rem, 0.875rem) / 1.35 var(--font-body);
+}
+.capa[data-capa] .capa__pe {
+  border-top-color: currentColor;
+}
+/* Folga mínima entre a linha e o pé, quando o texto enche a capa. */
+.capa__meio {
+  padding-bottom: clamp(0.75rem, 4cqi, 1.5rem);
+}
+.capa__marca {
+  flex: none;
+  width: clamp(0.875rem, 3.5cqi, 1.25rem);
+  height: clamp(0.875rem, 3.5cqi, 1.25rem);
+  color: inherit;
+}
+/* Fora da capa: "Tira da capa →" e "categoria · N min de leitura". */
+.capa-fora {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  margin-top: 0.625rem;
+  font: 700 var(--text-micro) / 1.4 var(--font-body);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+@media (forced-colors: active) {
+  .capa__adesivo {
+    outline: 1px solid;
+  }
+}
+
+/*
+ * MOV-09 · o deslize "Tira da capa": o momento de Todas as faixas (plano §5.0). Só na parede de
+ * capas ([data-parede-capas]); na home nada desliza.
+ * A luva é um contorno do tamanho da capa, parado atrás dela (nunca por cima: não cobre texto).
+ * Com mouse, no hover ou no foco do teclado, a capa desliza 16 px para fora da luva e o rótulo
+ * "Tira da capa →" aparece embaixo. No toque e com "reduzir movimento" não há deslize e o rótulo
+ * fica sempre à vista (é o estado de base, fora do @media).
+ */
+.luva {
+  position: relative;
+}
+[data-parede-capas] .luva::before {
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--color-ink);
+  background: var(--color-paper-deep);
+  content: '';
+}
+/* Só a partir de 48rem: em janela estreita com mouse a capa deslizada encostava na borda da tela. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (min-width: 48rem) {
+  [data-parede-capas] .capa {
+    transition: transform var(--dur-ui) var(--ease-saida);
+  }
+  /* O pé de fora vira duas linhas fixas: categoria e leitura em cima, o rótulo embaixo. Escondido,
+     o rótulo não abre buraco entre a capa e a categoria nem muda o alinhamento de capa para capa. */
+  [data-parede-capas] .capa-fora {
+    flex-direction: column;
+    flex-wrap: nowrap;
+  }
+  [data-parede-capas] .capa-fora__tira {
+    order: 2;
+    opacity: 0;
+    transition: opacity var(--dur-ui) var(--ease-saida);
+  }
+  [data-parede-capas] [data-case-card]:is(:hover, :has(:focus-visible)) .capa {
+    transform: translateX(1rem);
+  }
+  [data-parede-capas] [data-case-card]:is(:hover, :has(:focus-visible)) .capa-fora__tira {
+    opacity: 1;
+  }
+}

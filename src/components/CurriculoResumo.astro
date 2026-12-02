@@ -1,0 +1,25 @@
+---
+/**
+ * A seção "Currículo" do Sobre: o principal em HTML visível (cargo, empresa, período, competências
+ * e idiomas), com o link que abre o currículo completo na própria página (Curriculo.astro) e o PDF.
+ * data-astro-reload: o roteador do Astro não trata o clique (senão ele chega antes da janela).
+ * Sem JavaScript, o link mostra a janela no fim da página por :target (curriculo.css).
+ */
+import '../styles/curriculo.css';
+import { curriculo } from '../content/curriculo';
+import { contato, site, sobre } from '../content/site';
+---
+<section id="curriculo" aria-labelledby="curriculo-titulo" class="mt-14 scroll-mt-6" data-curriculo-resumo>
+  <h2 id="curriculo-titulo" data-ui class="border-b-4 border-ink pb-3 font-display text-2xl uppercase min-[24rem]:text-3xl">{sobre.curriculo}</h2>
+  <ol class="cv-lista">
+    {curriculo.experiencias.map((e) => (
+      <li><span class="cv-lista__periodo">{e.periodo}</span><span><span class="font-bold">{e.cargo}</span> · {e.empresa}</span></li>
+    ))}
+  </ol>
+  <p class="mt-4 leading-relaxed"><span class="font-bold">{sobre.competencias}:</span> {curriculo.competencias.join(', ')}.</p>
+  <p class="mt-2 leading-relaxed"><span class="font-bold">{sobre.idiomas}:</span> {curriculo.idiomas}.</p>
+  <p class="mt-5 flex flex-wrap items-center gap-x-8 gap-y-2">
+    <a href="#curriculo-completo" data-astro-reload data-curriculo-abrir data-botao data-ui class="inline-flex min-h-12 items-center border-2 border-ink px-5 text-rotulo font-bold uppercase hover:bg-ink hover:text-paper">{sobre.verCurriculo}</a>
+    <a href={site.curriculo} download data-umami-event="contato" data-umami-event-canal="curriculo" data-ui class="inline-flex min-h-11 items-center text-rotulo font-bold uppercase underline underline-offset-4"><span>{contato.baixarCurriculo}<span aria-hidden="true">&nbsp;↓</span></span></a>
+  </p>
+</section>

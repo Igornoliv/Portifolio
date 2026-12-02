@@ -1,0 +1,101 @@
+---
+/**
+ * Capa da home (HOM-01, HOM-04; referências R1 a R3). Na primeira tela, sem rolar: quem é
+ * ("Redator"), a chamada, a prova (o prêmio que já está num case publicado),
+ * a linha de objetivo e um link só de ação, "Comece pela A1 →". Sem tracklist, sem linha de
+ * crédito e sem o logo repetido no cabeçalho.
+ *
+ * O h1 é texto real: a chamada em três linhas (briefing de 30/11), lida como uma frase só.
+ * O IGOR✳ gigante é o logotipo desenhado (TC-03): um SVG com o contorno das letras, que se chama
+ * "IGOR" para o leitor de tela. Ao lado dele, o link "Nota da capa" leva ao colofão (HOM-03,
+ * AC-12): a homenagem declarada fica a uma ação da primeira tela.
+ */
+import '../styles/home.css';
+import { capa as copy, colofao, site } from '../content/site';
+import { nomePublico, type Track } from '../lib/cases';
+import Logotipo from './Logotipo.astro';
+import Mark from './Mark.astro';
+
+interface Props {
+  /** A primeira faixa do disco (A1); null com o disco vazio: o CTA some. */
+  primeira: Track | null;
+  /** A primeira faixa com prêmio; null se nenhuma tem: o adesivo some. */
+  premiada: Track | null;
+}
+const { primeira, premiada } = Astro.props;
+// "Ouro · Bluehook Creative Hackathon #46 (Redhook School)": o prêmio e onde. Nada novo: é o
+// `recognition` do case, como ele já aparece na página dele.
+const [premio, ...resto] = premiada?.entry.data.recognition?.split(' · ') ?? [];
+const onde = resto.join(' · ');
+---
+<section aria-labelledby="capa" data-capa-home class="relative border-y-4 border-ink pb-7 pt-4 md:pb-8 md:pt-5">
+  <div class="flex flex-wrap items-center justify-between gap-x-6">
+    <p class="text-rotulo font-bold uppercase" data-capa-papel data-ui>{site.role} · {site.city}</p>
+    {/* HOM-03: a nota do ✳. Caixa de 24 px ou mais; o nome do link começa pelo texto que se vê. */}
+    <a href="#colofao" data-nota-da-capa data-ui class="inline-flex min-h-6 items-center gap-1.5 text-micro uppercase underline underline-offset-4">
+      <Mark class="h-[0.9em] w-[0.9em]" />
+      <span>{colofao.titulo}<span class="sr-only"> {colofao.sobreAHomenagem}</span></span>
+    </a>
+  </div>
+
+  <p class="capa-home__logo mt-3 md:mt-4" data-capa-logo><Logotipo /><Mark /></p>
+
+  <div class="mt-5 grid gap-x-12 gap-y-6 md:mt-7 lg:grid-cols-12">
+    <div class="bordao-coluna lg:col-span-7">
+      {/* Três linhas, um h1 só: cada linha é um <span> em bloco e o leitor de tela lê uma frase
+          contínua. A última leva o destaque em vermelho-tinta e o sublinhado de caneta: não
+          depende só da cor. */}
+      <h1 id="capa" class="bordao">
+        {copy.chamada.map((linha, i, todas) =>
+          i === todas.length - 1 ? (
+            <span class="bordao__linha bordao__destaque" data-capa-destaque>
+              {linha}
+              <svg viewBox="0 0 400 14" preserveAspectRatio="none" focusable="false" aria-hidden="true">
+                <path d="M3 8 C 70 3, 150 12, 230 6 S 345 4, 397 9" />
+              </svg>
+            </span>
+          ) : (
+            <span class="bordao__linha">{linha} </span>
+          )
+        )}
+      </h1>
+    </div>
+
+    <div class="flex flex-col items-start gap-4 lg:col-span-5 lg:justify-end lg:gap-5">
+      {
+        premiada && premio && (
+          <a href={`/${premiada.entry.data.slug}/`} class="prova" data-capa-prova>
+            <span class="prova__premio">{premio}</span>
+            <span class="prova__onde">
+              <span class="sr-only"> · </span>
+              {onde}
+              <span class="prova__faixa block">
+                <span class="sr-only"> · </span>
+                {premiada.code} · {nomePublico(premiada.entry)}<span aria-hidden="true">&nbsp;→</span>
+              </span>
+            </span>
+          </a>
+        )
+      }
+      <p class="max-w-md text-lg leading-snug md:text-xl" data-capa-apoio>
+        <a href="/sobre/#sessoes" class="underline underline-offset-4">{copy.apoioAnos}</a>
+        {copy.apoioVirada}
+        <span data-capa-objetivo>{copy.objetivo}</span>
+      </p>
+      {
+        primeira && (
+          <a
+            href={`/${primeira.entry.data.slug}/`}
+            data-capa-cta
+            data-botao
+            data-astro-prefetch="load"
+            class="inline-flex min-h-12 items-center bg-ink px-4 py-2 font-bold text-paper hover:bg-ink-soft sm:px-6 sm:text-lg md:text-xl"
+          >
+            <span class="traco-mao text-balance">{copy.comece} {primeira.code} · {nomePublico(primeira.entry)}<span aria-hidden="true">&nbsp;→</span></span>
+          </a>
+        )
+      }
+    </div>
+  </div>
+</section>
+

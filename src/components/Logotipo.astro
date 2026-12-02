@@ -1,0 +1,29 @@
+---
+/**
+ * Logotipo IGOR (TC-03): o contorno de "IGOR" em Archivo 900, largura 125, reto. É desenho, não
+ * texto: enche a largura que o pai der e não depende de vw nem da fonte carregar (WCAG 1.4.5 abre
+ * exceção para logotipo; a OFL deixa usar a fonte para isso). O ✳ ao lado segue sendo o Mark.
+ * SVG inline não é candidato a LCP: o LCP da home é o texto do bordão.
+ *
+ * O contorno foi gerado uma vez, fora do build, a partir do arquivo variável da Archivo
+ * (igornoliv-assets/onda-final/ferramentas/fontes/gerar-logotipo.mjs). Nenhuma dependência nova.
+ *
+ * `decorativo`: sem nome para leitor de tela (rodapé; nada focável dentro). Sem ele, a imagem
+ * se chama "IGOR".
+ */
+interface Props {
+  decorativo?: boolean;
+  class?: string;
+}
+const { decorativo = false, class: className = '' } = Astro.props;
+---
+<svg
+  data-logotipo
+  class:list={['block h-auto w-full', className]}
+  viewBox="74 -700 3259 712"
+  fill="currentColor"
+  focusable="false"
+  {...(decorativo ? { 'aria-hidden': 'true' } : { role: 'img', 'aria-label': 'IGOR' })}
+>
+  <path d="M74 0L74 -688L321 -688L321 0ZM859 12Q650 12 545 -76Q440 -164 440 -344Q440 -462 496 -541Q551 -620 656 -660Q761 -700 909 -700Q997 -700 1075 -683Q1152 -667 1212 -634Q1271 -602 1305 -553Q1338 -504 1338 -439L1098 -439Q1098 -460 1084 -477Q1070 -494 1045 -505Q1020 -517 988 -523Q956 -529 920 -529Q863 -529 821 -517Q778 -506 750 -483Q721 -461 707 -429Q693 -397 693 -356L693 -332Q693 -273 717 -234Q740 -196 787 -177Q834 -159 905 -159Q956 -159 1000 -168Q1044 -177 1071 -195Q1097 -214 1097 -240L1097 -244L888 -244L888 -384L1339 -384L1339 0L1199 0L1177 -76Q1137 -47 1089 -27Q1041 -7 984 3Q927 12 859 12ZM1911 12Q1770 12 1667 -31Q1564 -74 1508 -153Q1452 -233 1452 -344Q1452 -455 1508 -535Q1564 -615 1667 -657Q1770 -700 1911 -700Q2053 -700 2156 -657Q2258 -615 2314 -535Q2370 -455 2370 -344Q2370 -233 2314 -153Q2258 -74 2156 -31Q2053 12 1911 12ZM1911 -159Q1958 -159 1996 -171Q2034 -184 2061 -207Q2088 -231 2102 -263Q2116 -295 2116 -333L2116 -357Q2116 -395 2102 -426Q2088 -458 2061 -481Q2034 -504 1996 -516Q1958 -529 1911 -529Q1864 -529 1826 -516Q1788 -504 1761 -481Q1734 -458 1720 -426Q1706 -395 1706 -357L1706 -333Q1706 -295 1720 -263Q1734 -231 1761 -207Q1788 -184 1826 -171Q1864 -159 1911 -159ZM2489 0L2489 -688L3085 -688Q3162 -688 3214 -656Q3265 -624 3291 -572Q3317 -520 3317 -460Q3317 -391 3287 -337Q3256 -284 3197 -252L3333 0L3054 0L2950 -215L2736 -215L2736 0ZM2736 -386L2998 -386Q3026 -386 3045 -403Q3064 -421 3064 -452Q3064 -473 3055 -487Q3046 -502 3032 -509Q3017 -517 2998 -517L2736 -517Z" />
+</svg>

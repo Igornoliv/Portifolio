@@ -1,0 +1,71 @@
+---
+import '../styles/global.css';
+import { site } from '../content/site';
+import { jsonLdHtml, ogImagePath } from '../lib/seo';
+import FontPreload from '../components/FontPreload.astro';
+import SkipLink from '../components/SkipLink.astro';
+import Header from '../components/Header.astro';
+import Letreiro from '../components/Letreiro.astro';
+import Footer from '../components/Footer.astro';
+import Analytics from '../components/Analytics.astro';
+import { ClientRouter } from 'astro:transitions';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Imagem de compartilhamento (1200x630). Padrão: /og/<rota>.png, exceto em páginas noindex. */
+  image?: string;
+  noindex?: boolean;
+  /** Objeto(s) JSON-LD; vira <script type="application/ld+json">. */
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  /** Página de case: o SkipLink ganha o segundo link, "Pular para as faixas" (barra #faixas-nav). */
+  faixas?: boolean;
+  /** Home e Contato: o e-mail já está na página, o rodapé não repete os contatos (CTT-02). */
+  rodapeSemContato?: boolean;
+  /** Só nas faixas: o lado do disco. Vira <html data-disco>; a troca de A para B gira (MOV-03). */
+  disco?: 'A' | 'B';
+}
+
+const { title, description, image, noindex = false, jsonLd, faixas = false, rodapeSemContato = false, disco } = Astro.props;
+const canonical = new URL(Astro.url.pathname, site.url).href;
+const shareImage = image ?? (noindex ? undefined : ogImagePath(Astro.url.pathname));
+const imageUrl = shareImage ? new URL(shareImage, site.url).href : undefined;
+---
+<!doctype html>
+<html lang={site.lang} data-disco={disco}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {!noindex && <link rel="canonical" href={canonical} />}
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {!noindex && <meta property="og:url" content={canonical} />}
+    <meta name="twitter:card" content={imageUrl ? 'summary_large_image' : 'summary'} />
+    {imageUrl && <meta property="og:image" content={imageUrl} />}
+    {imageUrl && <meta name="twitter:image" content={imageUrl} />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#E9B3C2" />
+    <FontPreload />
+    <ClientRouter />
+    <Analytics />
+    {jsonLd && <script type="application/ld+json" set:html={jsonLdHtml(jsonLd)} />}
+    <slot name="head" />
+  </head>
+  <body class="min-h-dvh bg-paper text-ink">
+    <SkipLink faixas={faixas} />
+    {!faixas && <Letreiro />}
+    <Header naFaixa={faixas} />
+    <main id="conteudo" tabindex="-1" class="px-4 md:px-12">
+      <slot />
+    </main>
+    <Footer semContato={rodapeSemContato} />
+  </body>
+</html>

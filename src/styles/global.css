@@ -1,0 +1,409 @@
+@import 'tailwindcss';
+@import './motion.css';
+
+/*
+ * Fontes self-hosted via Fontsource (SIL OFL 1.1; licenças em /fonts/OFL-*.txt, BASE-12).
+ * font-display: swap vem do próprio CSS do pacote.
+ * TC-01: Archivo variável, só o eixo de peso, para título, rótulo e texto (um arquivo latin,
+ * o único pré-carregado: FontPreload.astro).
+ * TC-02: Courier Prime só na voz do narrador (itálico 400) e nos roteiros (400 e 700). Sem
+ * pré-carga: o arquivo só baixa na página que tem fala ou roteiro.
+ */
+@import '@fontsource-variable/archivo/wght.css';
+@import '@fontsource/courier-prime/400-italic.css';
+@import '@fontsource/courier-prime/400.css';
+@import '@fontsource/courier-prime/700.css';
+
+/*
+ * Reserva da Archivo enquanto o arquivo não chega (TC-01): Arial do sistema com a largura e a
+ * altura ajustadas, para o texto não pular na troca. Três faixas de peso, porque a Archivo 900 é
+ * bem mais larga que a 400. Valores medidos no Chromium contra um parágrafo em português
+ * (scripts/medir-reserva.mjs). Sem Arial no aparelho (Android), a pilha segue para sans-serif.
+ */
+@font-face {
+  font-family: 'Archivo reserva';
+  src: local('Arial');
+  font-weight: 100 600;
+  size-adjust: 98%;
+  ascent-override: 89.6%;
+  descent-override: 21.4%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Archivo reserva';
+  src: local('Arial Bold'), local('Arial-BoldMT');
+  font-weight: 601 800;
+  size-adjust: 99.6%;
+  ascent-override: 88.1%;
+  descent-override: 21.1%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Archivo reserva';
+  src: local('Arial Black'), local('Arial-Black');
+  font-weight: 801 900;
+  size-adjust: 95.9%;
+  ascent-override: 91.6%;
+  descent-override: 21.9%;
+  line-gap-override: 0%;
+}
+
+@theme static {
+  /* Cor (TC-05, tabela 6.2 do plano). Nomes de função. Sem amarelo, azul ou loiro (D16). */
+  --color-paper: #E9B3C2; /* fundo do disco */
+  --color-ink: #18110F; /* texto, linhas, barra, seleção. 10,38:1 no paper */
+  --color-ink-soft: #4A383E; /* legendas e créditos longos. 6,07:1 no paper */
+  --color-paper-deep: #DE9DB2; /* hover, superfícies, texto secundário sobre a tinta */
+  --color-label: #F04A3A; /* adesivo de prêmio: só fundo, com ink por cima (TC-06) */
+  --color-label-ink: #8F1D14; /* único vermelho como texto no paper. 4,97:1 */
+  --color-capa-a: var(--color-paper); /* capa-single do Lado A */
+  --color-capa-b: var(--color-ink); /* capa-single do Lado B, em negativo */
+
+  /* Tipo (TC-01, TC-02). Título e texto são a mesma família; o que muda é o peso. */
+  --font-display: 'Archivo Variable', 'Archivo reserva', Arial, 'Segoe UI Symbol', sans-serif;
+  --font-body: 'Archivo Variable', 'Archivo reserva', Arial, 'Segoe UI Symbol', sans-serif;
+  --font-narrador: 'Courier Prime', 'Courier New', ui-monospace, monospace;
+  --font-weight-display: 900;
+  /* Entrelinha do título em caixa-alta que quebra em mais de uma linha. Na Archivo 900 a cedilha
+     desce 0,22em e a maiúscula sobe 0,69em: com 0,95 o Ç encosta na letra de baixo e vira acento
+     ("CONVÉRSA"). 1,05 deixa 0,14em de ar. Título de uma palavra só pode seguir mais apertado. */
+  --leading-titulo: 1.05;
+
+  /* Escala (TC-04, tabela 6.3): fluida entre 360 e 1440 px, sempre com rem no meio (zoom). */
+  --text-micro: 0.75rem; /* 12 px: rótulos, código da faixa, selos */
+  --text-micro--line-height: 1.4;
+  --text-micro--letter-spacing: 0.08em;
+  --text-micro--font-weight: 700;
+
+  /* No plano o token chama "label". Aqui é "rotulo": no Tailwind, a classe de tamanho com esse nome
+     daria a COR label (o vermelho do adesivo como letra, que o TC-06 proíbe). */
+  --text-rotulo: 0.875rem; /* 14 px: menu, créditos, notas pequenas */
+  --text-rotulo--line-height: 1.4;
+  --text-rotulo--letter-spacing: 0.06em;
+  --text-rotulo--font-weight: 600;
+
+  --text-narrador: clamp(0.875rem, 0.8333rem + 0.1852vw, 1rem); /* 14 a 16 px: as falas */
+  --text-narrador--line-height: 1.4;
+  --text-narrador--letter-spacing: 0.06em;
+  --text-narrador--font-weight: 400;
+
+  --text-roteiro: 1.0625rem; /* 17 px: roteiros (CASE-08) */
+  --text-roteiro--line-height: 1.5;
+
+  --text-body: clamp(1.0625rem, 1.0417rem + 0.0926vw, 1.125rem); /* 17 a 18 px */
+  --text-body--line-height: 1.6;
+
+  --text-lead: clamp(1.25rem, 1.1667rem + 0.3704vw, 1.5rem); /* 20 a 24 px */
+  --text-lead--line-height: 1.35;
+  --text-lead--font-weight: 500;
+
+  --text-h3: clamp(1.5rem, 1.25rem + 1.1111vw, 2.25rem); /* 24 a 36 px */
+  --text-h3--line-height: 1.05;
+  --text-h3--letter-spacing: -0.01em;
+  --text-h3--font-weight: 850;
+
+  --text-h2: clamp(2rem, 1.3333rem + 2.963vw, 4rem); /* 32 a 64 px */
+  --text-h2--line-height: 0.95;
+  --text-h2--letter-spacing: -0.015em;
+  --text-h2--font-weight: 900;
+
+  --text-h1: clamp(2.75rem, 1rem + 7.7778vw, 8rem); /* 44 a 128 px */
+  --text-h1--line-height: 0.9;
+  --text-h1--letter-spacing: -0.02em;
+  --text-h1--font-weight: 900;
+
+  /* Tempo e curva (BASE-04, MOV-00). Todo tempo e toda curva do site saem daqui; fora destas
+     linhas não existe milissegundo solto (tests/unit/onda5.test.ts). Só transform e opacity.
+     Faixas do plano: micro 100 a 150 ms, interface 150 a 250, página até 400, gesto até 1 s. */
+  --dur-micro: 150ms; /* resposta a toque e clique */
+  --dur-ui: 200ms; /* interface: capa que desliza, rótulo que aparece, janela que abre */
+  --dur-troca: 150ms; /* de uma página para outra, no mesmo lado: troca curta, sem giro */
+  --dur-sai: 180ms; /* virar o disco: o lado velho sai */
+  --dur-entra: 220ms; /* virar o disco: o lado novo entra */
+  --dur-gesto: 900ms; /* o gesto do momento (take do 404): uma vez, até 1 s */
+  --passo-gesto: calc(var(--dur-gesto) / 18); /* o gesto conta em 18 passos de 50 ms */
+  --dur-letreiro: 40s; /* uma volta do letreiro do topo */
+  --ease-constante: linear; /* o letreiro anda sem acelerar */
+  --ease-saida: cubic-bezier(0.2, 0.7, 0.2, 1); /* desacelera: o padrão do site */
+  --ease-acelera: cubic-bezier(0.4, 0, 1, 1); /* o que vai embora */
+  --ease-freia: cubic-bezier(0, 0, 0.2, 1); /* o que chega */
+}
+
+/* A fonte de título é a Archivo no peso 900 (antes, a fonte de título tinha um peso só). O peso mora
+   junto da utilidade: quem escreve font-display ganha o 900, e font-bold e afins ainda vencem. */
+@layer components {
+  .font-display {
+    font-weight: var(--font-weight-display);
+  }
+}
+
+@layer base {
+  :root {
+    /* Anel de foco por superfície (TC-08): tinta no rosa, rosa na tinta. */
+    --focus: var(--color-ink);
+  }
+  dialog,
+  [data-surface='ink'] {
+    --focus: var(--color-paper);
+  }
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+  }
+  /* Seleção em tinta com letra rosa (D16). Na tinta, o inverso. */
+  ::selection {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+  dialog ::selection,
+  .bg-ink ::selection,
+  .bg-ink::selection,
+  [data-surface='ink'] ::selection,
+  [data-surface='ink']::selection {
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+}
+
+@layer base {
+  h1, h2, h3 {
+    overflow-wrap: anywhere;
+  }
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+  }
+  /* Na barra de faixas o anel fica por dentro do link (44 px de altura): cabe nos 56 px, não sai
+     da tela e não encosta na borda clara de cima da barra. */
+  [data-faixas] :focus-visible {
+    outline-offset: -3px;
+  }
+  /* A própria barra recebe o foco pelo "Pular para as faixas": anel claro por dentro. */
+  [data-faixas]:focus-visible {
+    outline-color: var(--focus);
+    outline-offset: -4px;
+  }
+  main:focus {
+    outline: none;
+  }
+}
+
+/* MIC-03: o botão principal ([data-botao]) encolhe de leve enquanto está apertado. Resposta ao
+   toque, só com movimento permitido; a barra de faixas fica de fora (a área de toque não muda no
+   meio do gesto). No iPhone, o :active depende do ouvinte de toque de scripts/disco.ts. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-botao] {
+    transition: transform var(--dur-micro) var(--ease-saida);
+  }
+  [data-botao]:active {
+    transform: scale(0.97);
+  }
+}
+
+/*
+ * Traço à mão (Bloco 5): o sublinhado se desenha da esquerda para a direita no hover e no foco do
+ * teclado. É um ::after em curva (clip-path), na cor do texto: sem imagem e sem script. O item da
+ * página atual já tem o seu sublinhado. Com "reduzir movimento", o traço aparece de uma vez. Com
+ * cores forçadas, vira sublinhado comum.
+ */
+.traco-mao {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+}
+.traco-mao::after {
+  content: '';
+  position: absolute;
+  left: -0.1em;
+  right: -0.1em;
+  top: calc(100% - 0.08em);
+  height: 0.28em;
+  background: currentColor;
+  clip-path: polygon(0% 52%, 12% 30%, 28% 22%, 44% 40%, 60% 44%, 76% 24%, 90% 18%, 100% 34%, 100% 58%, 90% 46%, 76% 56%, 60% 80%, 44% 76%, 28% 54%, 12% 64%, 0% 84%);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  pointer-events: none;
+}
+:is(a, button):not([aria-current]):focus-visible .traco-mao::after {
+  transform: scaleX(1);
+}
+@media (hover: hover) {
+  :is(a, button):not([aria-current]):hover .traco-mao::after {
+    transform: scaleX(1);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .traco-mao::after {
+    transition: transform var(--dur-ui) var(--ease-saida);
+  }
+}
+@media (forced-colors: active) {
+  .traco-mao::after {
+    display: none;
+  }
+  :is(a, button):not([aria-current]):is(:hover, :focus-visible) .traco-mao {
+    text-decoration: underline;
+  }
+}
+
+/*
+ * Barra de faixas (BarraFaixas.astro), só nos cases: fixa no pé da tela, 56 px + a área segura do
+ * iPhone. O html e o body abrem espaço para ela: o link com foco nunca fica embaixo da barra
+ * (WCAG 2.4.11) e o rodapé não some atrás dela. Em tela baixa (celular deitado, zoom de 400%) a
+ * barra não cabe fixa: vira um bloco comum no fim do artigo, onde já está no código.
+ * Hoje env(safe-area-inset-bottom) vale 0: o meta viewport não tem viewport-fit=cover (mexer nisso
+ * muda o layout do site inteiro). A soma fica pronta para quando ele entrar.
+ */
+@layer base {
+  :root {
+    --faixas-h: 3.5rem;
+  }
+  #faixas-nav {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 40;
+  }
+  /* Em cima, uma folga pequena: voltando com Shift+Tab, o anel de foco não encosta na borda. */
+  html:has(#faixas-nav) {
+    scroll-padding-top: 0.75rem;
+    scroll-padding-bottom: calc(var(--faixas-h) + env(safe-area-inset-bottom, 0px) + 0.5rem);
+  }
+  body:has(#faixas-nav) {
+    padding-bottom: calc(var(--faixas-h) + env(safe-area-inset-bottom, 0px));
+  }
+  /* Na impressão a barra some (print:hidden), e a folga dela também. */
+  @media print {
+    body:has(#faixas-nav) {
+      padding-bottom: 0;
+    }
+  }
+  @media (max-height: 30rem) {
+    /* Sangra até as bordas, como a barra fixa (o main tem px-4 e, a partir de md, px-12).
+       Sem o transition:name: parada no fim do artigo, ela gira junto com a página na troca de
+       faixa (com o nome, sumiria no primeiro quadro). O !important vence o estilo do Astro. */
+    #faixas-nav {
+      position: static;
+      margin: 2.5rem -1rem 0;
+      view-transition-name: none !important;
+    }
+    @media (min-width: 48rem) {
+      #faixas-nav {
+        margin-inline: -3rem;
+      }
+    }
+    html:has(#faixas-nav) {
+      scroll-padding-bottom: 0;
+    }
+    body:has(#faixas-nav) {
+      padding-bottom: 0;
+    }
+  }
+}
+
+/*
+ * Letreiro do topo (src/components/Letreiro.astro). Faixa de tinta, texto em papel (10,38:1).
+ * Altura fixa desde a carga (CLS zero). Anda só com o script (data-letreiro-pronto) e com
+ * movimento permitido; pausa pelo botão (data-pausado), no hover e com o foco dentro. A janela
+ * corta o trilho: nada rola para o lado. Com "reduzir movimento": parado, quebrando linha.
+ */
+.letreiro {
+  display: flex;
+  align-items: stretch;
+  min-height: 2.75rem;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font: 700 var(--text-rotulo) / 1.2 var(--font-body);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.letreiro__janela {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  overflow: clip;
+}
+.letreiro__trilho {
+  display: flex;
+  width: max-content;
+}
+.letreiro__lista {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  padding: 0.5rem 1rem;
+  white-space: nowrap;
+}
+.letreiro__lista li {
+  display: inline-flex;
+  align-items: center;
+}
+.letreiro__marca {
+  width: 0.9em;
+  height: 0.9em;
+  margin-inline: 1rem;
+}
+.letreiro__botao {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  border-right: 1px solid var(--color-paper-deep);
+  cursor: pointer;
+}
+.letreiro:not([data-letreiro-pronto]) .letreiro__botao {
+  visibility: hidden;
+}
+.letreiro__botao:hover {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+.letreiro__botao:focus-visible {
+  outline: 3px solid var(--color-paper);
+  outline-offset: -5px;
+}
+/* Ícone: duas barras (tocando) ou um triângulo (pausado). */
+.letreiro__icone {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-inline: 0.25rem solid currentColor;
+}
+.letreiro__botao[aria-pressed='true'] .letreiro__icone {
+  border-inline: 0;
+  border-left: 0.7rem solid currentColor;
+  border-block: 0.4rem solid transparent;
+  height: 0;
+}
+@keyframes letreiro-anda {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-letreiro-pronto] .letreiro__trilho {
+    animation: letreiro-anda var(--dur-letreiro) var(--ease-constante) infinite;
+  }
+  [data-letreiro-pronto]:is([data-pausado], :hover, :focus-within) .letreiro__trilho {
+    animation-play-state: paused;
+  }
+}
+/* Com "reduzir movimento" (ou o sistema sem preferência e sem script) nada anda. Aqui a lista
+   quebra linha, a cópia do loop e o botão saem. */
+@media (prefers-reduced-motion: reduce) {
+  .letreiro__botao,
+  .letreiro__copia {
+    display: none;
+  }
+  .letreiro__trilho {
+    width: auto;
+  }
+  .letreiro__lista {
+    flex-wrap: wrap;
+    row-gap: 0.25rem;
+    white-space: normal;
+  }
+}

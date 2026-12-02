@@ -1,0 +1,222 @@
+/*
+ * Muro de títulos (home). As frases das campanhas formam a parede: cada linha enche a largura da
+ * coluna (--f e --s vêm de src/content/muro.json). Lado A em papel, uma faixa por fileira; Lado B em
+ * negativo, duas por fileira. Importado só pelo MuroFaixa.astro.
+ *
+ * A fonte é um recorte da Archivo (só as letras das frases, peso 900, eixo de largura): 10 KB, sem
+ * pré-carga, porque o muro fica abaixo da primeira tela. A altura da linha não depende da fonte.
+ */
+@font-face {
+  font-family: 'Archivo Muro';
+  src: url('../assets/fonts/archivo-muro.woff2') format('woff2');
+  font-weight: 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+.muro {
+  border-bottom: 3px solid var(--color-ink);
+}
+@media (min-width: 64rem) {
+  .muro[data-muro-lado='B'] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.muro__faixa {
+  --muro-2: var(--color-ink-soft);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  container-type: inline-size;
+  border-top: 3px solid var(--color-ink);
+  padding-block: 1rem;
+  color: var(--color-ink);
+}
+/* A linha da seção já abre o Lado A. */
+.muro__faixa[data-muro='A']:first-child {
+  border-top: 0;
+}
+.muro__faixa[data-muro='B'] {
+  --muro-2: var(--color-paper-deep);
+  border-top-color: var(--color-paper);
+  background: var(--color-ink);
+  color: var(--color-paper);
+  padding-inline: 1rem;
+}
+@media (min-width: 64rem) {
+  .muro__faixa[data-muro='B']:nth-child(even) {
+    border-left: 3px solid var(--color-paper);
+  }
+}
+/* Sem hover, a ordem na faixa é frase, ficha e peça; com mouse, a peça se ancora na frase. */
+.muro__topo {
+  display: contents;
+}
+.muro__ficha {
+  order: 1;
+}
+.muro__foto {
+  order: 2;
+}
+.muro__frase {
+  font-family: 'Archivo Muro', var(--font-display);
+  font-weight: 900;
+}
+/* Coluna estreita (celular, ou zoom alto no desktop): a frase quebra e o tamanho soma rem, para
+   crescer com o zoom (WCAG 1.4.4). */
+.muro__linha {
+  letter-spacing: -0.015em;
+  font-size: calc(1.5rem + 5cqi);
+  font-stretch: 78%;
+  line-height: 1.02;
+}
+/* Coluna larga: cada linha enche a largura, numa linha só. */
+@media (min-width: 48rem) {
+  .muro__linha {
+    display: block;
+    padding-block: 0.05em 0.08em;
+    font-size: calc(var(--f) * 1cqi);
+    font-stretch: var(--s);
+    line-height: 0.9;
+    white-space: nowrap;
+  }
+}
+.muro__ficha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1.25rem;
+  margin-top: auto;
+  padding-top: 0.75rem;
+}
+.muro__nome {
+  font: 700 var(--text-body) / 1.35 var(--font-body);
+  overflow-wrap: anywhere;
+}
+.muro__codigo {
+  margin-right: 0.6em;
+  font-weight: 900;
+}
+/* O link cobre a faixa inteira: a área de toque é a faixa. */
+.muro__nome a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+@media (hover: hover) {
+  .muro__faixa:hover .muro__nome a {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+.muro__pe {
+  color: var(--muro-2);
+  font: 500 var(--text-rotulo) / 1.4 var(--font-body);
+}
+.muro__adesivo {
+  padding: 0.3rem 0.5rem;
+  background: var(--color-label);
+  color: var(--color-ink);
+  font: 700 var(--text-micro) / 1 var(--font-body);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+/* A peça. Em tela estreita ou sem hover: parada, embaixo da ficha. */
+.muro__foto {
+  position: relative;
+  margin-top: 0.75rem;
+  aspect-ratio: 16 / 9;
+  overflow: clip;
+  border: 2px solid currentColor;
+}
+.muro__foto :is(picture, img) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.muro__selo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  line-height: 0;
+}
+/* Com mouse e espaço: some e aparece no hover e no foco. Esc esconde sem tirar o ponteiro
+   (scripts/muro.ts, WCAG 1.4.13). */
+@media (hover: hover) and (min-width: 48rem) {
+  .muro__topo {
+    position: relative;
+    display: block;
+  }
+  .muro__foto {
+    position: absolute;
+    z-index: 1;
+    bottom: 0; /* nunca passa para cima da ficha: o rótulo fica legível */
+    right: 2cqi;
+    width: clamp(9.5rem, 24cqi, 20rem); /* o piso segura o selo de IA inteiro */
+    margin: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .muro__faixa:is(:hover, :focus-within) {
+    z-index: 3;
+  }
+  .muro__faixa:is(:hover, :focus-within) .muro__foto {
+    visibility: visible;
+  }
+  [data-muro-sem-peca] .muro__foto {
+    visibility: hidden !important;
+  }
+}
+
+/* Entrada das frases, ligada à rolagem: as linhas chegam de lados alternados. Só transform. O
+   deslize cabe na margem da página (3rem, Lado A) e na folga da célula (1rem, Lado B): nada corta.
+   Acaba quando a faixa entra inteira. A primeira faixa já vem no lugar. */
+.muro__faixa {
+  --desliza: 3rem;
+}
+.muro__faixa[data-muro='B'] {
+  --desliza: 1rem;
+}
+@keyframes muro-da-esquerda {
+  from {
+    transform: translateX(calc(-1 * var(--desliza)));
+  }
+}
+@keyframes muro-da-direita {
+  from {
+    transform: translateX(var(--desliza));
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .muro__faixa {
+      view-timeline-name: --muro;
+      view-timeline-axis: block;
+    }
+    @media (min-width: 48rem) {
+      .muro__linha {
+        animation-name: muro-da-esquerda;
+        animation-duration: auto;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --muro;
+        animation-range: entry 0% entry 100%;
+      }
+      .muro__linha:nth-child(even) {
+        animation-name: muro-da-direita;
+      }
+      .muro__faixa[data-muro='A']:first-child .muro__linha {
+        animation-name: none;
+      }
+    }
+  }
+}
+@media print {
+  .muro__linha {
+    animation-name: none !important;
+    transform: none !important;
+  }
+}

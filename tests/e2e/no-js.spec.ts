@@ -1,0 +1,60 @@
+import { expect, test } from '@playwright/test';
+import { publishedInOrder } from './routes';
+
+const EMAIL = 'oliveiraigor54@gmail.com';
+const slug = publishedInOrder()[0]!.slug;
+
+// Sem JavaScript e com os domínios de analytics bloqueados, o site continua inteiro.
+test.describe('sem JS e sem analytics', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test.beforeEach(async ({ page }) => {
+    await page.route(/(cloudflareinsights\.com|umami\.is)/, (route) => route.abort());
+  });
+
+  // A tracklist saiu da capa (HOM-04): sem JS, a capa mostra a chamada e o link da A1, e as capas do Lado A abrem.
+  test('home renderiza com a capa, o link da A1 e as capas-single', async ({ page }) => {
+    await page.goto('/');
+    // TC-03: o IGOR gigante é o logotipo desenhado (SVG com nome), não texto.
+    await expect(page.locator('[data-capa-logo]').getByRole('img', { name: 'IGOR' })).toBeVisible();
+    // A chamada é texto do HTML, inteira, sem depender de script.
+    await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName('Um Igor virou novela. Outro virou disco. Este virou redator.');
+    // Sem script, o letreiro fica parado e o botão de pausa (que não teria função) não aparece.
+    await expect(page.locator('[data-letreiro-botao]')).toBeHidden();
+    // HOM-03 e AC-12: a nota da capa leva ao colofão, que existe sem JS.
+    await expect(page.locator('[data-nota-da-capa]')).toHaveAttribute('href', '#colofao');
+    await expect(page.locator('#colofao')).toContainText('Homenagem declarada a IGOR (2019)');
+    await expect(page.locator('[data-capa-cta]')).toBeVisible();
+    await expect(page.getByRole('region', { name: /^Lado A/ }).locator('[data-case-card] a').first()).toBeVisible();
+  });
+
+  test('case renderiza com a linha de ficha e os créditos da faixa', async ({ page }) => {
+    await page.goto(`/${slug}/`);
+    await expect(page.locator('h1')).toBeVisible();
+    await expect(page.locator('[data-ficha]')).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Créditos da faixa' })).toBeVisible();
+  });
+
+  test('contato renderiza e os links têm href correto', async ({ page }) => {
+    await page.goto('/contato/');
+    // CTT-01: o h1 é o convite; a aba segue "Contato".
+    await expect(page.locator('h1')).toHaveText('Bora fazer alguma coisa?');
+    await expect(page).toHaveTitle(/^Contato · /);
+    const main = page.locator('main');
+    // Sem JS não há o que copiar: o botão não aparece, e o e-mail segue como texto e link.
+    await expect(main.locator('button[data-copiar-email]')).toBeHidden();
+    await expect(main.locator('[data-email-texto]')).toHaveText(`Escrever para ${EMAIL}`);
+    await expect(main.locator('a[href^="mailto:"]')).toHaveAttribute('href', `mailto:${EMAIL}`);
+    await expect(main.locator('a[href*="linkedin.com"]')).toHaveAttribute('href', 'https://www.linkedin.com/in/igornoliv/');
+    await expect(main.locator('a[href*="instagram.com"]')).toHaveAttribute('href', 'https://www.instagram.com/igornoliv/');
+  });
+
+  // 404-02: sem script, o take fica escondido e a página segue com o título e as duas saídas.
+  test('404 renderiza com o título e as saídas, sem o take', async ({ page }) => {
+    const res = await page.goto('/nao-existe/');
+    expect(res!.status()).toBe(404);
+    await expect(page.locator('h1')).toHaveText('Esse take não entrou');
+    await expect(page.locator('[data-take-perdido]')).toBeHidden();
+    await expect(page.locator('[data-perdido-saidas] a')).toHaveCount(2);
+  });
+});

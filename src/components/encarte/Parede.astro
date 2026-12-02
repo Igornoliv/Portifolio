@@ -1,0 +1,37 @@
+---
+/**
+ * "Mais peças" (spec §4): da 9ª peça em diante, sempre aberta (nada de <details>), em linhas
+ * justificadas na proporção natural de cada peça (nunca recorta: miniatura de redator não pode
+ * cortar título). Sem legenda por peça; embaixo, "Na ordem: 09 · Ecobag; 10 · …".
+ * Cada miniatura é um link do Ver de perto; o selo aparece lá e no "Na ordem:".
+ */
+import { encarte as copy } from '../../content/site';
+import { doisDigitos, nomeCurto } from '../../lib/encarte';
+import Peca from './Peca.astro';
+import type { PecaDoCase } from './tipos';
+
+interface Props {
+  pecas: PecaDoCase[];
+  total: number;
+}
+const { pecas, total } = Astro.props;
+// A miniatura não leva selo (Igor, 02/12/2026): "simulado" e "imagem com IA" vão no nome da peça.
+const marcas = (p: PecaDoCase) => {
+  const m = [p.simulated && !/simulad[oa]/i.test(nomeCurto(p)) && 'simulado', p.ai && 'imagem com IA'].filter(Boolean).join(', ');
+  return m && ` (${m})`;
+};
+const ordem = pecas.map((p) => `${doisDigitos(p.num)} · ${nomeCurto(p)}${marcas(p)}`).join('; ');
+---
+<section data-modulo="parede" aria-labelledby="mais-pecas">
+  <h2 class="titulo-secao" id="mais-pecas">{copy.maisPecas}</h2>
+  <ul>
+    {
+      pecas.map((p) => (
+        <li style={`--r:${p.r.toFixed(4)}`}>
+          <Peca peca={p} total={total} parede />
+        </li>
+      ))
+    }
+  </ul>
+  <p class="na-ordem">{copy.naOrdem} {ordem}.</p>
+</section>

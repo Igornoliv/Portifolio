@@ -1,0 +1,103 @@
+---
+import { nav, site } from '../content/site';
+import Mark from './Mark.astro';
+
+interface Props {
+  /** Página de case: "Trabalhos" fica marcado como a seção atual (NAV-07). */
+  naFaixa?: boolean;
+}
+const { naFaixa = false } = Astro.props;
+const path = Astro.url.pathname;
+// HOM-01: na home a capa já é o IGOR✳ gigante; o logo do cabeçalho não se repete.
+const home = path === '/';
+/**
+ * NAV-07: `page` na própria página; `true` em "Trabalhos" quando a página é um case (o item atual
+ * dentro do grupo, não a página). O estilo vale para os dois (aria-[current]), e quem usa leitor
+ * de tela ouve o mesmo que quem vê o sublinhado.
+ */
+const atual = (href: string): 'page' | 'true' | undefined =>
+  path === href ? 'page' : naFaixa && href === '/trabalhos/' ? 'true' : undefined;
+const rotulo = 'text-rotulo font-bold uppercase';
+const gatilho = `min-h-11 min-w-11 items-center justify-center border border-ink px-4 ${rotulo}`;
+---
+{/* MOV-03: o cabeçalho tem nome próprio na troca de página e não se anima; quando o disco vira, ele fica parado. */}
+<header transition:name="cabecalho" transition:animate="none" class:list={['flex items-center gap-4 px-4 py-4 md:px-12 md:py-6', home ? 'justify-end' : 'justify-between']}>
+  {
+    !home && (
+      <a href="/" aria-label={`${site.name}, página inicial`} class="inline-flex min-h-11 items-center font-display text-2xl leading-none uppercase md:text-3xl">
+        <span>Igor <Mark /></span>
+      </a>
+    )
+  }
+  <nav aria-label="Principal" class="hidden md:block">
+    <ul class:list={['flex items-center gap-8', rotulo]}>
+      {nav.map((item, i) => (
+        <li>
+          {/* O número e o rótulo ficam num <span> só: o sublinhado corre inteiro, sem partir em dois. */}
+          <a
+            href={item.href}
+            aria-current={atual(item.href)}
+            class="group inline-flex min-h-11 items-center"
+          >
+            <span class="traco-mao underline-offset-8 group-aria-[current]:underline"><span aria-hidden="true">{String(i + 1).padStart(2, '0')}&nbsp;&nbsp;</span>{item.label}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+  {/*
+    Menu do celular (BASE-01): tudo HTML do servidor, sem ilha. Sem JS, "Menu" é um link para a
+    navegação do rodapé (#site-nav). Quando scripts/menu.ts liga, o link dá lugar ao botão
+    (data-menu-ready) e o botão abre o <dialog>, que já está na página, fechado.
+  */}
+  <div class="md:hidden" data-menu>
+    <a href="#site-nav" data-menu-link data-botao class:list={['inline-flex', gatilho]}>Menu</a>
+    <button type="button" data-menu-abrir data-botao hidden aria-haspopup="dialog" aria-expanded="false" class:list={['inline-flex [&[hidden]]:hidden', gatilho]}>
+      Menu
+    </button>
+    <dialog data-menu-janela aria-label="Menu" class="fixed inset-0 m-0 h-dvh max-h-none w-dvw max-w-none bg-ink p-0 text-paper">
+      <div class="flex h-full flex-col px-4 py-4">
+        <div class="flex justify-end">
+          <button
+            type="button"
+            data-menu-fechar
+            data-botao
+            class:list={['inline-flex min-h-11 min-w-11 items-center justify-center border border-paper px-4', rotulo]}
+          >
+            Fechar
+          </button>
+        </div>
+        <nav aria-label="Menu" class="mt-10">
+          <ul>
+            {nav.map((item, i) => (
+              <li>
+                <a
+                  href={item.href}
+                  aria-current={atual(item.href)}
+                  class="flex min-h-16 items-baseline gap-4 border-b border-paper-deep py-3 font-display text-[clamp(2rem,0.25rem_+_9.5vw,3.5rem)] uppercase leading-none [overflow-wrap:anywhere] aria-[current]:underline"
+                >
+                  <span aria-hidden="true" class="shrink-0 whitespace-nowrap text-rotulo font-bold">{String(i + 1).padStart(2, '0')}</span>
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <a
+          href={`mailto:${site.email}`}
+          data-umami-event="contato"
+          data-umami-event-canal="email"
+          class="mt-auto inline-flex min-h-11 items-center text-rotulo font-semibold tracking-normal [overflow-wrap:anywhere] underline underline-offset-4"
+        >
+          {site.email}
+        </a>
+      </div>
+    </dialog>
+  </div>
+</header>
+
+<script>
+  import '../scripts/menu.ts';
+  // O cabeçalho está em toda página: é por aqui que entra o script do site inteiro (MOV-03, MIC-03).
+  import '../scripts/disco.ts';
+</script>

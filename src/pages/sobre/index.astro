@@ -1,0 +1,201 @@
+---
+/**
+ * Sobre (onda 4). O rótulo pequeno é "Créditos"; o menu e o h1 seguem "Sobre".
+ * Coluna esquerda, fixa na rolagem do desktop (SOB-07): a frase grande (SOB-03) e, embaixo dela,
+ * a foto. Coluna direita: a ficha (SOB-02), o texto, as sessões de estúdio com os créditos que
+ * crescem (SOB-05, MOM-02), o currículo (resumo, e a janela no fim da página), reconhecimentos, formação, agradecimentos e a nota da capa (SOB-06).
+ *
+ * Fatos das sessões (CON-05, CON-06): só período, função e categoria, vindos da coleção `sessoes` (CON-19).
+ * As sessões seguem sem casa, marca nem cargo (D10, D11). O currículo (seção e janela) diz empresas,
+ * cargos e marcas, com o OK do Igor (02/12/2026). O momento da página
+ * é um só: a última linha dos créditos cresce (MOM-02). A foto fica parada.
+ */
+import { Picture } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Curriculo from '../../components/Curriculo.astro';
+import CurriculoResumo from '../../components/CurriculoResumo.astro';
+import Mark from '../../components/Mark.astro';
+import fotoJardim from '../../assets/sobre/igor-jardim.webp';
+import { curriculo } from '../../content/curriculo';
+import { colofao, contato, home, site, sobre } from '../../content/site';
+import { agradecimentos, emLista } from '../../lib/agradecimentos';
+import { buildTracks, getPublishedCases, nomePublico } from '../../lib/cases';
+import { breadcrumbJsonLd, personCurriculoJsonLd, tituloDaAba } from '../../lib/seo';
+import { amostrasPublicaveis, linhaDaSessao, periodoDaSessao } from '../../lib/sessoes';
+import '../../styles/sobre.css';
+
+// Do mais antigo para o mais novo: a coluna termina em "2026 · ideias · Igor Oliveira".
+const sessoes = (await getCollection('sessoes')).map((s) => s.data).sort((a, b) => b.order - a.order);
+const cases = await getPublishedCases();
+const tracks = buildTracks(cases);
+// R14: lista seca, só com o que já está publicado na página de cada faixa.
+const premiadas = tracks.filter((t) => t.entry.data.recognition);
+const { com, aulas } = agradecimentos(cases.map((c) => c.data.credits));
+
+// A formação é a mesma do currículo.
+const { formacao } = curriculo;
+const h2 = 'border-b-4 border-ink pb-3 font-display text-2xl uppercase min-[24rem]:text-3xl';
+const linkSistema = 'inline-flex min-h-11 items-center text-rotulo font-bold uppercase underline underline-offset-4';
+---
+<Base
+  title={tituloDaAba(home.sobreOIgor)}
+  description={`Currículo de ${site.name}, redator em ${site.city}. Cinco anos de conteúdo para marcas e, desde 2026, ideias de campanha na Redhook.`}
+  jsonLd={[personCurriculoJsonLd(), breadcrumbJsonLd([{ name: 'Início', path: '/' }, { name: 'Sobre', path: '/sobre/' }])]}
+>
+  <p class="pt-8 text-micro uppercase md:pt-14" data-ui data-sobre-rotulo>{sobre.rotulo}</p>
+  <h1 class="mt-3 font-display text-[clamp(2.5rem,12vw,9rem)] uppercase leading-[0.95]">{sobre.h1}</h1>
+  <div class="mt-10 grid gap-10 md:mt-12 md:grid-cols-12 md:gap-12">
+    <div class="sobre-esquerda md:col-span-5" data-sobre-esquerda>
+      <p class="font-display text-[clamp(1.75rem,0.5rem_+_3.2vw,3.25rem)] uppercase leading-titulo" data-sobre-frase>
+        {sobre.frase.map((f, i) => <>{i > 0 && ' '}<span class="block">{f}</span></>)}
+      </p>
+      {/* SOB-09: o retrato do jardim (recorte quadrado), em cor e sem filtro, sob a frase grande.
+          Original, sem edição por IA (confirmado pelo Igor em 02/12/2026). Como uma cópia em papel cru: pequena, inclinada em -2° e fora do centro. Nunca
+          P&B, duotone ou retrato sangrando no rosa (lembraria a capa do disco IGOR). A cópia mede
+          18rem no celular e 21rem no desktop; em coluna estreita (320 px, tablet) encolhe.
+          Entra na primeira tela em 390x844 e 1440x900: eager, sem fetchpriority (o LCP é o texto). */}
+      <figure data-foto-sobre class="foto-copia ml-[7%] mt-8 w-[min(93%,18rem)] md:ml-[9%] md:mt-10 md:w-[min(91%,21rem)]">
+        <Picture
+          src={fotoJardim}
+          alt={sobre.fotoAlt}
+          formats={['avif', 'webp']}
+          fallbackFormat="webp"
+          widths={[320, 480, 640, 960]}
+          width={Math.min(960, fotoJardim.width)}
+          sizes="(min-width: 768px) 21rem, 18rem"
+          loading="eager"
+          decoding="async"
+          class="block h-auto w-full"
+        />
+        <figcaption class="mt-3 text-sm leading-snug">{sobre.fotoLegenda}<span class="mt-1 block text-micro uppercase tracking-wide opacity-80" data-foto-credito>{sobre.fotoCredito}</span></figcaption>
+      </figure>
+    </div>
+
+    <div class="md:col-span-7">
+      {/* SOB-02: a ficha. Os traços saem de frases que ele já publicou. */}
+      <dl class="ficha" data-ficha-igor>
+        <div><dt>{sobre.ficha.nome}</dt><dd>{site.name}</dd></div>
+        <div><dt>{sobre.ficha.funcao}</dt><dd>{site.role}</dd></div>
+        <div><dt>{sobre.ficha.cidade}</dt><dd>{site.city}</dd></div>
+        <div class="ficha__tracos">
+          <dt>{sobre.ficha.tracos}</dt>
+          {sobre.tracos.map((t) => <dd>{t}</dd>)}
+        </div>
+      </dl>
+
+      <div class="mt-10 max-w-[38rem] space-y-5 text-lg leading-relaxed" data-sobre-texto>
+        {sobre.texto.map((p) => <p>{p}</p>)}
+      </div>
+
+      {/* SOB-05 e MOM-02: as sessões de estúdio são a coluna de créditos miúdos; a última linha,
+          a do autor, cresce até virar título. Texto real, lido uma vez; o sublinhado é enfeite. */}
+      {
+        sessoes.length > 0 && (
+          <section id="sessoes" aria-labelledby="sessoes-titulo" class="mt-14 scroll-mt-6" data-sessoes>
+            <p data-narrador class="font-narrador text-narrador italic uppercase">{sobre.narrador}</p>
+            <h2 id="sessoes-titulo" data-ui class:list={[h2, 'mt-3']}>{sobre.sessoes}</h2>
+            <ol class="creditos" data-creditos>
+              {sessoes.map((s) => (
+                <li>
+                  <span class="creditos__periodo">{periodoDaSessao(s)}</span>
+                  <span>
+                    {linhaDaSessao(s)}
+                    {s.nota && <span class="creditos__nota"> {s.nota}</span>}
+                    {amostrasPublicaveis(s).map((a) => (
+                      <a class="creditos__amostra" href={a.url} target="_blank" rel="noopener noreferrer">
+                        {a.titulo}<span aria-hidden="true">&nbsp;↗</span>
+                        <span class="sr-only"> ({contato.novaAba})</span>
+                      </a>
+                    ))}
+                  </span>
+                </li>
+              ))}
+            </ol>
+            <p class="creditos__autor" data-creditos-autor>
+              <span class="creditos__autor-texto">
+                <span class="whitespace-nowrap">{sobre.autorAno} · {sobre.autorOQue} ·</span>{' '}<span class="creditos__nome">{site.name}
+                  <svg viewBox="0 0 400 14" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                    <path d="M3 8 C 70 3, 150 12, 230 6 S 345 4, 397 9" />
+                  </svg>
+                </span>
+              </span>
+            </p>
+          </section>
+        )
+      }
+
+      <CurriculoResumo />
+
+      {
+        premiadas.length > 0 && (
+          <section aria-labelledby="reco" class="mt-12">
+            <h2 id="reco" data-ui class={h2}>{sobre.reconhecimentos}</h2>
+            <ul class="divide-y divide-ink" data-reconhecimentos>
+              {premiadas.map((t) => (
+                <li class="grid gap-1 py-4 sm:grid-cols-[1fr_auto] sm:gap-6">
+                  <span>
+                    <span class="font-bold">{t.entry.data.recognition}</span> ·{' '}
+                    <a class="underline underline-offset-4" href={`/${t.entry.data.slug}/`}>{nomePublico(t.entry)}</a>
+                  </span>
+                  <span class="text-rotulo tracking-normal tabular-nums">{t.entry.data.year}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+
+      <section aria-labelledby="form" class="mt-12">
+        <h2 id="form" data-ui class={h2}>{sobre.formacao}</h2>
+        <ul class="divide-y divide-ink">
+          {
+            formacao.map((f) => (
+              <li class="grid gap-1 py-4 sm:grid-cols-[1fr_auto] sm:gap-6">
+                <span><span class="font-bold">{f.curso}</span> · {f.lugar}</span>
+                {f.periodo && <span class="text-rotulo tracking-normal tabular-nums">{f.periodo}</span>}
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      {
+        (com.length > 0 || aulas.length > 0) && (
+          <section aria-labelledby="agradece" class="mt-12" data-agradecimentos>
+            <h2 id="agradece" data-ui class={h2}>{sobre.agradecimentos}</h2>
+            {com.length > 0 && <p class="mt-4 leading-relaxed"><span class="font-bold">{sobre.com}:</span> {emLista(com)}.</p>}
+            {aulas.length > 0 && <p class="mt-2 leading-relaxed"><span class="font-bold">{sobre.aulas}</span> {emLista(aulas)}.</p>}
+          </section>
+        )
+      }
+
+      {/* SOB-06: a nota da capa também mora aqui (o colofão do rodapé diz o mesmo). */}
+      <p class="mt-12 flex max-w-[38rem] gap-2 border-t border-ink pt-4 text-rotulo tracking-normal" data-sobre-colofao>
+        <Mark class="mt-[0.3em] h-[0.9em] w-[0.9em] flex-none" />
+        <span>{colofao.nota}</span>
+      </p>
+
+      {/* SOB-08: os links do sistema do site (rótulo, seta, sublinhado), sem botão cheio. */}
+      <ul class="mt-8 flex flex-wrap items-center gap-x-8 gap-y-1" data-sobre-saidas>
+        <li>
+          <a href="/trabalhos/" data-ui class={linkSistema}><span>{sobre.todas}<span aria-hidden="true">&nbsp;→</span></span></a>
+        </li>
+        <li>
+          <a href={`mailto:${site.email}`} data-umami-event="contato" data-umami-event-canal="email" data-email-texto class:list={[linkSistema, '!normal-case tracking-normal [overflow-wrap:anywhere]']}>{site.email}</a>
+        </li>
+        <li class="flex items-center gap-3">
+          <button type="button" data-copiar-email={site.email} hidden data-ui class:list={[linkSistema, 'cursor-pointer']}>{contato.copiar}</button>
+          <span data-copiado={contato.copiado} role="status" aria-live="polite" class="text-rotulo tracking-normal"></span>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <Curriculo />
+</Base>
+
+<script>
+  import '../../scripts/copiar-email';
+  import '../../scripts/curriculo';
+</script>

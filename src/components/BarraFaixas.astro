@@ -1,0 +1,104 @@
+---
+// Barra de faixas, fixa no pé da tela de cada case (posição, folgas e a exceção da tela baixa
+// ficam em global.css). Funciona sem JS; o script (scripts/faixas.ts) só dá a resposta imediata
+// ao toque e o "Carregando…". transition:name deixa a barra parada enquanto a página gira na
+// troca de faixa.
+import { faixas } from '../content/site';
+import { nomePublico, restartTrack, type Track, type TrackNav } from '../lib/cases';
+
+interface Props {
+  nav: TrackNav;
+}
+const { nav } = Astro.props;
+const { prev, next } = nav;
+
+// Na última faixa, a direita volta ao começo do disco (a não ser que o disco tenha um case só).
+const comeco = restartTrack(nav);
+const avanco: { track: Track; rotulo: string; tipo: 'proxima' | 'do-comeco' } | null = next
+  ? { track: next, rotulo: faixas.proxima, tipo: 'proxima' }
+  : comeco
+    ? { track: comeco, rotulo: faixas.doComeco, tipo: 'do-comeco' }
+    : null;
+
+// Três células: anterior | todas | avanço. Dois fios em volta da célula do meio separam os
+// rótulos (no celular, "Todas as faixas" e "Do começo: A1" ficariam lendo como uma frase só). Com
+// uma linha de texto os fios têm 24 px. Abaixo de 23rem (368 px) "Todas as faixas" não cabe em uma
+// linha ao lado de "Próxima: B1 →": aparece só "Faixas" e o nome acessível segue inteiro. Se ainda
+// assim quebrar (fonte do navegador maior), os fios crescem até a altura das duas linhas (o -my/py
+// do link: 44 px de alvo, 24 px na grade).
+// Sem anterior, a célula da esquerda fica vazia (com a largura mínima de "← A3") e a grade não pula.
+// No celular, a célula da direita reserva a largura do rótulo mais longo ("Do começo: A1 →"): o
+// meio fica no mesmo lugar em todas as faixas, inclusive no "Carregando…".
+// Abaixo de 19rem (celular muito estreito, ou a fonte padrão do navegador maior, que aumenta o
+// rem) essa reserva não cabe: ela sai, as folgas encolhem, os rótulos podem quebrar em mais
+// linhas ("Próxima:" / "B1 →"), o link do meio deixa de passar da altura da grade e nada passa
+// da borda da tela nem da barra.
+// Links da barra: 44 px de altura; pressionado (toque ou clique) inverte as cores na hora, sem
+// transição. O -mx-2/px-2 dá folga ao fundo invertido sem ocupar largura na grade.
+// No link de avanço, abaixo de 768 px aparece só o código ("Próxima: B1 →"); o nome continua no
+// nome acessível. No desktop o nome aparece e, se faltar espaço, trunca com reticências.
+// Os <span> de cada link ficam colados: o nome acessível não ganha espaço sobrando nas pontas.
+// "Todas as " + "faixas": em tela estreita o começo vai para fora da tela (sr-only) e sobra a
+// última palavra. O texto do link continua inteiro, sem aria-hidden nem rótulo duplicado.
+const corteTodas = faixas.todas.lastIndexOf(' ') + 1;
+const todasInicio = faixas.todas.slice(0, corteTodas);
+const todasFim = faixas.todas.slice(corteTodas);
+const linkClass =
+  '-mx-2 inline-flex min-h-11 items-center gap-2 px-2 active:bg-paper active:text-ink data-pressionado:bg-paper data-pressionado:text-ink';
+// Rótulo do avanço e "Carregando…": uma linha só; abaixo de 19rem, podem quebrar linha.
+const quebra = 'whitespace-nowrap max-[19rem]:whitespace-normal max-[19rem]:text-right';
+---
+<nav
+  aria-label={faixas.barraLabel}
+  id="faixas-nav"
+  tabindex="-1"
+  data-faixas
+  data-surface="ink"
+  transition:name="faixas"
+  transition:animate="none"
+  class="border-t-2 border-paper bg-ink pb-[env(safe-area-inset-bottom,0px)] text-micro font-semibold tracking-[0.02em] uppercase text-paper print:hidden md:text-sm"
+>
+  <div
+    class="grid h-[calc(var(--faixas-h)-2px)] grid-cols-[1fr_auto_1fr] items-center px-4 max-[19rem]:grid-cols-[1fr_auto_auto] max-[19rem]:px-2 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,2fr)] lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:px-12"
+  >
+    <div class="flex min-w-11 justify-start pr-3 md:min-w-0 md:pr-6">
+      {
+        prev && (
+          <a href={`/${prev.entry.data.slug}/`} class:list={[linkClass, 'whitespace-nowrap']}>
+            <span aria-hidden="true">←</span><span><span class="sr-only">{`${faixas.anterior}: `}</span>{prev.code}<span class="sr-only">{` · ${nomePublico(prev.entry)}`}</span></span>
+          </a>
+        )
+      }
+    </div>
+
+    <div class="flex min-h-6 items-center justify-center border-x border-paper/50 px-3 max-[19rem]:px-2 md:px-6">
+      <a
+        href="/trabalhos/#faixas"
+        class:list={[linkClass, '-my-2.5 justify-center py-2.5 text-center max-[19rem]:my-0 max-[19rem]:py-0']}
+      ><span><span data-todas-inicio class="max-[23rem]:sr-only">{todasInicio}</span>{todasFim}</span></a>
+    </div>
+
+    <div class="flex justify-end pl-3 max-[19rem]:pl-2 min-[19rem]:max-md:min-w-[8.5rem] md:min-w-0 md:pl-6">
+      {
+        avanco && (
+          <a
+            href={`/${avanco.track.entry.data.slug}/`}
+            data-faixa-link={avanco.tipo}
+            data-faixa-code={avanco.track.code}
+            data-astro-prefetch={avanco.tipo === 'proxima' ? 'load' : undefined}
+            data-umami-event={avanco.tipo === 'proxima' ? 'proxima-faixa' : undefined}
+            data-umami-event-origem={avanco.tipo === 'proxima' ? 'barra' : undefined}
+            class:list={[linkClass, 'group bg-paper font-bold text-ink hover:underline md:min-w-0 md:max-w-full']}
+          >
+            <span data-rotulo class="flex items-center gap-2 md:min-w-0"><span class:list={[quebra, 'md:truncate']}>{`${avanco.rotulo}: ${avanco.track.code}`}<span class="max-md:sr-only">{` · ${nomePublico(avanco.track.entry)}`}</span></span><span aria-hidden="true" class="shrink-0 motion-safe:transition-transform motion-safe:group-hover:translate-x-1">→</span></span><span data-carregando hidden class={quebra}>{`${faixas.carregando} ${avanco.track.code}…`}</span>
+          </a>
+        )
+      }
+    </div>
+  </div>
+  <span role="status" class="sr-only" data-faixas-status></span>
+</nav>
+
+<script>
+  import '../scripts/faixas';
+</script>

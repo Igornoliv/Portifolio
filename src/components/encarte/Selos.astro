@@ -1,0 +1,24 @@
+---
+/**
+ * Selos "Imagem com IA" e "Simulado" de uma peça (spec §4.2). Ficam sobre a imagem, no canto que
+ * o case pede (`selo`), como irmãos do link: não escalam com o movimento e não entram no nome do
+ * link. Sempre à vista, inclusive sem JS e com "reduzir movimento".
+ */
+import SimulatedBadge from '../SimulatedBadge.astro';
+import type { Canto } from '../../lib/encarte';
+
+interface Props {
+  ai: boolean;
+  simulated: boolean;
+  canto: Canto;
+}
+const { ai, simulated, canto } = Astro.props;
+---
+{
+  (ai || simulated) && (
+    <span class="selos" data-canto={canto}>
+      {simulated && <SimulatedBadge kind="simulado" />}
+      {ai && <SimulatedBadge kind="ia" />}
+    </span>
+  )
+}

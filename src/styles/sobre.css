@@ -1,0 +1,185 @@
+/*
+ * Sobre (onda 4). Importado só por src/pages/sobre/index.astro.
+ * Um momento só na página: a última linha dos créditos cresce (MOM-02). A foto fica parada.
+ */
+
+/* SOB-07: a coluna esquerda (frase grande e foto) fica fixa na rolagem do desktop. Só em janela
+   alta o bastante para a coluna inteira caber: senão o fim dela ficaria fora da tela para sempre. */
+@media (min-width: 48rem) and (min-height: 52rem) {
+  .sobre-esquerda {
+    position: sticky;
+    top: 1.5rem;
+    align-self: start;
+  }
+  /* A frase mede também pela altura da janela: frase + foto têm de caber inteiras na tela, senão
+     o pé da coluna fixa (a legenda da foto) ficaria fora de alcance. */
+  .sobre-esquerda [data-sobre-frase] {
+    font-size: clamp(1.75rem, min(0.5rem + 3.2vw, 4.4vh), 3.25rem);
+  }
+}
+
+/*
+ * Cópia em papel cru (SOB-09): borda clara de foto de encarte, um pouco de sombra e inclinação
+ * de -2°, parada. Em cor, sem filtro.
+ */
+.foto-copia {
+  background: #f4efe6;
+  padding: 0.875rem 0.875rem 0.75rem;
+  box-shadow:
+    0 1px 0 rgb(0 0 0 / 0.08),
+    0 10px 24px -14px rgb(0 0 0 / 0.45);
+  rotate: -2deg;
+  transform-origin: 30% 60%;
+}
+@media (min-width: 48rem) {
+  .foto-copia {
+    padding: 1.375rem 1.375rem 1rem;
+  }
+}
+
+/* SOB-02: a ficha. Lista real (<dl>): rótulo pequeno em cima, valor embaixo. */
+.ficha {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 1.5rem;
+  border-block: 4px solid var(--color-ink);
+  padding-block: 1rem;
+}
+.ficha dt {
+  font: 700 var(--text-micro) / 1.4 var(--font-body);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.ficha dd {
+  margin-top: 0.125rem;
+  font: 700 var(--text-body) / 1.35 var(--font-body);
+}
+.ficha__tracos {
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--color-ink);
+  padding-top: 0.875rem;
+}
+.ficha__tracos dd {
+  font-weight: 500;
+}
+@media (min-width: 40rem) {
+  .ficha {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .ficha__tracos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1.5rem;
+  }
+  .ficha__tracos dt {
+    grid-column: 1 / -1;
+  }
+}
+
+/*
+ * MOM-02 · os créditos crescem. A coluna de créditos é miúda (14 px, Archivo 600): cinco anos de
+ * trabalho de mercado, por período, função e categoria. A última linha é a do autor, em tamanho de
+ * título, sublinhada.
+ */
+.creditos {
+  margin-top: 0.75rem;
+  font: 600 var(--text-rotulo) / 1.45 var(--font-body);
+}
+.creditos li {
+  display: grid;
+  grid-template-columns: 6.25rem minmax(0, 1fr);
+  gap: 0 0.75rem;
+  border-bottom: 1px solid var(--color-ink);
+  padding-block: 0.625rem;
+}
+.creditos__periodo {
+  font-variant-numeric: tabular-nums;
+}
+.creditos__nota {
+  display: block;
+  color: var(--color-ink-soft);
+  font-weight: 500;
+}
+.creditos__amostra {
+  display: block;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.creditos__autor {
+  margin-top: 1.25rem;
+  /* Reserva o espaço do tamanho final: a linha cresce por transform, nada empurra nada (CLS zero). */
+  padding-bottom: 0.3em;
+  font: 900 clamp(1.75rem, 1rem + 2.4vw, 3.25rem) / 1.05 var(--font-display);
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.creditos__autor-texto {
+  display: block;
+  transform-origin: left top;
+}
+.creditos__nome {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+}
+.creditos__nome svg {
+  position: absolute;
+  top: calc(100% - 0.1em);
+  left: -0.04em;
+  width: calc(100% + 0.08em);
+  height: 0.2em;
+  overflow: visible;
+  transform-origin: left center;
+  pointer-events: none;
+}
+.creditos__nome path {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 0.085em;
+  vector-effect: non-scaling-stroke;
+}
+
+/*
+ * O gesto: a linha do autor entra do tamanho dos créditos e cresce até o título enquanto atravessa
+ * a tela; no fim, o sublinhado passa. Só transform, preso à rolagem (para quando a rolagem para).
+ * Sem suporte a view() ou com "reduzir movimento": parado, já grande e sublinhado.
+ * Só longhands: o atalho `animation:` zeraria a animation-timeline.
+ */
+@keyframes autor-cresce {
+  from {
+    transform: scale(0.3);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes autor-sublinha {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .creditos__autor-texto {
+      animation-name: autor-cresce;
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: entry 20% cover 38%;
+    }
+    .creditos__nome svg {
+      animation-name: autor-sublinha;
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: cover 36% cover 46%;
+    }
+  }
+}

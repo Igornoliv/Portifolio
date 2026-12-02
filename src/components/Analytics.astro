@@ -1,0 +1,25 @@
+---
+import { site } from '../content/site';
+const { cfBeaconToken, umamiWebsiteId } = site;
+---
+{
+  cfBeaconToken && (
+    <script
+      is:inline
+      defer
+      src="https://static.cloudflareinsights.com/beacon.min.js"
+      data-cf-beacon={JSON.stringify({ token: cfBeaconToken })}
+    />
+  )
+}
+{
+  umamiWebsiteId && (
+    <script
+      is:inline
+      defer
+      src="https://cloud.umami.is/script.js"
+      data-website-id={umamiWebsiteId}
+      data-domains="igornoliv.com"
+    />
+  )
+}

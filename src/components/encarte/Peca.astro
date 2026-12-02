@@ -1,0 +1,57 @@
+---
+/**
+ * Uma peça do encarte (spec §4): a peça da página de case.
+ *
+ *   <figure class="peca" data-peca="7" style="--r:1.7778">
+ *     <div class="moldura">     o que se move no desencontro (dupla) e no balanço (trilho)
+ *       Quadro                  link com a imagem (o que escala) ou o vídeo
+ *       Selos                   irmãos do link: não escalam e não entram no nome do link
+ *     </div>
+ *     <slot name="depois" />    a dica com as setas, na panorâmica
+ *     <figcaption>"07 / 12" (mono, aria-hidden) + "Peça 7 de 12." (sr-only) + a legenda</figcaption>
+ *   </figure>
+ *
+ * Só `--r` vai no atributo `style` (a CSP permite estilo inline; nada de script inline).
+ */
+import { encarte as copy } from '../../content/site';
+import Quadro from './Quadro.astro';
+import Selos from './Selos.astro';
+import type { Carga, PecaDoCase } from './tipos';
+
+interface Props {
+  peca: PecaDoCase;
+  total: number;
+  class?: string;
+  carga?: Carga;
+  /** Parede: sem legenda própria e sem selo em cima (a lista "Na ordem:" diz os dois). */
+  parede?: boolean;
+  /** Panorâmica: o quadro fica num contêiner de rolagem lateral (celular), com nome. */
+  pan?: { id: string; rotulo: string };
+  [key: `data-${string}`]: unknown;
+}
+const { peca: p, total, class: className, carga, parede = false, pan, ...rest } = Astro.props;
+---
+<figure class:list={['peca', className]} data-peca={p.num} style={`--r:${p.r.toFixed(4)}`} {...rest}>
+  <div class="moldura">
+    {
+      pan ? (
+        <div class="pan" id={pan.id} role="group" aria-label={pan.rotulo}>
+          <Quadro peca={p} carga={carga} />
+        </div>
+      ) : (
+        <Quadro peca={p} carga={carga} />
+      )
+    }
+    {!parede && <Selos ai={p.ai} simulated={p.simulated} canto={p.selo} />}
+  </div>
+  <slot name="depois" />
+  {
+    !parede && (
+      <figcaption class="legenda">
+        <span class="num" aria-hidden="true">{p.rotulo}</span>
+        <span class="sr-only">{copy.pecaDe(p.num, total)}</span>
+        {p.caption}
+      </figcaption>
+    )
+  }
+</figure>

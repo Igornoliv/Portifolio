@@ -1,0 +1,10 @@
+inicio: 2025
+fim: 2025
+funcao: "Copy e roteiro"
+casa: "agência"
+categorias: ["tecnologia", "embalagem"]
+nota: "Celular, embalagem, casa e carro."
+marcas: []
+marcasAutorizadas: false
+amostras: []
+order: 2

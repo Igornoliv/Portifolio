@@ -1,0 +1,79 @@
+---
+/**
+ * Home (onda 4): a capa (AlbumCover), o Lado A e o Lado B como muro de títulos (as frases
+ * das campanhas; o Lado B em negativo), com a fala do narrador entre eles (HOM-09), "Já foi ao ar" (HOM-11), as faixas
+ * bônus em display (HOM-10) e o fim do disco (HOM-12). Sem bloco "Sobre": o apoio da capa e
+ * "Sobre o Igor →" cobrem. O rodapé traz o colofão (HOM-13) e o único contador (HOM-14).
+ */
+import Base from '../layouts/Base.astro';
+import AlbumCover from '../components/AlbumCover.astro';
+import MuroFaixa from '../components/MuroFaixa.astro';
+import BonusTracks from '../components/BonusTracks.astro';
+import StudioWall from '../components/StudioWall.astro';
+import FimDoDisco from '../components/FimDoDisco.astro';
+import { faixas, site } from '../content/site';
+import { buildTracks, getPublishedCases } from '../lib/cases';
+import { personJsonLd, TITULO_DA_HOME } from '../lib/seo';
+
+// O código de cada faixa (A1, B3) vem de buildTracks, o mesmo da barra e da lista.
+const tracks = buildTracks(await getPublishedCases());
+const ladoA = tracks.filter((t) => t.entry.data.side === 'A');
+const ladoB = tracks.filter((t) => t.entry.data.side === 'B');
+// A prova da capa: a primeira faixa, na ordem do disco, que já declara prêmio na própria página.
+const premiada = tracks.find((t) => t.entry.data.recognition) ?? null;
+const tituloLado = 'font-display text-4xl uppercase leading-none md:text-5xl';
+---
+<Base title={TITULO_DA_HOME} description={site.description} jsonLd={personJsonLd()} rodapeSemContato>
+  <AlbumCover primeira={tracks[0] ?? null} premiada={premiada} />
+
+  {/* BASE-09: lado sem faixa não aparece. */}
+  {
+    ladoA.length > 0 && (
+      <section aria-labelledby="lado-a" class="mt-10" data-lado-disco="A">
+        <div class="flex flex-wrap items-baseline justify-between gap-4 border-b-4 border-ink pb-4">
+          <h2 id="lado-a" data-ui class={tituloLado}>{faixas.lado} A</h2>
+          <a href="/trabalhos/" data-ui class="inline-flex min-h-11 items-center text-rotulo font-bold uppercase underline underline-offset-4">{faixas.todas}</a>
+        </div>
+        <div class="muro" data-muro-lado="A">
+          {ladoA.map((t) => <MuroFaixa track={t} />)}
+        </div>
+      </section>
+    )
+  }
+
+  {/* HOM-09: entre os lados, uma fala só. Só existe se há os dois lados. */}
+  {ladoA.length > 0 && ladoB.length > 0 && <p data-narrador class="fala-entre-lados font-narrador text-narrador italic uppercase">{faixas.viraDisco}</p>}
+
+  {
+    ladoB.length > 0 && (
+      <section aria-labelledby="lado-b" class="mt-4" data-lado-disco="B">
+        <h2 id="lado-b" data-ui class:list={[tituloLado, 'border-b-4 border-ink pb-4']}>{faixas.lado} B</h2>
+        <div class="muro mt-8" data-muro-lado="B">
+          {ladoB.map((t) => <MuroFaixa track={t} />)}
+        </div>
+      </section>
+    )
+  }
+
+  <StudioWall />
+
+  <BonusTracks />
+
+  {/* HOM-12: o fim do disco, com a mesma fala e a mesma pergunta do fim da última faixa. */}
+  <section aria-label={faixas.fimLabelDisco} class="fim-do-disco" data-fim-do-disco>
+    <FimDoDisco>
+      <li>
+        <a
+          href={`mailto:${site.email}`}
+          data-umami-event="contato"
+          data-umami-event-canal="email"
+          class="inline-flex min-h-11 items-center text-lg font-bold underline underline-offset-4 [overflow-wrap:anywhere] md:text-xl"
+        >{site.email}</a>
+      </li>
+    </FimDoDisco>
+  </section>
+</Base>
+
+<script>
+  import '../scripts/muro';
+</script>

@@ -1,0 +1,86 @@
+---
+/**
+ * Contato (CTT-01 a CTT-03, R10): uma pergunta no h1, o e-mail grande uma vez (texto que se
+ * seleciona e link mailto, com "Escrever para" antes), o botão "Copiar e-mail" e, menores, "Ver
+ * LinkedIn", "Ver Instagram", "Chamar no WhatsApp" e "Baixar currículo (PDF)". Sem rótulo
+ * em cima, sem fala do narrador e sem promessa de prazo de resposta. O título da aba e o JSON-LD
+ * seguem "Contato". O rodapé daqui não repete os contatos (CTT-02).
+ */
+import Base from '../../layouts/Base.astro';
+import { contato, faixas, site } from '../../content/site';
+import { breadcrumbJsonLd, tituloDaAba } from '../../lib/seo';
+
+// Links com verbo e destino (briefing de 30/11). O nome acessível começa pelo texto que se vê.
+const redes = [
+  { label: contato.verLinkedin, canal: 'linkedin', href: site.linkedin },
+  { label: contato.verInstagram, canal: 'instagram', href: site.instagram },
+  { label: contato.chamarWhatsapp, canal: 'whatsapp', href: site.whatsapp },
+];
+// O endereço quebra só nos pontos certos (antes do @ e do ponto), nunca no meio de uma palavra.
+const [usuario, dominio = ''] = site.email.split('@');
+---
+<Base
+  title={tituloDaAba(faixas.contato)}
+  description={`Fale com ${site.name}, ${site.role.toLowerCase()} em ${site.city}, por e-mail, WhatsApp, LinkedIn ou Instagram.`}
+  jsonLd={breadcrumbJsonLd([{ name: 'Início', path: '/' }, { name: 'Contato', path: '/contato/' }])}
+  rodapeSemContato
+>
+  <h1 class="pt-8 font-display text-[clamp(2.5rem,1rem_+_7.5vw,8rem)] uppercase leading-titulo md:pt-14">{contato.h1}</h1>
+  <p class="mt-4 max-w-2xl text-lg md:text-xl" data-ui data-contato-apoio>{contato.apoio}</p>
+
+  <div class="mt-10 border-y-4 border-ink py-8 md:mt-14 md:py-10">
+    <a
+      href={`mailto:${site.email}`}
+      data-umami-event="contato"
+      data-umami-event-canal="email"
+      data-email-texto
+      class="group inline-block font-display text-[clamp(1.125rem,0.25rem_+_4.8vw,5rem)] leading-tight"
+    ><span class="mb-2 block font-body text-rotulo font-bold uppercase">{contato.escrever} </span><span data-email-endereco class="underline decoration-[0.06em] underline-offset-[0.14em]">{usuario}<wbr />@{dominio.split('.').map((p, i) => <>{i > 0 && <><wbr />.</>}{p}</>)}</span></a>
+    <p class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
+      <button
+        type="button"
+        data-copiar-email={site.email} hidden
+        data-umami-event="copiar-email"
+        data-ui
+        data-botao
+        class="inline-flex min-h-12 cursor-pointer items-center border-2 border-ink px-5 text-rotulo font-bold uppercase hover:bg-ink hover:text-paper"
+      >{contato.copiar}</button>
+      <span data-copiado={contato.copiado} role="status" aria-live="polite" class="text-lg font-bold"></span>
+    </p>
+  </div>
+
+  <ul class="mt-6 flex flex-wrap gap-x-10 gap-y-1" data-contato-redes>
+    {
+      redes.map((r) => (
+        <li>
+          <a
+            href={r.href}
+            data-umami-event="contato"
+            data-umami-event-canal={r.canal}
+            target="_blank"
+            rel="me noopener noreferrer"
+            class="inline-flex min-h-11 items-center gap-2 text-base min-[22.5rem]:text-lg"
+          >
+            <span class="traco-mao font-bold">{r.label}<span aria-hidden="true">&nbsp;↗</span></span>
+            <span class="sr-only"> ({contato.novaAba})</span>
+          </a>
+        </li>
+      ))
+    }
+    <li>
+      <a
+        href={site.curriculo}
+        download
+        data-umami-event="contato"
+        data-umami-event-canal="curriculo"
+        class="inline-flex min-h-11 items-center gap-2 text-base min-[22.5rem]:text-lg"
+      >
+        <span class="traco-mao font-bold">{contato.baixarCurriculo}<span aria-hidden="true">&nbsp;↓</span></span>
+      </a>
+    </li>
+  </ul>
+</Base>
+
+<script>
+  import '../../scripts/copiar-email';
+</script>

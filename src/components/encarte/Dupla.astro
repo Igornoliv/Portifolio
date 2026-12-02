@@ -1,0 +1,21 @@
+---
+/**
+ * Módulo `dupla` (1 por case, spec §4): a grande (horizontal) em 7 colunas e a pequena em 4, as
+ * duas alinhadas pelo pé do quadro (subgrid: a legenda mais longa não desalinha), cada uma
+ * sangrando por um lado. A pequena sobe um pouco mais rápido que a página (M2, só a moldura: a
+ * legenda fica parada). No celular, a grande de borda a borda e a pequena com 72% da largura.
+ */
+import Peca from './Peca.astro';
+import type { ModuloDupla } from '../../lib/encarte';
+import type { ItemGaleria } from './tipos';
+
+interface Props {
+  m: ModuloDupla<ItemGaleria>;
+  total: number;
+}
+const { m, total } = Astro.props;
+---
+<div data-modulo="dupla" data-lado={m.lado}>
+  <Peca class="grande" peca={m.grande} total={total} />
+  <Peca class="pequena" peca={m.pequena} total={total} />
+</div>

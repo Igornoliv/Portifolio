@@ -1,0 +1,24 @@
+---
+/**
+ * Módulo `panoramica` (peça larga, 2:1 ou mais, spec §4): no desktop, de borda a borda, assentando
+ * com um deslize curto (M3); no celular, rolagem lateral nativa numa altura fixa (22rem), com
+ * dica, setas e fio de posição (M4). O selo fica fora do que rola: parado no canto enquanto a
+ * prancha passa por baixo.
+ */
+import { encarte as copy } from '../../content/site';
+import Peca from './Peca.astro';
+import Dica from './Dica.astro';
+import type { PecaDoCase } from './tipos';
+
+interface Props {
+  peca: PecaDoCase;
+  total: number;
+}
+const { peca, total } = Astro.props;
+const id = `pan-${peca.num}`;
+// Nome do grupo que rola: "Peça 6 de 12".
+const rotulo = copy.pecaDe(peca.num, total).replace(/\.\s*$/, '');
+---
+<Peca peca={peca} total={total} data-modulo="panoramica" pan={{ id, rotulo }}>
+  <Dica slot="depois" alvo={id} />
+</Peca>

@@ -1,0 +1,35 @@
+---
+/**
+ * Letreiro do topo (briefing de 30/11): os pilares passando, em loop. Regras de acessibilidade:
+ * - botão real de pausa, com aria-pressed, alvo de 44 px e foco visível; pausa também no hover e
+ *   com o foco dentro;
+ * - a segunda cópia (a que fecha o loop) é aria-hidden e não tem nada focável;
+ * - sem JS, ou com "reduzir movimento", nada anda: a lista fica parada, quebrando linha;
+ * - nada essencial mora aqui (menu e contato estão no cabeçalho e no rodapé);
+ * - não entra nas páginas de case: lá a primeira tela é da peça (R6).
+ * Altura fixa desde a carga (o botão só fica visível quando o script liga): CLS zero.
+ */
+import { site } from '../content/site';
+import Mark from './Mark.astro';
+
+const itens = site.letreiro;
+---
+<aside class="letreiro" data-letreiro aria-label="Letreiro">
+  <button type="button" class="letreiro__botao" data-letreiro-botao aria-pressed="false">
+    <span aria-hidden="true" class="letreiro__icone"></span>
+    <span class="sr-only">{site.letreiroPausar}</span>
+  </button>
+  <div class="letreiro__janela">
+    <div class="letreiro__trilho">
+      <ul class="letreiro__lista">
+        {itens.map((t) => <li>{t}<Mark class="letreiro__marca" /></li>)}
+      </ul>
+      <ul class="letreiro__lista letreiro__copia" aria-hidden="true">
+        {itens.map((t) => <li>{t}<Mark class="letreiro__marca" /></li>)}
+      </ul>
+    </div>
+  </div>
+</aside>
+<script>
+  import '../scripts/letreiro.ts';
+</script>

@@ -1,0 +1,33 @@
+---
+/**
+ * "Crítica" (era "O que disse o júri"): as frases da coleção `criticas` (CON-18), depois do fio.
+ * A atribuição: uma vez só, na linha do rótulo e antes das frases, quando todas são da mesma fonte
+ * (o júri do Bluehook, sem nome de quem disse); embaixo de cada frase quando há autores diferentes.
+ * Embaixo da lista ela colava na última frase e parecia assinar só aquela.
+ */
+import { encarte as copy } from '../../content/site';
+import { atribuicao, type CriticaItem } from '../../lib/criticas';
+
+interface Props {
+  criticas: readonly CriticaItem[];
+}
+const { criticas } = Astro.props;
+const fontes = criticas.map(atribuicao);
+const umaSo = new Set(fontes).size === 1;
+---
+<section data-modulo="critica" aria-labelledby="critica">
+  <div class="critica__cabeca">
+    <h2 class="rotulo-secao" id="critica">{copy.critica}</h2>
+    {umaSo && <p class="critica__fonte critica__fonte--unica" data-critica-fonte>{fontes[0]}</p>}
+  </div>
+  <ul>
+    {
+      criticas.map((c, i) => (
+        <li>
+          <blockquote>“{c.texto}”</blockquote>
+          {!umaSo && <p class="critica__fonte" data-critica-fonte>{fontes[i]}</p>}
+        </li>
+      ))
+    }
+  </ul>
+</section>

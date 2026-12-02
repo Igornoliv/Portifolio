@@ -1,0 +1,1394 @@
+/*
+ * Encarte: a página de case com muitas peças (spec-layout-movimento §4.1 e §5.1).
+ * Importado só em src/pages/[slug]/index.astro. Cores e fontes vêm dos tokens do @theme.
+ *
+ * Regra da casa: a imagem se move com a rolagem; o texto fica parado. Só transform anima (e a
+ * opacity da janela do Ver de perto). O CSS de base é o estado final: vale sem suporte a
+ * animation-timeline e com "reduzir movimento". Todo movimento que depende da rolagem mora dentro
+ * de @supports (animation-timeline: view()) e de (prefers-reduced-motion: no-preference), escrito
+ * só com longhands (o atalho `animation:` zera a animation-timeline).
+ * Sangria só por margem negativa do gutter (nunca 100vw) e overflow: clip (nunca hidden, que vira
+ * contêiner de rolagem e mata o view()).
+ */
+
+:root {
+  --gutter: 1rem; /* igual ao px-4 do <main> */
+  --respiro: 2.5rem; /* entre módulos */
+  --vt-pe: calc(var(--faixas-h) + env(safe-area-inset-bottom, 0px)); /* a barra cobre o pé da tela */
+}
+@media (min-width: 48rem) {
+  :root {
+    --gutter: 3rem; /* md:px-12 */
+    --respiro: 4rem;
+  }
+}
+@media (max-height: 30rem) {
+  :root {
+    --vt-pe: 0px; /* barra estática */
+  }
+}
+
+[data-gallery] > * + * {
+  margin-top: var(--respiro);
+}
+.cabeca + [data-gallery] {
+  margin-top: var(--respiro);
+}
+/* Botões que começam com `hidden` e só aparecem com JS: o display deles nunca vence o hidden. */
+.dica [data-rolar][hidden],
+.pausar[hidden] {
+  display: none;
+}
+
+/* ---------- Títulos de seção: um sistema só (rótulo micro + h2, CASE-16) ---------- */
+.rotulo-secao {
+  font: 700 var(--text-micro) / 1.3 var(--font-body);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.titulo-secao {
+  font: var(--font-weight-display) clamp(1.75rem, 1.1rem + 2.4vw, 3rem) / var(--leading-titulo) var(--font-display);
+  text-transform: uppercase;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Cabeçalho ---------- */
+.cabeca {
+  display: grid;
+  grid-template-areas: 'texto' 'kv' 'cinta';
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 2rem;
+  padding-top: 2rem;
+}
+.cabeca__texto {
+  grid-area: texto;
+  container-type: inline-size;
+}
+.cabeca [data-case-cover] {
+  grid-area: kv;
+}
+.cabeca [data-cinta] {
+  grid-area: cinta;
+}
+.cabeca__micro {
+  font: 700 var(--text-micro) / 1.3 var(--font-body);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+/* O h1 é medido pela coluna do texto (cqi), não pela tela: com a cinta ao lado, ele encolhe. */
+.cabeca h1 {
+  margin-top: 0.75rem;
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-display);
+  text-transform: uppercase;
+  /* rem no meio (TC-04): o tamanho acompanha o zoom, não só a coluna. */
+  font-size: clamp(var(--h1-piso, 2.25rem), 0.25rem + var(--h1-coluna, 11cqi), 7.5rem);
+  line-height: 0.9;
+  text-wrap: balance;
+}
+/* Palavra de mais de 10 letras (TransPlanet): a letra cabe na coluna de 320 px sem partir a palavra. */
+.cabeca h1[data-longa] {
+  --h1-piso: 1.75rem;
+  --h1-coluna: 10cqi;
+}
+/* Título com Ç que quebra em duas linhas: a cedilha (0,22em para baixo) bate na linha seguinte com
+   0,9. Só esse título abre a entrelinha; os outros seguem apertados. */
+.cabeca h1[data-cedilha] {
+  line-height: var(--leading-titulo);
+}
+.cabeca__linha {
+  margin-top: 1.25rem;
+  max-width: 34ch;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.3;
+  text-wrap: pretty;
+}
+/* Linha de ficha (CASE-01): "papel · marca · ano", e embaixo o rótulo e o reconhecimento. */
+.cabeca__ficha {
+  margin-top: 1rem;
+  max-width: 60ch;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+.cabeca__ficha > span {
+  display: block;
+}
+/* R6: no celular, "A ideia" antes da peça principal; a cinta fica com o problema e o papel. A
+   peça manda (AC-02, 40% dela na primeira tela): a linha chega a 4 linhas de texto, então só sobe
+   quando a tela tem altura, de 45rem para cima (medido nas nove faixas, de 320 a 390 px de
+   largura). Em tela mais baixa a ideia fica na cinta, logo depois da peça, e o cabeçalho aperta os
+   respiros (mais abaixo). A partir de 64rem de largura a cinta inteira está ao lado do h1.
+   A linha e o item da cinta nunca aparecem juntos: a ideia se lê uma vez. */
+.cabeca__ideia {
+  display: none;
+  margin-top: 1rem;
+  max-width: 60ch;
+  font: 600 var(--text-body) / 1.4 var(--font-body);
+  text-wrap: pretty;
+}
+.cabeca__ideia > span {
+  margin-right: 0.35em;
+  font: 700 var(--text-micro) / 1.3 var(--font-body);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+@media (max-width: 63.999rem) and (min-height: 45rem) {
+  .cabeca__ideia {
+    display: block;
+  }
+  [data-cinta] [data-cinta-ideia] {
+    display: none;
+  }
+}
+/* Celular baixo (iPhone SE, Android de 640 px, navegador com as barras à mostra): menos respiro em
+   cima e entre o texto e a peça, para a peça principal caber na primeira tela. */
+@media (max-width: 63.999rem) and (max-height: 49.999rem) {
+  .cabeca {
+    row-gap: 1rem;
+    padding-top: 0.75rem;
+  }
+}
+@media (min-width: 48rem) {
+  .cabeca {
+    padding-top: 3.5rem;
+  }
+  .cabeca__linha {
+    font-size: 1.5rem;
+  }
+  .cabeca__ficha {
+    font-size: 1rem;
+  }
+}
+/* A cinta vai ao lado do h1 só quando existe; sem ela, o cabeçalho ocupa a largura toda. */
+@media (min-width: 64rem) {
+  .cabeca--cinta {
+    grid-template-columns: minmax(0, 1fr) 24rem;
+    grid-template-areas: 'texto cinta' 'kv kv';
+    column-gap: 3rem;
+    align-items: end;
+  }
+}
+[data-cinta] {
+  border-block: 4px solid var(--color-ink);
+  padding-block: 1rem;
+}
+[data-cinta] dl {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+}
+[data-cinta] dt {
+  font: 700 var(--text-micro) / 1.3 var(--font-body);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+[data-cinta] dd {
+  margin: 0.25rem 0 0;
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+/* ---------- Peça ---------- */
+/* :where: o zero da <figure> não pode vencer o respiro entre módulos ([data-gallery] > * + *),
+   senão a sangrada e a solo colam no texto de cima. */
+:where(.peca) {
+  margin: 0;
+}
+.peca {
+  min-width: 0;
+}
+.moldura {
+  position: relative;
+}
+.quadro {
+  position: relative;
+  display: block;
+  overflow: clip; /* clip, nunca hidden: hidden vira contêiner de rolagem e mata o view() */
+  background: color-mix(in oklab, var(--color-ink) 8%, var(--color-paper)); /* CASE-14: fundo enquanto carrega */
+}
+.quadro picture {
+  display: block;
+}
+.quadro img,
+.quadro video {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.quadro::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+.quadro:focus-visible {
+  outline: none;
+}
+.quadro:focus-visible::after {
+  box-shadow:
+    inset 0 0 0 3px var(--color-ink),
+    inset 0 0 0 6px var(--color-paper); /* aparece em qualquer imagem */
+}
+@media (forced-colors: active) {
+  .quadro:focus-visible {
+    outline: 3px solid CanvasText;
+    outline-offset: -3px;
+  }
+}
+
+.selos {
+  --c: 0.5rem;
+  position: absolute;
+  z-index: 3;
+  inset: var(--c) auto auto var(--c);
+  max-width: calc(100% - 2 * var(--c));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  pointer-events: none;
+}
+.selos[data-canto='topo-dir'] {
+  inset: var(--c) var(--c) auto auto;
+  align-items: flex-end;
+}
+.selos[data-canto='pe-esq'] {
+  inset: auto auto var(--c) var(--c);
+}
+.selos[data-canto='pe-dir'] {
+  inset: auto var(--c) var(--c) auto;
+  align-items: flex-end;
+}
+@media (min-width: 48rem) {
+  .selos {
+    --c: 0.75rem;
+  }
+}
+
+/* Legenda: Roboto 15/16 px em caixa normal; mono só no número.
+   position: relative segura o "Peça N de M" (sr-only, absoluto) dentro da peça: sem isso, no
+   trilho ele escapa do contêiner de rolagem lateral e alarga a página. */
+.legenda {
+  position: relative;
+  margin-top: 0.75rem;
+  max-width: 60ch;
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  text-transform: none;
+  letter-spacing: normal;
+  text-wrap: pretty;
+}
+.legenda .num {
+  margin-right: 0.5rem;
+  font: 700 var(--text-micro) var(--font-body);
+  letter-spacing: 0.06em;
+}
+@media (min-width: 48rem) {
+  .legenda {
+    font-size: 1rem;
+  }
+}
+
+/* ---------- Principal (a peça 01, LCP) ---------- */
+[data-modulo='sangrada'],
+[data-modulo='principal'] {
+  margin-inline: calc(var(--gutter) * -1);
+}
+[data-modulo='sangrada'] .legenda,
+[data-modulo='principal'] .legenda {
+  padding-inline: var(--gutter);
+}
+/* Capa que não é horizontal (nenhuma hoje): de borda a borda passaria de uma tela de altura. */
+:is([data-formato='quadrada'], [data-formato='vertical'], [data-formato='story'])[data-modulo='principal'] .moldura {
+  width: min(100%, calc(var(--r) * 82svh));
+  margin-inline: auto;
+}
+
+/* ---------- Fio (texto do case) ---------- */
+.fio {
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+}
+.fio__rotulo {
+  font: 700 var(--text-micro) / 1.3 var(--font-body);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.fio__titulo {
+  font: var(--font-weight-display) clamp(1.75rem, 1.1rem + 2.4vw, 3rem) / var(--leading-titulo) var(--font-display);
+  text-transform: uppercase;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.fio__texto {
+  margin-top: 0.5rem;
+  max-width: 62ch;
+  font-size: 1rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.fio__texto > p + p {
+  margin-top: 1em;
+}
+@media (min-width: 48rem) {
+  .fio__texto {
+    font-size: 1.125rem;
+    line-height: 1.55;
+  }
+}
+/* Duas colunas só a partir de 64rem: em 48rem o título de 5 colunas partia palavra ("EMPRESTAD/O"). */
+@media (min-width: 64rem) {
+  [data-modulo='texto'] .fio {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 1.5rem;
+  }
+  [data-modulo='texto'] .fio__rotulo {
+    grid-column: 1 / -1;
+  }
+  [data-modulo='texto'] .fio__titulo {
+    grid-column: 1 / span 5;
+  }
+  [data-modulo='texto'] .fio__texto {
+    grid-column: 7 / span 6;
+    margin-top: 0;
+  }
+}
+
+/* ---------- meia ---------- */
+[data-modulo='meia'] {
+  display: grid;
+  gap: 1.5rem;
+}
+[data-modulo='meia'] > .peca {
+  margin-inline: calc(var(--gutter) * -1);
+}
+[data-modulo='meia'] > .peca .legenda {
+  padding-inline: var(--gutter);
+}
+@media (max-width: 47.99rem) {
+  [data-modulo='meia'] > .peca .moldura {
+    width: min(100%, calc(var(--r) * 70svh));
+    margin-inline: auto;
+  }
+}
+@media (min-width: 48rem) {
+  [data-modulo='meia'] {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 1.5rem;
+    align-items: start;
+  }
+  [data-modulo='meia'] > .fio {
+    grid-column: 1 / span 5;
+    grid-row: 1;
+  }
+  [data-modulo='meia'] > .peca {
+    grid-column: 6 / -1;
+    grid-row: 1;
+    justify-self: end;
+    margin: 0 calc(var(--gutter) * -1) 0 0;
+    width: min(calc(100% + var(--gutter)), calc(var(--r) * 70svh));
+  }
+  [data-modulo='meia'] > .peca .legenda {
+    padding-inline: 0 var(--gutter);
+  }
+  /* Peça vertical: encosta no texto, sem sangrar até a borda (Igor, 02/12/2026). */
+  [data-modulo='meia'] > .peca[data-vertical] {
+    justify-self: start;
+    width: min(100%, calc(var(--r) * 70svh));
+    margin-right: 0;
+  }
+  [data-modulo='meia'][data-lado='esq'] > .fio {
+    grid-column: 8 / -1;
+  }
+  [data-modulo='meia'][data-lado='esq'] > .peca {
+    grid-column: 1 / span 7;
+    justify-self: start;
+    margin: 0 0 0 calc(var(--gutter) * -1);
+  }
+  [data-modulo='meia'][data-lado='esq'] > .peca .legenda {
+    padding-inline: var(--gutter) 0;
+  }
+  [data-modulo='meia'][data-lado='esq'] > .peca[data-vertical] {
+    justify-self: end;
+    margin-left: 0;
+  }
+  [data-modulo='meia'] > .peca[data-vertical] .legenda {
+    padding-inline: 0;
+  }
+  [data-modulo='meia'] .fio__titulo {
+    font-size: clamp(1.75rem, 1rem + 1.6vw, 2.5rem);
+  }
+}
+
+/* ---------- solo ---------- */
+[data-modulo='solo'] .peca {
+  width: min(100%, calc(var(--r) * 82svh));
+  margin-inline: auto;
+}
+@media (max-width: 47.99rem) {
+  [data-modulo='solo'] {
+    margin-inline: calc(var(--gutter) * -1);
+  }
+  [data-modulo='solo'] .peca {
+    width: min(100%, calc(var(--r) * 70svh));
+  }
+  [data-modulo='solo'] .legenda {
+    padding-inline: var(--gutter);
+  }
+}
+
+/* ---------- fileira (desktop justificada · celular pilha ou trilho) ---------- */
+[data-modulo='fileira'] {
+  margin-inline: calc(var(--gutter) * -1);
+}
+[data-modulo='fileira'] .legenda,
+[data-modulo='fileira'] > .dica {
+  padding-inline: var(--gutter);
+}
+[data-celular='pilha'] .trilho {
+  display: grid;
+  gap: var(--respiro);
+}
+[data-celular='trilho'] .trilho {
+  --trilho-h: min(24rem, 52svh);
+  position: relative; /* contêiner de rolagem também é o bloco dos absolutos de dentro */
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  padding-inline: var(--gutter);
+  scroll-padding-inline: var(--gutter);
+  scrollbar-width: none;
+}
+[data-celular='trilho'] .trilho::-webkit-scrollbar {
+  display: none;
+}
+[data-celular='trilho'] .trilho > .peca {
+  flex: 0 0 auto;
+  width: min(86vw, calc(var(--trilho-h) * var(--r)));
+  scroll-snap-align: start;
+}
+[data-celular='trilho'] .trilho .legenda {
+  padding-inline: 0;
+}
+@media (min-width: 48rem) {
+  [data-modulo='fileira'] .trilho {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    overflow: visible;
+    scroll-snap-type: none;
+    padding: 0;
+    width: min(100%, calc(var(--soma) * 82svh));
+    margin-inline: auto;
+  }
+  [data-modulo='fileira'] .trilho > .peca {
+    flex: var(--r) 1 0%;
+    width: auto;
+    min-width: 0;
+  }
+  [data-modulo='fileira'] .legenda {
+    padding-inline: 0;
+  }
+  [data-modulo='fileira'] .trilho > .peca:first-child .legenda {
+    padding-left: var(--gutter);
+  }
+  [data-modulo='fileira'] .trilho > .peca:last-child .legenda {
+    padding-right: var(--gutter);
+  }
+}
+
+/* ---------- dupla (sem vão morto: as duas alinhadas pelo pé do quadro) ---------- */
+[data-modulo='dupla'] {
+  display: grid;
+}
+[data-modulo='dupla'] .grande {
+  margin-inline: calc(var(--gutter) * -1);
+}
+[data-modulo='dupla'] .pequena {
+  width: 72%;
+  margin: 3rem calc(var(--gutter) * -1) 0 auto;
+}
+[data-modulo='dupla'][data-lado='esq'] .pequena {
+  margin: 3rem auto 0 calc(var(--gutter) * -1);
+}
+[data-modulo='dupla'] .legenda {
+  padding-inline: var(--gutter);
+}
+@media (min-width: 48rem) {
+  /* Subgrid: a linha 1 é a dos quadros e a 2 a das legendas. O pé dos dois quadros fica na mesma
+     altura mesmo com legendas de tamanhos diferentes. */
+  [data-modulo='dupla'] {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-rows: auto auto;
+    column-gap: 1.5rem;
+  }
+  [data-modulo='dupla'] > .peca {
+    grid-row: 1 / span 2;
+    display: grid;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+  }
+  [data-modulo='dupla'] > .peca > .moldura {
+    align-self: end;
+  }
+  [data-modulo='dupla'] > .peca > .legenda {
+    align-self: start;
+  }
+  [data-modulo='dupla'] .grande {
+    grid-column: 1 / span 7;
+    margin: 0 0 0 calc(var(--gutter) * -1);
+  }
+  [data-modulo='dupla'] .pequena {
+    grid-column: 9 / -1;
+    margin: 0 calc(var(--gutter) * -1) 0 0;
+    width: min(calc(100% + var(--gutter)), calc(var(--r) * 75svh));
+    justify-self: end;
+  }
+  [data-modulo='dupla'][data-lado='esq'] .grande {
+    grid-column: 6 / -1;
+    margin: 0 calc(var(--gutter) * -1) 0 0;
+  }
+  [data-modulo='dupla'][data-lado='esq'] .pequena {
+    grid-column: 1 / span 4;
+    margin: 0 0 0 calc(var(--gutter) * -1);
+    justify-self: start;
+  }
+  [data-modulo='dupla'] .grande .legenda {
+    padding-inline: var(--gutter) 0;
+  }
+  [data-modulo='dupla'] .pequena .legenda {
+    padding-inline: 0 var(--gutter);
+  }
+  [data-modulo='dupla'][data-lado='esq'] .grande .legenda {
+    padding-inline: 0 var(--gutter);
+  }
+  [data-modulo='dupla'][data-lado='esq'] .pequena .legenda {
+    padding-inline: var(--gutter) 0;
+  }
+}
+
+/* ---------- panorâmica ---------- */
+[data-modulo='panoramica'] {
+  margin-inline: calc(var(--gutter) * -1);
+}
+[data-modulo='panoramica'] .legenda,
+[data-modulo='panoramica'] .dica {
+  padding-inline: var(--gutter);
+}
+.pan {
+  position: relative;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.pan::-webkit-scrollbar {
+  display: none;
+}
+.pan .quadro {
+  width: max-content;
+}
+.pan img {
+  height: min(56svh, 22rem);
+  width: auto;
+  max-width: none;
+}
+@media (min-width: 48rem) {
+  .pan {
+    overflow: clip;
+  }
+  .pan .quadro {
+    width: 100%;
+  }
+  .pan img {
+    width: 100%;
+    height: auto;
+  }
+  [data-modulo='panoramica'] .dica {
+    display: none;
+  }
+}
+
+/* ---------- dica, setas e fio de posição (só celular) ---------- */
+.dica {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+  font: 700 var(--text-rotulo) var(--font-body);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.dica__setas {
+  display: inline-flex;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+.dica [data-rolar] {
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  border: 2px solid var(--color-ink);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.dica .rastro {
+  display: none;
+  flex: 1;
+  /* Em 320 px a dica e as setas tomavam a linha e o fio virava um ponto: com o mínimo, quem cede é
+     o texto da dica, que quebra em duas linhas. */
+  min-width: 3rem;
+  height: 2px;
+  background: color-mix(in oklab, var(--color-ink) 20%, transparent);
+  overflow: clip;
+}
+.dica .rastro > span {
+  display: block;
+  width: 34%;
+  height: 100%;
+  background: var(--color-ink);
+}
+@media (min-width: 48rem) {
+  [data-celular='trilho'] .dica {
+    display: none;
+  }
+}
+
+/* ---------- parede: proporção natural, linhas justificadas, sem recorte ---------- */
+[data-modulo='parede'] ul {
+  --linha: 7.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  list-style: none;
+  margin: 1.5rem 0 0;
+  padding: 0;
+}
+[data-modulo='parede'] ul::after {
+  content: '';
+  flex: 1000 1 0%; /* a última linha não estica */
+}
+[data-modulo='parede'] li {
+  flex: var(--r) 1 calc(var(--r) * var(--linha));
+  max-width: calc(var(--r) * var(--linha) * 1.6);
+}
+.na-ordem {
+  margin-top: 1rem;
+  max-width: 70ch;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+@media (min-width: 48rem) {
+  [data-modulo='parede'] ul {
+    --linha: 12rem;
+  }
+  .na-ordem {
+    font-size: 1rem;
+  }
+}
+
+/* ---------- vídeo ---------- */
+.pausar {
+  position: absolute;
+  z-index: 3;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 6rem;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font: 700 var(--text-rotulo) / 1 var(--font-body);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+} /* largura fixa: zero CLS */
+.pausar:focus-visible {
+  outline: 3px solid var(--color-paper);
+  outline-offset: -6px;
+}
+.pausar[data-estado='tocando'] .pausar__icone--tocar,
+.pausar[data-estado='parado'] .pausar__icone--pausar {
+  display: none;
+}
+@media (min-width: 48rem) {
+  .pausar {
+    right: 0.75rem;
+    bottom: 0.75rem;
+  }
+}
+
+/* ---------- banda em tinta: os takes e "As que ficaram" ---------- */
+[data-modulo='banda'] {
+  margin-inline: calc(var(--gutter) * -1);
+  padding: 3.5rem var(--gutter);
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+.ficaram__linhas {
+  margin-top: 1.5rem;
+  display: grid;
+  gap: 1rem;
+}
+.ficaram__linhas > li {
+  font: var(--font-weight-display) clamp(1.5rem, 0.6rem + 3.9vw, 3.75rem) / var(--leading-titulo) var(--font-display);
+  text-transform: uppercase;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+/* Accordion das linhas: <details> nativo, sem script; alvo de 44 px e foco visível. */
+.ficaram__mais {
+  margin-top: 1.25rem;
+}
+.ficaram__mais > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  min-height: 2.75rem;
+  cursor: pointer;
+  list-style: none;
+  font: 700 var(--text-rotulo) / 1.3 var(--font-body);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+.ficaram__mais > summary::-webkit-details-marker {
+  display: none;
+}
+.ficaram__mais > summary::after {
+  content: '+';
+}
+.ficaram__mais[open] > summary::after {
+  content: '−';
+}
+.ficaram__mais > summary:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+.sublinha {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+  padding-bottom: 0.18em;
+}
+.traco {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.04em;
+  height: 0.22em;
+  overflow: clip;
+}
+.traco svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.takes + .ficaram {
+  margin-top: 3rem;
+  padding-top: 2rem;
+  border-top: 1px solid color-mix(in oklab, var(--color-paper) 35%, transparent);
+}
+.takes__cabeca {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+}
+.takes__lista {
+  margin-top: 1.5rem;
+  display: grid;
+  gap: 0.75rem;
+}
+.take {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  align-items: baseline;
+}
+.take__num {
+  font: 700 var(--text-micro) var(--font-body);
+  letter-spacing: 0.06em;
+}
+.take__corpo {
+  min-width: 0;
+}
+/* O take cortado fica legível: o risco é uma linha por cima de cada linha do texto. */
+/* Bloco do tamanho do texto (fit-content): a primeira linha dá a linha de base do take, e o número
+   (align-items: baseline) acompanha a primeira linha, não a última. */
+.take__texto {
+  position: relative;
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  font-size: clamp(1.125rem, 0.95rem + 0.9vw, 1.625rem);
+  font-weight: 700;
+  line-height: 1.25;
+  text-decoration: none;
+  text-wrap: balance;
+}
+/* A cor do take cortado fica numa variável: o risco usa a mesma cor pelo nome, sem currentColor. */
+del.take__texto {
+  --cor-take: var(--color-paper-deep);
+  color: var(--cor-take);
+}
+/* O risco repete o texto do take (data-texto, num ::before) por cima dele, com as letras
+   transparentes e só o line-through à vista: as quebras são as mesmas do take, então cada linha do
+   risco acaba onde a linha do texto acaba (o gradiente antigo cobria a caixa inteira e passava do
+   fim da última linha). Fica fora da árvore de acessibilidade (aria-hidden) e da cópia.
+   A cor do traço é explícita (--cor-take): com -webkit-text-fill-color transparente, o currentColor
+   do text-decoration-color resolve, no Chromium, pela cor de preenchimento, e o risco sumia. */
+.risco {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  user-select: none;
+  transform-origin: 0 50%;
+  -webkit-text-fill-color: transparent;
+  text-decoration-line: line-through;
+  text-decoration-thickness: 3px;
+  color: var(--cor-take, var(--color-ink));
+  text-decoration-color: var(--cor-take, var(--color-ink));
+  text-decoration-skip-ink: none;
+}
+.risco::before {
+  content: attr(data-texto);
+}
+/* A nota vai embaixo do take, em itálico: sem travessão solto no fim da linha. */
+.take__nota {
+  display: block;
+  margin-top: 0.125rem;
+  font-size: 0.9375rem;
+  font-style: italic;
+  line-height: 1.4;
+}
+.take--ficou .take__texto {
+  padding: 0.2em 0.6em;
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-display);
+  text-transform: uppercase;
+}
+/* Raio de 1em (não 2em): em várias linhas, a caixa ficava uma pílula e a curva dos cantos cortava a
+   primeira e a última letra. Numa linha só, o raio ainda fecha em pílula. */
+.circulo {
+  position: absolute;
+  inset: -0.1em -0.15em;
+  border: 3px solid currentColor;
+  border-radius: 1em;
+  pointer-events: none;
+}
+.takes__criterio {
+  margin-top: 1.25rem;
+  max-width: 60ch;
+  font-size: 1rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.takes__contador {
+  margin-top: 0.75rem;
+  font: 700 var(--text-micro) / 1.3 var(--font-body);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+/* D17 (a): a fórmula de crédito fecha o bloco dos takes. Uma linha, caixa de frase, Archivo. */
+.takes__formula {
+  margin-top: 1.5rem;
+  max-width: 60ch;
+  border-top: 1px solid color-mix(in oklab, var(--color-paper) 35%, transparent);
+  padding-top: 1rem;
+  font: 600 var(--text-body) / 1.4 var(--font-body);
+  text-wrap: pretty;
+}
+@media (min-width: 48rem) {
+  [data-modulo='banda'] {
+    padding-block: 4.5rem;
+  }
+  .takes__criterio {
+    font-size: 1.125rem;
+  }
+}
+
+/* ---------- crítica ---------- */
+[data-modulo='critica'] {
+  border-top: 4px solid var(--color-ink);
+  padding-top: 1.5rem;
+}
+[data-modulo='critica'] ul {
+  margin-top: 1.25rem;
+  display: grid;
+  gap: 1.5rem;
+}
+[data-modulo='critica'] blockquote {
+  max-width: 30ch;
+  font: var(--font-weight-display) clamp(1.375rem, 0.5rem + 2.2vw, 2.375rem) / 1.08 var(--font-display);
+  text-wrap: balance;
+}
+/* Quem disse (CON-18): em micro. Fonte única: na linha do rótulo, antes das frases (vale para
+   todas). Autores diferentes: embaixo de cada frase. */
+.critica__cabeca {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+}
+.critica__fonte {
+  margin-top: 0.5rem;
+  font: 700 var(--text-micro) / 1.4 var(--font-body);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.critica__fonte--unica {
+  margin-top: 0;
+  font: 700 var(--text-micro) / 1.3 var(--font-body);
+  letter-spacing: 0.08em;
+}
+.critica__fonte--unica::before {
+  content: '· ';
+}
+@media (min-width: 48rem) {
+  [data-modulo='critica'] ul {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 1.5rem;
+  }
+}
+
+/* ---------- créditos da faixa ---------- */
+.creditos {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: calc(var(--respiro) * 1.25);
+  border-top: 4px solid var(--color-ink);
+  padding-top: 1.5rem;
+}
+.creditos dl {
+  display: grid;
+  gap: 1rem;
+}
+.creditos dt {
+  font: 700 var(--text-micro) / 1.3 var(--font-body);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.creditos dd {
+  margin-top: 0.25rem;
+  line-height: 1.4;
+  /* Um endereço longo (a fonte do insight do Petfishing) não pode alargar a página a 320 px. */
+  overflow-wrap: anywhere;
+}
+@media (min-width: 40rem) {
+  .creditos dl {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 1.5rem;
+  }
+}
+@media (min-width: 48rem) {
+  .creditos {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 1.5rem;
+  }
+  .creditos h2 {
+    grid-column: 1 / span 4;
+  }
+  .creditos dl {
+    grid-column: 5 / span 8;
+  }
+}
+
+/* ---------- Ver de perto: <dialog> nativo, tela cheia ---------- */
+.vdp {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: color-mix(in oklab, var(--color-ink) 97%, transparent);
+  color: var(--color-paper);
+}
+.vdp::backdrop {
+  background: color-mix(in oklab, var(--color-ink) 50%, transparent);
+}
+.vdp__topo {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 2;
+  padding: 0.75rem var(--gutter);
+}
+.vdp__fechar {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 0;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font: 700 var(--text-rotulo) / 1 var(--font-body);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+.vdp__figura {
+  box-sizing: border-box;
+  height: 100%;
+  margin: 0;
+  padding: 4.25rem var(--gutter) 1.25rem;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  justify-items: center;
+  gap: 0.875rem;
+}
+.vdp__figura img {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  align-self: center;
+  object-fit: contain;
+}
+.vdp figcaption {
+  max-width: 70ch;
+  font-size: 1rem;
+  line-height: 1.5;
+  text-align: center;
+  text-wrap: pretty;
+}
+.vdp__selo {
+  display: inline-block;
+  margin-right: 0.25rem;
+  padding: 0.25rem 0.5rem;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font: 700 var(--text-micro) / 1 var(--font-body);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  vertical-align: 0.1em;
+}
+
+/* =================================================================================================
+   Movimento (spec §5.1). Tetos: escala 1,06; deslize 6% (3% na panorâmica); desencontro 3rem;
+   giro 1,5°. Nada nasce com opacity 0 nem fora do lugar.
+   ================================================================================================= */
+@keyframes encarte-sai {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translate3d(0, 6%, 0);
+  }
+}
+@keyframes encarte-abre {
+  from {
+    transform: scale(1.06);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes encarte-sobe {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translate3d(0, -3rem, 0);
+  }
+}
+@keyframes encarte-sobe-curto {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translate3d(0, -2rem, 0);
+  }
+}
+@keyframes encarte-desliza {
+  from {
+    transform: translate3d(3%, 0, 0) scale(1.06);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes encarte-rastro {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translate3d(194%, 0, 0);
+  }
+}
+@keyframes encarte-chega {
+  from {
+    transform: rotate(1.5deg);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes encarte-vai {
+  from {
+    transform: none;
+  }
+  to {
+    transform: rotate(-1.5deg);
+  }
+}
+@keyframes encarte-traco {
+  from {
+    transform: translate3d(-101%, 0, 0);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes encarte-risca {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Linhas do tempo. O pé desconta a barra das faixas (56 px + área segura). */
+    .quadro {
+      view-timeline-name: --quadro;
+      view-timeline-axis: block;
+      view-timeline-inset: 0px var(--vt-pe);
+    }
+    [data-modulo='dupla'] {
+      view-timeline-name: --grupo;
+      view-timeline-axis: block;
+      view-timeline-inset: 0px var(--vt-pe);
+    }
+    .sublinha {
+      view-timeline-name: --linha;
+      view-timeline-axis: block;
+      view-timeline-inset: 0px var(--vt-pe);
+    }
+    .take {
+      view-timeline-name: --take;
+      view-timeline-axis: block;
+      view-timeline-inset: 0px var(--vt-pe);
+    }
+
+    /* M0 · principal: parada e no lugar na carga (LCP). Só desce quando sai pelo topo. */
+    [data-modulo='principal'] .quadro img {
+      animation-name: encarte-sai;
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --quadro;
+      animation-range: exit 0% exit 100%;
+    }
+
+    /* M1 · abre */
+    :is([data-modulo='meia'], [data-modulo='sangrada'], [data-modulo='solo'], [data-modulo='dupla'] .grande) .quadro :is(img, video) {
+      animation-name: encarte-abre;
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --quadro;
+      animation-range: entry 0% cover 45%;
+    }
+
+    /* M2 · desencontro: só a pequena, só para cima */
+    [data-modulo='dupla'] .pequena > .moldura {
+      animation-name: encarte-sobe-curto;
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --grupo;
+      animation-range: cover 0% cover 100%;
+    }
+    @media (min-width: 48rem) {
+      [data-modulo='dupla'] .pequena > .moldura {
+        animation-name: encarte-sobe;
+      }
+    }
+
+    @media (min-width: 48rem) {
+      /* M1e · fileira: uma depois da outra */
+      [data-modulo='fileira'] .quadro :is(img, video) {
+        animation-name: encarte-abre;
+        animation-duration: auto;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --quadro;
+        animation-range: entry 0% cover 36%;
+      }
+      [data-modulo='fileira'] .trilho > .peca:nth-child(2) .quadro :is(img, video) {
+        animation-range: entry 6% cover 42%;
+      }
+      [data-modulo='fileira'] .trilho > .peca:nth-child(3) .quadro :is(img, video) {
+        animation-range: entry 12% cover 48%;
+      }
+      [data-modulo='fileira'] .trilho > .peca:nth-child(4) .quadro :is(img, video) {
+        animation-range: entry 18% cover 54%;
+      }
+
+      /* M3 · panorâmica */
+      [data-modulo='panoramica'] .quadro img {
+        animation-name: encarte-desliza;
+        animation-duration: auto;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --quadro;
+        animation-range: entry 0% cover 50%;
+      }
+    }
+
+    @media (max-width: 47.99rem) {
+      /* M1 · pilha do celular */
+      [data-celular='pilha'] .quadro img {
+        animation-name: encarte-abre;
+        animation-duration: auto;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --quadro;
+        animation-range: entry 0% cover 45%;
+      }
+      /* M5 · balanço: no trilho (contêiner de rolagem lateral), só o eixo dele. Nenhum view() de bloco aqui dentro. */
+      [data-celular='trilho'] .trilho > .peca {
+        view-timeline-name: --cartao;
+        view-timeline-axis: inline;
+        view-timeline-inset: 0px;
+      }
+      [data-celular='trilho'] .trilho > .peca > .moldura {
+        transform-origin: 50% 0;
+        animation-name: encarte-chega, encarte-vai;
+        animation-duration: auto, auto;
+        animation-timing-function: linear, linear;
+        animation-fill-mode: both, forwards; /* forwards: a saída não preenche para trás em cima da entrada */
+        animation-timeline: --cartao, --cartao;
+        animation-range:
+          entry 0% entry 100%,
+          exit 0% exit 100%;
+      }
+    }
+
+    /* M4 · fio de posição, com @supports próprio */
+    @supports (timeline-scope: --a) {
+      @media (max-width: 47.99rem) {
+        [data-celular='trilho'],
+        [data-modulo='panoramica'] {
+          timeline-scope: --rolagem;
+        }
+        [data-celular='trilho'] .trilho,
+        [data-modulo='panoramica'] .pan {
+          scroll-timeline: --rolagem x;
+        }
+        .dica .rastro {
+          display: block;
+        }
+        .dica .rastro > span {
+          animation-name: encarte-rastro;
+          animation-duration: auto;
+          animation-timing-function: linear;
+          animation-fill-mode: both;
+          animation-timeline: --rolagem;
+        }
+      }
+    }
+
+    /* M6 · sublinhado da primeira linha que ficou (sem takes) */
+    .sublinha .traco svg {
+      animation-name: encarte-traco;
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --linha;
+      animation-range: entry 100% cover 45%;
+    }
+
+    /* TAK-01 · o risco do take se desenha quando ele chega ao meio da tela (acima da barra). */
+    .take .risco {
+      animation-name: encarte-risca;
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --take;
+      animation-range: cover 30% cover 50%;
+    }
+  }
+}
+
+/* Movimento que não depende de rolagem: só com no-preference */
+@media (prefers-reduced-motion: no-preference) {
+  /* M8 */
+  [data-ver-de-perto][open] figure {
+    transition:
+      transform var(--dur-ui) var(--ease-saida),
+      opacity var(--dur-ui) var(--ease-saida);
+  }
+  @starting-style {
+    [data-ver-de-perto][open] figure {
+      transform: translateY(1.5rem);
+      opacity: 0;
+    }
+  }
+  /* M9 */
+  [data-modulo='parede'] .quadro img {
+    transition: transform var(--dur-micro) var(--ease-saida);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    [data-modulo='parede'] .quadro:hover img {
+      transform: scale(1.04);
+    }
+  }
+  [data-modulo='parede'] .quadro:focus-visible img {
+    transform: scale(1.04);
+  }
+}
+
+/* Reduzir movimento: o CSS base já é o estado final. Esta trava repete, só aqui, a regra global do motion.css. */
+@media (prefers-reduced-motion: reduce) {
+  [data-case] :is(img, video, .moldura, .traco svg, .rastro > span, .risco) {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+/* Impressão: tudo no estado final (sem rolagem, o risco dos takes não se desenharia) e a banda em
+   letra de tinta, porque o navegador não imprime o fundo. */
+@media print {
+  [data-case] :is(img, video, .moldura, .traco svg, .rastro > span, .risco) {
+    animation: none !important;
+    transform: none !important;
+  }
+  [data-case] [data-modulo='banda'] {
+    background: transparent;
+    color: var(--color-ink);
+  }
+  [data-case] del.take__texto {
+    --cor-take: var(--color-ink);
+  }
+  [data-case] .take--ficou .take__texto {
+    background: transparent;
+    color: var(--color-ink);
+  }
+}
+
+/* Nota depois dos créditos, nos cases sem selo de IA sobre a imagem. */
+.creditos__nota-ia {
+  grid-column: 1 / -1;
+  margin-top: 1.25rem;
+  color: var(--color-ink-soft);
+  font: 500 var(--text-rotulo) / 1.45 var(--font-body);
+}

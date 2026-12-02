@@ -1,0 +1,25 @@
+---
+/**
+ * Filme com som (`video.tipo: 'filme'`): nunca toca sozinho. Controles nativos, `preload="none"`
+ * e pôster; o arquivo só desce quando a pessoa aperta o play. Nenhum script mexe nele (o
+ * video-curto.ts só pega `video[data-loop]`) e ele fica fora do Ver de perto.
+ */
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
+
+interface Props {
+  /** O pôster (o `src` da peça). */
+  src: ImageMetadata;
+  alt: string;
+  mp4: string;
+  webm: string;
+}
+const { src, alt, mp4, webm } = Astro.props;
+const poster = await getImage({ src, format: 'webp', width: Math.min(src.width, 1280) });
+---
+<div class="quadro quadro--filme">
+  <video data-filme controls playsinline preload="none" poster={poster.src} width={src.width} height={src.height} aria-label={alt}>
+    <source src={webm} type="video/webm" />
+    <source src={mp4} type="video/mp4" />
+  </video>
+</div>

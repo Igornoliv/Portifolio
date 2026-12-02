@@ -1,0 +1,19 @@
+---
+/**
+ * Ver de perto (CASE-13, spec §4.4): uma janela por página, aberta pelo src/scripts/ver-de-perto.ts
+ * no clique (mouse ou teclado) num link de peça. O script vem da página de case, no mesmo arquivo do
+ * trilho (um arquivo de JS só, pelo orçamento da spec §6). No toque, o link abre a imagem grande direto.
+ * Sem <form method="dialog">: a CSP tem form-action 'none'. Fecham a janela o botão (44 px, com
+ * foco ao abrir), o Esc e o clique no fundo. A imagem grande só desce no clique.
+ */
+import { encarte as copy } from '../../content/site';
+---
+<dialog class="vdp" data-ver-de-perto closedby="any">
+  <div class="vdp__topo">
+    <button type="button" class="vdp__fechar" data-vdp-fechar data-botao autofocus>{copy.fechar}</button>
+  </div>
+  <figure class="vdp__figura">
+    <img alt="" decoding="async" />
+    <figcaption></figcaption>
+  </figure>
+</dialog>

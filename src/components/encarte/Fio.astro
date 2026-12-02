@@ -1,0 +1,24 @@
+---
+/**
+ * Um bloco do fio (o texto do case, spec §1.2 e §4): o `heading` é o rótulo pequeno (micro), o
+ * `titulo` é o h2, a frase de abertura do bloco; sem `titulo`, o próprio `heading` vira o h2 (os
+ * cases de hoje). O texto nunca se move.
+ */
+import type { Fio } from '../../lib/encarte';
+
+interface Props {
+  fio: Fio;
+  /** id do h2, para o aria-labelledby da seção do módulo. */
+  id: string;
+}
+const { fio, id } = Astro.props;
+// Um parágrafo por bloco de texto separado por linha em branco.
+const paragrafos = fio.body.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+---
+<div class="fio">
+  {fio.titulo && <p class="fio__rotulo">{fio.heading}</p>}
+  <h2 class="fio__titulo" id={id}>{fio.titulo ?? fio.heading}</h2>
+  <div class="fio__texto">
+    {paragrafos.map((p) => <p>{p}</p>)}
+  </div>
+</div>

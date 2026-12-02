@@ -1,0 +1,115 @@
+# Registro das ondas
+
+Uma linha por onda, antes e depois (BASE-03). Os pesos saem de `pnpm build && node scripts/medir-dist.mjs`.
+O Lighthouse é o do CI (celular, mediana de 3 rodadas, `lighthouserc.json`).
+
+## Pesos
+
+| Medida | Antes da onda 2 | Depois da onda 2 |
+|---|---|---|
+| JS no dist (gzip) | 80.889 B em 11 arquivos | 8.634 B em 7 arquivos |
+| JS do React (gzip) | 71.625 B (client, index, jsx-runtime, cursor, menu) | 0 |
+| Roteador do Astro (gzip) | 5.284 B | 5.284 B |
+| Menu (gzip) | 1.178 B (ilha) | 548 B (script puro) |
+| CSS no dist (gzip) | 14.151 B em 6 arquivos | 12.549 B em 3 arquivos |
+| Fontes pré-carregadas na home | 2 arquivos, 61.740 B | 1 arquivo, 34.928 B |
+| Fontes no dist | 32 arquivos, 556.324 B | 15 arquivos, 254.000 B |
+| React no dist | sim | não |
+
+Antes da onda 2: medido em 29/11/2026, com Archivo Black, Roboto, IBM Plex Mono e as ilhas React.
+Depois da onda 2: medido em 29/11/2026, com Archivo variável (só peso), Courier Prime e nenhum React.
+
+## Lighthouse (celular, mediana de 3)
+
+| Rota | Antes da onda 2 (desempenho / acessibilidade / boas práticas / SEO, LCP) | Depois da onda 2 (idem, mais CLS, script e fonte) |
+|---|---|---|
+| / | 0,99 / 1,00 / 1,00 / 1,00, LCP 2.044 ms | 0,99 / 1,00 / 1,00 / 1,00, LCP 1.929 ms, CLS 0,000, script 7.791 B, fonte 35.841 B |
+| /trabalhos/ | 0,99 / 1,00 / 1,00 / 1,00, LCP 2.015 ms | 0,99 / 1,00 / 1,00 / 1,00, LCP 1.932 ms, CLS 0,000, script 7.791 B, fonte 35.841 B |
+| /sobre/ | 0,99 / 1,00 / 1,00 / 1,00, LCP 2.008 ms | 0,99 / 1,00 / 1,00 / 1,00, LCP 1.726 ms, CLS 0,000, script 7.791 B, fonte 35.841 B |
+| /contato/ | sem medida | 0,99 / 1,00 / 1,00 / 1,00, LCP 1.556 ms, CLS 0,000, script 7.791 B, fonte 35.841 B |
+| /petfishing/ | 0,98 / 1,00 / 1,00 / 1,00, LCP 1.955 ms | 0,99 / 1,00 / 1,00 / 1,00, LCP 2.023 ms, CLS 0,000, script 12.663 B, fonte 35.841 B |
+| /transplanet/ | sem medida | 0,97 / 1,00 / 1,00 / 1,00, LCP 2.394 ms, CLS 0,000, script 14.280 B, fonte 35.841 B |
+
+Antes da onda 2: números da onda 1 (medidos antes da onda dos cases).
+Depois da onda 2: medido em 29/11/2026 nesta máquina, com `@lhci/cli` 0.14.0 (Lighthouse 12.1.0), 3 rodadas por rota, contra `wrangler dev` na porta 8787. As 18 rodadas passaram em todas as asserções do `lighthouserc.json`. Rodadas de desempenho: 0,99 nas três de cinco rotas; na /transplanet/, 0,97, 0,97 e 0,96 (LCP 2.334, 2.394 e 2.471 ms).
+
+Folga contra os tetos (LCP 2.500 ms, CLS 0,02, script 16.000 B, fonte 60.000 B, desempenho 0,97):
+
+- Cinco rotas: sobram 2 pontos de desempenho e de 477 a 944 ms de LCP.
+- /transplanet/ (case com vídeo): desempenho em cima do piso (0,97), LCP a 106 ms do teto, script a 1.720 B do teto. É a rota que pode deixar o CI vermelho num runner mais lento. Os tetos são os do plano (AC-09) e ficaram; se o CI oscilar, ou a página emagrece ou a rota ganha teto próprio. Decisão do Igor.
+- As duas faixas da trava (/petfishing/ e /transplanet/) eram do Lado A desde a troca de lados. Trocado na onda 7: agora /transplanet/ (A) e /lispoa/ (B).
+
+## Depois da onda 7 (QA final, 30/11/2026)
+
+Mesma máquina e mesma ferramenta (`@lhci/cli` 0.14.0, Lighthouse 12.1.0, 3 rodadas, mediana, `wrangler dev` na porta 8787, endereço do antivírus bloqueado).
+
+| Rota | Celular (desempenho / acessibilidade / boas práticas / SEO, LCP, TBT) | Desktop (desempenho, LCP) | Script | Fonte |
+|---|---|---|---|---|
+| / | 0,98 / 1,00 / 1,00 / 1,00, LCP 2.156 ms, TBT 0 | 1,00, LCP 568 ms | 10.407 B | 98.124 B |
+| /trabalhos/ | 0,99 / 1,00 / 1,00 / 1,00, LCP 1.743 ms, TBT 0 | 1,00, LCP 471 ms | 7.872 B | 35.841 B |
+| /sobre/ | 0,99 / 1,00 / 1,00 / 1,00, LCP 1.992 ms, TBT 0 | 1,00, LCP 481 ms | 10.301 B | 58.310 B |
+| /contato/ | 0,99 / 1,00 / 1,00 / 1,00, LCP 1.729 ms, TBT 0 | 1,00, LCP 477 ms | 9.245 B | 35.841 B |
+| /transplanet/ | **0,95** / 1,00 / 1,00 / 1,00, LCP **2.633 ms**, TBT 125 ms | 1,00, LCP 665 ms | 14.361 B | 35.841 B |
+| /lispoa/ | 0,97 / 1,00 / 1,00 / 1,00, LCP 2.486 ms, TBT 0 | 1,00, LCP 715 ms | 12.744 B | 35.841 B |
+
+CLS 0,000 em todas. As outras sete faixas, no celular: de 0,97 a 0,99 (LCP de 2.056 a 2.461 ms).
+
+O que mudou na trava (`lighthouserc.json`, `lighthouserc.remote.json`, `scripts/verificar-preview.sh`):
+
+- Faixas: /transplanet/ (Lado A, a única com vídeo) e /lispoa/ (Lado B, a página mais pesada). Saiu /petfishing/: as duas eram do Lado A.
+- Teto de fonte: de 60.000 para 100.000 B. A home passou a carregar três cortes da Courier Prime (narrador e roteiros das bônus) além da Archivo: 98.124 B. Só a Archivo é pré-carregada (34.928 B, TC-01). O teto antigo era de antes das bônus.
+
+O que não passa nesta máquina: /transplanet/ no celular (0,95 e LCP 133 ms acima do teto). Dois motivos medidos:
+
+- O antivírus abre o HTTP, entrega o HTML sem compressão (58.664 B no lugar de 12.973 B) e isso entra na conta simulada de rede. Não dá para contornar daqui: ele também abre TLS e IPv6 local.
+- Uma tarefa longa de 180 ms (com a CPU 4 vezes mais lenta) logo depois da primeira pintura: o primeiro estilo e layout da página, dentro da carga do roteador. Rende 125 ms de TBT.
+
+O pôster do vídeo não é o problema: com ele bloqueado, o LCP cai só 77 ms. Os tetos do plano (AC-09) ficaram. Se o CI, sem antivírus, repetir a falha: emagrecer a página ou dar teto próprio à rota. Decisão do Igor.
+
+## Muro de títulos na home (02/12/2026)
+
+- Teto de fonte: de 100.000 para 110.000 B. A home ganhou o recorte da Archivo de largura (10.336 B), sem pré-carga: 109.373 B na home, medidos na rede (CDP, wrangler) em 02/12/2026: 35.841 + 22.469 + 11.249 + 20.261 + 19.553. Sobram 627 B até o teto.
+- Altura da home: 6,86 telas em 1440×900 e 11,85 em 390×844. O teto do celular voltou de 13,5 para 12.
+
+## Blocos de 30/11 a 02/12/2026
+
+- Blocos 1 e 2: chamada nova na capa, letreiro com pausa, contato com verbo, capas com foto.
+- Bloco 3: revisão dos cases, GEICO V2, takes ilustrativos marcados, "As que ficaram" em accordion.
+- Bloco 4: Piraquê (B5), The Energy Heist (A6) e Mamba (B6). São 12 cases.
+- Bloco 5: troca de faixa, reveal das capas (saiu com o muro) e sublinhado de caneta.
+- Bloco 6: muro de títulos (direção 3 de três), na paleta rosa.
+- Currículo no Sobre, com janela, PDF e WhatsApp. LisPoa é Bronze.
+- Auditoria: quebras de palavra, impressão, entrada do muro, selos, endereços sem barra, runbooks.
+- AC-13 da página de case: teto novo, escolhido pelo Igor em 02/12/2026. Cases reais: 10,75 telas em 1440×900 e 11,25 em 390×844; fixture de 12 peças: 10,5 nas duas (antes 9,0 e 9,5, com falha esperada).
+
+## Lighthouse depois da auditoria (02/12/2026)
+
+Mesma ferramenta, 3 rodadas, mediana, celular, antivírus bloqueado. Acessibilidade, boas práticas e SEO: 1,00 nas seis rotas.
+
+| Rota | Desempenho | LCP | TBT | Script | Fonte |
+|---|---|---|---|---|---|
+| / | **0,93** | **2.897 ms** | 0 | 10.456 B | 109.373 B |
+| /trabalhos/ | 0,98 | 2.037 ms | 0 | 9.238 B | 35.841 B |
+| /sobre/ | 0,97 | 2.164 ms | 0 | 12.121 B | 58.310 B |
+| /contato/ | 0,99 | 1.896 ms | 6 ms | 10.614 B | 35.841 B |
+| /transplanet/ | **0,93** | **2.658 ms** | 171 ms | 14.429 B | 35.841 B |
+| /lispoa/ | **0,96** | 2.417 ms | 137 ms | 12.812 B | 35.841 B |
+
+Em negrito, abaixo da trava (0,97 e 2.500 ms): o CI ficaria vermelho se repetisse. CLS de 0,014 no Contato; 0 nas outras.
+
+A máquina estava mais lenta que em 30/11: a versão c5e0c10 (30/11: 0,98), servida hoje ao lado, deu 0,95 em duas rodadas (a terceira, 0,87, fora da curva). A versão eeb0f36 (antes do muro) deu de 0,91 a 0,94, e a atual 0,93 nas três. Comparação aproximada: as cópias antigas baixavam a Archivo duas vezes. Só com a fonte do muro bloqueada, o LCP da home cai cerca de 190 ms. Os tetos ficaram; decisão do Igor.
+
+## Lighthouse depois das respostas do Igor (02/12/2026, à noite)
+
+Mesma máquina e mesmo método. Acessibilidade, boas práticas e SEO: 1,00. Desempenho e LCP: / 0,93 e 2.882 ms; /trabalhos/ 0,98 e 2.043 ms; /sobre/ 0,98 e 2.024 ms; /contato/ 0,99 e 1.728 ms; /transplanet/ 0,96 e 2.529 ms; /lispoa/ 0,97 e 2.326 ms. Abaixo da trava: a home e o /transplanet/. Falta medir no CI.
+
+## Como medir
+
+1. `pnpm build`
+2. `node scripts/medir-dist.mjs` (pesos)
+3. `pnpm dlx @lhci/cli@0.14.0 autorun --config=lighthouserc.json` (porta 8787 livre)
+
+Nesta máquina, dois tropeços:
+
+- `pnpm dlx` não instala o `@lhci/cli` (erro ao abrir o pacote no cache). Com `npm install @lhci/cli@0.14.0` numa pasta fora do repo, instala e roda.
+- O antivírus (Kaspersky) injeta um script de 208 KB em toda página aberta no Chrome. Com ele, a medida não vale: desempenho 0,88, LCP 3.228 ms, script 216.491 B na home. A rodada que vale bloqueia esse endereço: `settings.blockedUrlPatterns: ["*kaspersky-labs.com*"]` numa cópia local do `lighthouserc.json`. No CI não existe antivírus, e a configuração do repo segue sem o bloqueio.

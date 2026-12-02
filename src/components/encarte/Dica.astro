@@ -1,0 +1,33 @@
+---
+/**
+ * Dica do trilho e da panorâmica no celular (spec §4.5): "Arraste para o lado", o fio de posição
+ * (M4, só com `timeline-scope`) e duas setas SVG de 44 px que rolam o contêiner em ~80% da
+ * largura. As setas nascem `hidden` e só aparecem com JS (src/scripts/trilho.ts, carregado pela página
+ * de case em todo case, para o conjunto de ouvintes não mudar de uma faixa para outra). No desktop a
+ * dica some (encarte.css).
+ */
+import { encarte as copy } from '../../content/site';
+
+interface Props {
+  /** id do contêiner que as setas rolam (aria-controls). */
+  alvo: string;
+}
+const { alvo } = Astro.props;
+---
+<div class="dica">
+  <span class="dica__texto" aria-hidden="true">{copy.arraste}</span>
+  <span class="rastro" aria-hidden="true"><span></span></span>
+  <span class="dica__setas">
+    <button type="button" data-rolar="-1" aria-controls={alvo} aria-label={copy.pecaAnterior} hidden>
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+        <path d="M20 12H5M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4"></path>
+      </svg>
+    </button>
+    <button type="button" data-rolar="1" aria-controls={alvo} aria-label={copy.pecaSeguinte} hidden>
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+        <path d="M4 12h15M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4"></path>
+      </svg>
+    </button>
+  </span>
+</div>
+

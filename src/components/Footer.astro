@@ -1,0 +1,72 @@
+---
+/**
+ * Rodapé (HOM-13): a frase do Igor, os contatos em linha pequena, o menu sem JS e o colofão
+ * (#colofao): a nota da capa (a homenagem declarada, AC-12), a contagem da prensagem (HOM-14, o
+ * único contador do site, calculado), as letras com as licenças e a linha dos cookies. No pé, o
+ * IGOR✳ pequeno, decorativo: sem nome para leitor de tela e sem nada focável dentro.
+ * Sem "Fim do lado B", sem e-mail gigante e sem fórmula de crédito: o fechamento de cada página
+ * mora na própria página.
+ */
+import { colofao, nav, site } from '../content/site';
+import { getPublishedCases } from '../lib/cases';
+import { contagemDaPrensagem, takesRiscados } from '../lib/prensagem';
+import Logotipo from './Logotipo.astro';
+import Mark from './Mark.astro';
+
+interface Props {
+  /** Home e Contato já mostram o e-mail logo acima: o rodapé não repete (CTT-02, HOM-12). */
+  semContato?: boolean;
+}
+const { semContato = false } = Astro.props;
+
+const cases = await getPublishedCases();
+const contagem = contagemDaPrensagem({
+  prensagem: colofao.prensagem,
+  faixas: cases.length,
+  takes: takesRiscados(cases.map((c) => c.data)),
+});
+const link = 'inline-flex min-h-11 items-center';
+---
+<footer data-ui class="mt-24 border-t border-ink px-4 py-12 md:mt-28 md:px-12 md:py-14">
+  <p data-rodape-frase class="text-balance font-display text-[clamp(1.375rem,1rem_+_1.8vw,2.5rem)] leading-titulo">{site.tagline}</p>
+
+  {
+    !semContato && (
+      <ul data-rodape-contato class="mt-6 flex flex-wrap gap-x-8 text-rotulo font-bold">
+        <li><a class:list={[link, 'tracking-normal [overflow-wrap:anywhere]']} href={`mailto:${site.email}`} data-umami-event="contato" data-umami-event-canal="email"><span class="traco-mao">{site.email}</span></a></li>
+        <li><a class:list={[link, 'uppercase']} href={site.linkedin} data-umami-event="contato" data-umami-event-canal="linkedin" rel="me noopener"><span class="traco-mao">LinkedIn</span></a></li>
+        <li><a class:list={[link, 'uppercase']} href={site.instagram} data-umami-event="contato" data-umami-event-canal="instagram" rel="me noopener"><span class="traco-mao">Instagram</span></a></li>
+      </ul>
+    )
+  }
+
+  <!-- Navegação sem JS: o "Menu" do cabeçalho aponta para cá até o script do menu ligar. -->
+  <nav id="site-nav" aria-label="Rodapé" class="mt-8 scroll-mt-4">
+    <ul class="flex flex-wrap gap-x-8 text-rotulo font-bold uppercase">
+      {nav.map((item, i) => (
+        <li>
+          <a href={item.href} class:list={[link, 'gap-2']}>
+            <span aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <span class="traco-mao">{item.label}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+
+  {/* Colofão (plano §3.6). tabindex -1: o link "Nota da capa" traz o foco para cá. */}
+  <section id="colofao" tabindex="-1" aria-labelledby="colofao-titulo" class="mt-10 max-w-2xl scroll-mt-6 border-t border-ink pt-6">
+    <h2 id="colofao-titulo" class="flex items-center gap-1.5 text-micro uppercase"><Mark class="h-[0.9em] w-[0.9em]" />{colofao.titulo}</h2>
+    <p class="mt-2 text-rotulo tracking-normal" data-colofao-nota>{colofao.nota}</p>
+    <p class="mt-4 text-micro uppercase" data-prensagem>{contagem}</p>
+    {/* BASE-12: as licenças das fontes vão junto com o site. */}
+    <p class="mt-2 text-rotulo tracking-normal text-ink-soft">
+      {colofao.letras} <a class="underline underline-offset-4" href="/fonts/OFL-archivo.txt" data-astro-reload>Archivo</a> e <a class="underline underline-offset-4" href="/fonts/OFL-courier-prime.txt" data-astro-reload>Courier Prime</a>. {colofao.licenca}
+      <span data-cookies>{colofao.cookies}</span>
+    </p>
+  </section>
+
+  <p class="mt-10 grid w-28 grid-cols-[minmax(0,1fr)_11%] items-start gap-[1.2%]" aria-hidden="true" data-rodape-logo>
+    <Logotipo decorativo /><Mark class="!h-auto !w-full" />
+  </p>
+</footer>
