@@ -699,7 +699,7 @@ describe('VOC-01 · textos de interface do encarte', () => {
       expect.arrayContaining([
         'Ver de perto: ', 'Fechar', 'Pausar', 'Tocar', 'Arraste para o lado', 'Peça anterior', 'Peça seguinte',
         'Mais peças', 'Na ordem:', 'Peça 7 de 12. ', 'As que ficaram', 'Crítica', 'Créditos da faixa',
-        'O problema', 'A ideia', 'Meu papel', 'Tira da capa',
+        'O problema', 'A ideia', 'Até onde foi', 'Meu papel', 'Tira da capa', 'Essa que me encantou.',
       ]),
     );
     expect(copy.pecas(1)).toBe('1 peça');

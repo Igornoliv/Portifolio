@@ -43,15 +43,16 @@ test.describe('AC-01 · home, primeira tela, sem rolar', () => {
       await expect(capa.locator('[data-capa-objetivo]')).toBeInViewport({ ratio: 1 });
       const prova = capa.locator('[data-capa-prova]');
       await expect(prova).toBeInViewport({ ratio: 1 });
-      await expect(prova).toHaveAccessibleName('Ouro · Bluehook Creative Hackathon #46 (Redhook School) · A3 · TransPlanet');
+      // R11: sem o parêntese da escola e sem o código da faixa (os dois seguem no case).
+      await expect(prova).toHaveAccessibleName('Ouro · Bluehook Creative Hackathon #46 · TransPlanet');
       await expect(prova).toHaveAttribute('href', '/transplanet/');
       const cta = capa.locator('[data-capa-cta]');
       await expect(cta).toBeInViewport({ ratio: 1 });
       await expect(cta).toHaveAccessibleName(`Comece pela ${code(a1)} · ${a1.nome}`);
       await expect(cta).toHaveAttribute('href', `/${a1.slug}/`);
       expect((await cta.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-      // META-01 (onda 6): a aba da home leva o selo e o nome inteiro, sem o ✳ como caractere.
-      await expect(page).toHaveTitle('IGOR · Igor Oliveira, redator');
+      // META-01 (onda 6, SEO de 03/12/2026): a aba da home leva o nome inteiro e o selo, sem o ✳ como caractere.
+      await expect(page).toHaveTitle('Igor Oliveira, redator publicitário · Portfólio · IGOR');
     });
   }
 
@@ -92,16 +93,21 @@ test.describe('HOM-01 e HOM-04 · capa enxuta', () => {
   test('o destino dos "cinco anos" existe no Sobre', async ({ page }) => {
     // Onda 4: a experiência virou as sessões (CON-19), em #sessoes, e a mais antiga começa em 2021.
     await pronta(page, '/sobre/');
-    await expect(page.locator('#sessoes h2')).toHaveText('Já foi ao ar');
+    await expect(page.locator('#sessoes h2')).toHaveText('Por onde passei');
     await expect(page.locator('#sessoes [data-creditos] li').first()).toContainText('2021');
   });
 
   // Briefing de 30/11: a chamada são três linhas num h1 só, sem nada riscado; a última leva o
-  // destaque em vermelho-tinta e o sublinhado de caneta (não depende só da cor).
+  // destaque em vermelho-tinta e o sublinhado de caneta (não depende só da cor). Bloco 1 (EXP-03):
+  // as tarjas da abertura são conteúdo gerado, fora do h1 lido; o texto do h1 continua a frase.
   test('a chamada: três linhas, um h1 lido como frase, destaque com cor e traço, nada riscado', async ({ page }) => {
     await pronta(page, '/');
     const h1 = page.locator('h1#capa');
     await expect(h1.locator('.bordao__linha')).toHaveCount(3);
+    // O h1DaCapa de site.ts, escrito de novo aqui (site.ts lê import.meta.env, não carrega fora do Astro).
+    expect(await h1.evaluate((el) => el.textContent!.replace(/\s+/g, ' ').trim())).toBe(
+      'Um Igor virou novela. Outro virou disco. Este virou redator.',
+    );
     await expect(h1.locator('del, ins, [aria-hidden="true"]:not(svg)')).toHaveCount(0);
     await expect(h1.locator('.sr-only')).toHaveCount(0);
     const destaque = h1.locator('[data-capa-destaque]');
@@ -190,7 +196,7 @@ test.describe('CAP-01 · capa-single', () => {
     });
   }
 
-  test('o link da capa diz o nome completo; fora dela, "Tira da capa" e a categoria com a leitura', async ({ page }) => {
+  test('o link da capa diz o nome completo; fora dela, "Abrir faixa" e a categoria com a leitura', async ({ page }) => {
     await pronta(page, '/trabalhos/');
     const card = page.locator('[data-case-card]').first();
     await expect(card.getByRole('link')).toHaveCount(1);
@@ -201,7 +207,12 @@ test.describe('CAP-01 · capa-single', () => {
     await expect(card.locator('.capa__linha')).toHaveText('O design não termina na porta do banheiro.');
     await expect(card.locator('.capa__pe')).toContainText('Grupo Tigre · 2026 · Projeto de curso, não veiculado');
     const fora = card.locator('.capa-fora');
-    await expect(fora).toContainText('Tira da capa');
+    await expect(fora).toContainText('Abrir faixa');
+    // R18: o rótulo é link para o mesmo case, só para o mouse (fora do Tab e da árvore de acessibilidade).
+    const abrir = fora.locator('[data-tira-da-capa]');
+    await expect(abrir).toHaveAttribute('href', '/the-seat-issue/');
+    await expect(abrir).toHaveAttribute('tabindex', '-1');
+    await expect(abrir).toHaveAttribute('aria-hidden', 'true');
     await expect(fora.locator('[data-capa-leitura]')).toHaveText(/^Casa · \d min de leitura$/);
     // O premiado diz o prêmio no nome do link.
     await expect(page.locator('[data-case-card]').nth(2).getByRole('link')).toHaveAccessibleName(/^A3 · TransPlanet · .+ · Ouro · \d minutos? de leitura$/);
@@ -260,7 +271,8 @@ test.describe('CAP-01 · capa-single', () => {
       [ladoA[0]!.slug, 'rgb(24, 17, 15)'],
       [ladoB[0]!.slug, 'rgb(233, 179, 194)'],
     ] as const) {
-      const link = page.locator(`[data-case-card] a[href="/${slug}/"]`);
+      // Em Todas as faixas, "Abrir faixa →" também leva ao case, mas fica fora do Tab.
+      const link = page.locator(`[data-case-card] a[href="/${slug}/"]:not([data-tira-da-capa])`);
       await link.focus();
       await page.keyboard.press('Shift+Tab');
       await page.keyboard.press('Tab');
@@ -398,7 +410,9 @@ test.describe('AC-07 · um nome público por faixa', () => {
       await pronta(page, `/${c.slug}/`);
       // Cabeçalho, aba e caminho (JSON-LD).
       await expect(page.locator('.cabeca h1')).toHaveText(c.nome);
-      await expect(page).toHaveTitle(`${code(c)} · ${c.nome} · IGOR`);
+      // A aba é o seoTitle do frontmatter (SEO, 03/12/2026) e começa pelo nome público.
+      expect(c.seoTitle.startsWith(c.nome), c.slug).toBe(true);
+      await expect(page).toHaveTitle(c.seoTitle);
       const ld = (await page.locator('script[type="application/ld+json"]').allTextContents()).flatMap((b) => JSON.parse(b) as Record<string, unknown>[]);
       const obra = ld.find((x) => x['@type'] === 'CreativeWork')!;
       expect(obra.name).toBe(c.nome);

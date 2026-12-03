@@ -33,13 +33,13 @@ story:
     body: "O Bluehook #48 juntou a Redhook School, a CrispinBR, a JCDecaux e a Piraquê. O pedido: uma campanha de Halloween para os relógios de rua de São Paulo. O relógio é um lugar ingrato. Quem passa tem dois segundos e está olhando a hora. A indicação da JCDecaux era de até sete palavras para assustar e vender biscoito."
   - heading: "A verdade"
     titulo: "No Brasil, o medo vira piada"
-    body: "Partimos de uma verdade daqui: por aqui, até assombração vira piada. O lobisomem pode até aparecer, mas vai ter que arrumar o próprio pacote de Goiabinha. Daí saiu o Terror com jeitinho brasileiro. Brasilidade, humor e uma vontade de Piraquê que nem o sobrenatural explica."
+    body: "Partimos dessa verdade. O lobisomem pode até aparecer, mas vai ter que arrumar o próprio pacote de Goiabinha. Daí saiu o Terror com jeitinho brasileiro. Brasilidade, humor e uma vontade de Piraquê que nem o sobrenatural explica."
   - heading: "Os títulos"
     titulo: "Superstição, encosto e recheio"
-    body: "Cada peça pega um medo conhecido e põe um biscoito no caminho. O azar de quebrar, a maldição, o bicho-papão, o encosto. Ninguém ali está com medo de morrer. Está com medo de dividir. A direção de arte do Marcos Alves e do Kelvin Ferreira fez a placa de madeira, as cores e os monstros."
+    body: "Cada peça pega um medo conhecido e põe um biscoito no caminho. O azar de quebrar, a maldição, o bicho-papão, o encosto. Ninguém ali está com medo de morrer. Está com medo de dividir. A direção de arte fez a placa de madeira, as cores e os monstros."
   - heading: "O resultado"
     titulo: "Shortlist, e um comentário"
-    body: "A peça do encosto entrou no shortlist do Bluehook #48, anunciado em 27 de outubro. Não foi para os relógios. A vitória mesmo veio depois, nos comentários do meu post. O André Kassu, sócio e co-CEO da Crispin, a agência que propôs a noite, é uma referência da publicidade brasileira. O que ele escreveu está logo abaixo. Guardei."
+    body: "A peça do encosto entrou no shortlist, anunciado em 27 de outubro. Não foi para os relógios. Depois, nos comentários do meu post, apareceu o André Kassu, sócio e co-CEO da Crispin, a agência que propôs a noite. O que ele escreveu está logo abaixo. Guardei."
 takes:
   ilustrativo: true
   itens:
@@ -104,6 +104,7 @@ gallery:
     bloco: 3
     peso: "grande"
     layout: "solo"
-seoDescription: "Terror com jeitinho: títulos de Halloween da Piraquê para relógios de rua. Shortlist no Bluehook #48, não veiculado. Redação de Igor Oliveira."
+seoTitle: "Terror com jeitinho, Halloween da Piraquê · Igor Oliveira"
+seoDescription: "Terror com jeitinho: Halloween da Piraquê nos relógios de rua, e a assombração perde para a vontade de Piraquê. Shortlist no Bluehook #48, não veiculado."
 draft: false
 ---

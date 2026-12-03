@@ -1,15 +1,16 @@
 // Dois avisos pequenos que valem para o site inteiro. Ligados uma vez, no topo do módulo: o
 // ClientRouter não roda o módulo de novo a cada página, então nada empilha.
 
-// MOV-03 · "virar o disco" só entre os lados. Cada faixa diz o lado no <html data-disco="A|B">;
-// as outras páginas não dizem nada. Se a troca vai de um lado para o outro, a página NOVA ganha a
-// marca (data-vt) que o motion.css lê: "virar" do A para o B, "desvirar" do B para o A. A marca
-// vai no documento novo porque o Astro troca os atributos do <html> junto com a página.
+// MOV-03 · "virar o disco" só do A para o B: é a passagem de um lado para o outro (brief). Cada
+// faixa diz o lado no <html data-disco="A|B">; as outras páginas não dizem nada. Do A para o B, a
+// página NOVA ganha data-vt="virar", que o motion.css lê. Do B de volta para o A não gira: desliza
+// para trás, como qualquer passo atrás no disco ("anterior"). A marca vai no documento novo porque
+// o Astro troca os atributos do <html> junto com a página.
 document.addEventListener('astro:before-swap', (e) => {
   const de = document.documentElement.dataset.disco;
   const novo = e.newDocument.documentElement;
   const para = novo.dataset.disco;
-  if (de && para && de !== para) novo.dataset.vt = para === 'B' ? 'virar' : 'desvirar';
+  if (de && para && de !== para) novo.dataset.vt = para === 'B' ? 'virar' : 'anterior';
   // Bloco 5 · troca de faixa: no mesmo lado, a página desliza para onde se anda no disco.
   else if (de && para) {
     const ordem = (d: Document) => Number(d.querySelector<HTMLElement>('[data-ordem]')?.dataset.ordem);

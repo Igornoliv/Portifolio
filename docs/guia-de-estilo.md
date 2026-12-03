@@ -29,7 +29,7 @@ Uma página. Vale para todo texto e cor do site. Em dúvida, a clareza ganha da 
 - A estrutura é literal para quem nunca ouviu IGOR: menu, títulos de case, nomes de seção,
   botões e links do Contato ("Escrever para…", "Ver LinkedIn").
 - Link e botão dizem verbo e destino. Se tiver `aria-label`, ele contém o texto visível.
-- Cada case abre com problema, ideia e resultado, em linguagem direta.
+- Cada case abre com problema, ideia e resultado (na tira, "Até onde foi"), em linguagem direta.
 - Sem jargão de agência e sem frase motivacional. Observar, não pregar.
 - Homenagem ao IGOR (Tyler, the Creator) sem reproduzir capa, logo, letra nem sugerir apoio.
 - Fato sem prova não entra; o que faltar vira [CONFIRMAR].

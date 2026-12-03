@@ -1,0 +1,42 @@
+---
+/**
+ * NAV-09 · Índice por formato (Bloco 1). Sempre à vista, sem filtro, sem estado e sem JS: nada se
+ * esconde, tudo é link. Os dados e a regra estão em src/content/formatos.ts.
+ */
+import { faixas } from '../content/site';
+import { formatos } from '../content/formatos';
+import { nomePublico, type Track } from '../lib/cases';
+
+interface Props {
+  tracks: Track[];
+}
+const { tracks } = Astro.props;
+const porSlug = new Map(tracks.map((t) => [t.entry.data.slug, t]));
+const grupos = formatos
+  .map((f) => ({ nome: f.nome, faixas: f.faixas.map((x) => porSlug.get(x.slug)).filter((t): t is Track => !!t) }))
+  .filter((g) => g.faixas.length > 0);
+---
+{grupos.length > 0 && (
+<section aria-labelledby="por-formato" data-indice-formatos class="mt-14 md:mt-16">
+  <h2 id="por-formato" class="border-b-4 border-ink pb-3 font-display text-3xl uppercase md:text-5xl">{faixas.porFormato}</h2>
+  <p class="mt-3 max-w-prose text-base">{faixas.porFormatoNota}</p>
+  <dl class="mt-6 grid gap-x-10 md:grid-cols-2 lg:grid-cols-3">
+    {grupos.map((g) => (
+      <div class="border-t border-ink py-3">
+        <dt class="text-rotulo font-bold uppercase">{g.nome}</dt>
+        <dd class="mt-1">
+          <ul class="flex flex-wrap gap-x-5">
+            {g.faixas.map((t) => (
+              <li>
+                <a href={`/${t.entry.data.slug}/`} class="inline-flex min-h-11 items-center underline underline-offset-4 pointer-fine:min-h-7">
+                  {t.code} · {nomePublico(t.entry)}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </dd>
+      </div>
+    ))}
+  </dl>
+</section>
+)}

@@ -20,7 +20,8 @@
   }
 }
 
-/* "Virar o disco" (MOV-03): só de um lado para o outro. Do A para o B gira para um lado... */
+/* "Virar o disco" (MOV-03): só do A para o B. Do B de volta para o A a página desliza para trás
+   ("anterior", logo abaixo), como qualquer passo atrás no disco. */
 @keyframes disc-out {
   to {
     transform: perspective(1400px) rotateY(-90deg);
@@ -31,18 +32,6 @@
     transform: perspective(1400px) rotateY(90deg);
   }
 }
-/* ...e do B de volta para o A, para o outro. */
-@keyframes disc-out-volta {
-  to {
-    transform: perspective(1400px) rotateY(90deg);
-  }
-}
-@keyframes disc-in-volta {
-  from {
-    transform: perspective(1400px) rotateY(-90deg);
-  }
-}
-
 /* Troca de faixa (Bloco 5): no mesmo lado, a faixa desliza na direção em que se anda. */
 @keyframes faixa-sai {
   to {
@@ -90,9 +79,10 @@ html::view-transition {
   }
 
   /*
-   * O giro. Cada página diz de que lado é (<html data-disco="A|B">, só nas faixas). Na troca,
-   * src/scripts/disco.ts compara o lado de saída com o de chegada e marca a página NOVA com
-   * data-vt (marcar a velha não adianta: o Astro troca os atributos do <html> junto com a página).
+   * O giro, só do A para o B. Cada página diz de que lado é (<html data-disco="A|B">, só nas
+   * faixas). Na troca, src/scripts/disco.ts compara o lado de saída com o de chegada e marca a
+   * página NOVA com data-vt (marcar a velha não adianta: o Astro troca os atributos do <html> junto
+   * com a página). Do B para o A a marca é "anterior": desliza para trás, sem giro.
    * Sai em --dur-sai e entra em --dur-entra: 400 ms no total.
    */
   html[data-vt='virar']::view-transition-old(root) {
@@ -100,12 +90,6 @@ html::view-transition {
   }
   html[data-vt='virar']::view-transition-new(root) {
     animation: disc-in var(--dur-entra) var(--ease-freia) var(--dur-sai) both;
-  }
-  html[data-vt='desvirar']::view-transition-old(root) {
-    animation: disc-out-volta var(--dur-sai) var(--ease-acelera) both;
-  }
-  html[data-vt='desvirar']::view-transition-new(root) {
-    animation: disc-in-volta var(--dur-entra) var(--ease-freia) var(--dur-sai) both;
   }
 
   html[data-vt='proxima']::view-transition-old(root) {

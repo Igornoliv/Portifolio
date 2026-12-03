@@ -25,13 +25,13 @@ cinta:
 story:
   - heading: "O briefing"
     titulo: "O problema já veio escrito"
-    body: "O briefing chegou em 12 de setembro de 2026, com cinco dias até a apresentação. O cenário: a GEICO, uma das maiores seguradoras de carro dos Estados Unidos, entrando no Brasil. Público: motoristas urbanos de 25 a 54 anos. Metas: gente falando o nome certo e pedindo cotação. Duas regras: nada de traduzir as campanhas americanas e nada de humor com acidente."
+    body: "O briefing chegou em 12 de setembro de 2026, com cinco dias até a apresentação. O cenário: a GEICO, uma das maiores seguradoras de carro dos Estados Unidos, entrando no Brasil. A meta: gente falando o nome certo e pedindo cotação. Duas regras: nada de traduzir as campanhas americanas e nada de humor com acidente."
   - heading: "A virada"
     titulo: "Antes de falar, saber o que é"
-    body: "O briefing dava a pronúncia de trabalho, GAI-co, e a primeira versão saiu daí: em setembro, o bordão escrevia o nome do jeito que se fala. Em outubro, o trio revisou o próprio trabalho. Antes de aprender a falar GEICO, o Brasil precisava saber o que GEICO representa. A pronúncia saiu da escrita e foi para o som. Escrevi com o Leo Wenceslau. O Marcos Roberto Correa fez o design e a direção de arte."
+    body: "O briefing dava a pronúncia de trabalho, GAI-co, e a primeira versão saiu daí: em setembro, o bordão escrevia o nome do jeito que se fala. Em outubro, o trio revisou o próprio trabalho. Antes de aprender a falar GEICO, o Brasil precisava saber o que GEICO representa. A pronúncia saiu da escrita e foi para o som."
   - heading: "Fase 1"
     titulo: "Nos seis primeiros meses, é seguro"
-    body: "Seguro a gente compra de quem conhece. Por isso, a primeira metade do plano não ensina nada: repete uma associação até ela grudar. GEICO é seguro. No carro, o senhor, a senhora e a família. No Spotify, no rádio e no social, a mesma assinatura. Para quem desconfia do novato, a certidão de nascimento da marca."
+    body: "Seguro a gente compra de quem conhece. Por isso, a primeira metade do plano não ensina nada: repete uma associação até ela grudar. GEICO é seguro. No carro, no rádio, no Spotify e nas redes. Para quem desconfia do novato, a GEICO existe desde 1936."
   - heading: "Fase 2"
     titulo: "Seis meses depois, vira conselho"
     body: "Quem vai pegar a estrada nunca sai sem um conselho pela janela. E ele quase sempre começa com “vai”. Com o nome já apresentado, dá para entrar na frase. Daqui para a frente, o outdoor, o Waze e o Spotify falam como quem se despede no portão."
@@ -65,7 +65,7 @@ gallery:
     selo: "topo-dir"
   - src: "../../assets/cases/geico/nova-por-aqui.webp"
     alt: "Um casal na frente do carro, uma criança e um husky atrás e, sobre o painel, o gecko verde. Textos: Nova por aqui. No seguro, desde 1936. GEICO. É seguro."
-    caption: "A resposta para quem desconfia do novato."
+    caption: "A resposta para quem desconfia de marca nova."
     ai: true
     bloco: 2
     peso: "grande"
@@ -80,7 +80,7 @@ gallery:
     layout: "fileira"
   - src: "../../assets/cases/geico/construindo-memoria.webp"
     alt: "Página azul com o título Construindo memória. Spotify: Pergunta: Sua playlist parou? Resposta: Imprevisto é assim. Este dura 15 segundos. Rádio: Chave? Peguei. Carteira? Peguei. Seguro do carro? GEICO. Tem coisa que você confere. Tem coisa que você confia. Social: Estabilidade. Confiança. Tranquilidade. Ou, para encurtar: GEICO. E: Nome novo, você desconfiou. Desconfiar é seguro. GEICO também. Nova por aqui. No seguro, desde 1936. Assinatura: GEICO. É seguro. À direita: Uma marca nova precisa ser ouvida até parecer conhecida. Filme, rádio, Spotify, social e mídia exterior repetem a mesma associação."
-    caption: "Spotify, rádio e social. Aqui a redação é do Leo; as duas frases que voltam em “As que ficaram” são minhas."
+    caption: "Spotify, rádio e redes. Aqui a redação é do Leo; as duas frases que voltam em “As que ficaram” são minhas."
     bloco: 2
     peso: "grande"
     layout: "solo"
@@ -110,7 +110,7 @@ gallery:
     titulo: "Outdoor"
   - src: "../../assets/cases/geico/check-up.webp"
     alt: "Estação azul da GEICO com a placa Vai Seguro Check, um SUV azul e duas pessoas de uniforme checando o pneu. Totem com Pneu, Farol, Palheta e Itens básicos de segurança. Textos: Um check-up de segurança. O conselho extra antes da estrada. Na véspera dos grandes feriados, GEICO instala pontos rápidos de checagem em postos parceiros nas principais rotas de saída de São Paulo, começando por Castelo Branco e Bandeirantes. Passou. Checou. Seguiu."
-    caption: "Passou. Checou. Seguiu. Proposta, não aconteceu."
+    caption: "Passou. Checou. Seguiu."
     simulated: true
     ai: true
     bloco: 4
@@ -156,7 +156,7 @@ gallery:
     titulo: "Vai viajar? Vai de carro?"
   - src: "../../assets/cases/geico/filme-na-tv.webp"
     alt: "Um casal de costas no sofá assiste, na TV, à senhora com o gato e o gecko no carro. Na tela: GEICO. É seguro."
-    caption: "O filme, simulado na sala."
+    caption: "O filme, na sala."
     simulated: true
     ai: true
     bloco: 2
@@ -182,6 +182,7 @@ gallery:
     layout: "parede"
     titulo: "Em doze meses"
     selo: "topo-dir"
-seoDescription: "Vai de GEICO: em doze meses, um nome novo vira conselho de estrada. Spec de curso, sem vínculo com a marca, não veiculado."
+seoTitle: "Vai de GEICO, plano de 12 meses no Brasil · Igor Oliveira"
+seoDescription: "Vai de GEICO: em doze meses, um nome novo vira conselho de estrada. Filme, rádio, outdoor e social. Projeto de curso, sem vínculo com a GEICO, não veiculado."
 draft: false
 ---

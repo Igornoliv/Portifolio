@@ -956,7 +956,10 @@ test('takes: cada cortado num <del> com "Take cortado:" anunciado, o que ficou e
   await expect(ficou).toContainText('A imagem anda, o texto espera.');
   await expect(takes.locator('.take__num')).toHaveText(['01', '02', '03', '04']);
   await expect(takes.locator('.takes__contador')).toHaveText('3 riscados · 1 ficou');
-  await expect(takes.locator('.takes__criterio')).toContainText('Ficou esse.');
+  await expect(takes.locator('.takes__criterio')).toHaveText('Essa que me encantou.');
+  // R5: "As que ficaram" não repete a linha que já fecha os takes.
+  const ficaram = page.getByRole('region', { name: 'As que ficaram' });
+  await expect(ficaram.locator('li')).toHaveText(['Nenhuma peça fica atrás de um clique.', 'Cada formato acha o seu lugar.']);
 });
 
 // ------------------------------------------------------------------------------------------------

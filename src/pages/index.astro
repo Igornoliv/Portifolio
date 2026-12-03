@@ -11,9 +11,9 @@ import MuroFaixa from '../components/MuroFaixa.astro';
 import BonusTracks from '../components/BonusTracks.astro';
 import StudioWall from '../components/StudioWall.astro';
 import FimDoDisco from '../components/FimDoDisco.astro';
-import { faixas, site } from '../content/site';
+import { faixas, seo, site } from '../content/site';
 import { buildTracks, getPublishedCases } from '../lib/cases';
-import { personJsonLd, TITULO_DA_HOME } from '../lib/seo';
+import { personJsonLd } from '../lib/seo';
 
 // O código de cada faixa (A1, B3) vem de buildTracks, o mesmo da barra e da lista.
 const tracks = buildTracks(await getPublishedCases());
@@ -23,7 +23,7 @@ const ladoB = tracks.filter((t) => t.entry.data.side === 'B');
 const premiada = tracks.find((t) => t.entry.data.recognition) ?? null;
 const tituloLado = 'font-display text-4xl uppercase leading-none md:text-5xl';
 ---
-<Base title={TITULO_DA_HOME} description={site.description} jsonLd={personJsonLd()} rodapeSemContato>
+<Base title={seo.home.titulo} description={seo.home.description} jsonLd={personJsonLd()} rodapeSemContato>
   <AlbumCover primeira={tracks[0] ?? null} premiada={premiada} />
 
   {/* BASE-09: lado sem faixa não aparece. */}

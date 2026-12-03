@@ -17,28 +17,28 @@ credits:
   - { role: "Redação", name: "Igor Oliveira" }
   - { role: "Direção de arte", name: "Glauber Montimor" }
   - { role: "Direção de criação", name: "Thiago Aranha" }
-  - { role: "Curso", name: "Creative Lab #01 · Redhook School · out e nov/2026" }
+  - { role: "Curso", name: "Creative Lab #01 · Redhook School · out a nov/2026" }
 cinta:
   problema: "Proteína já está em tudo. Como apresentar mais uma, agora numa bebida com gás?"
-  ideia: "Usar como conceito a frase que a gente solta diante de uma novidade improvável."
+  ideia: "Usar como conceito a frase que a gente solta quando a proteína chega até na água."
   resultado: "Apresentado a um cofundador da Better Drinks. Não foi ao ar."
   papel: "Fiz a redação; a direção de arte é do Glauber Montimor."
 story:
   - heading: "O espanto"
     titulo: "Tudo tem proteína, né?"
-    body: "Barra, iogurte, shake, snack. Proteína virou assunto em tudo quanto é lugar. O Creative Lab #01 pedia uma campanha de print para a Mamba Protein: 20 gramas de proteína do colágeno, com BCAA, numa bebida gaseificada. Em dupla com o Glauber Montimor, o primeiro passo foi ouvir o que qualquer pessoa diria."
+    body: "Barra, iogurte, shake, snack. Proteína virou assunto em tudo quanto é lugar. O Creative Lab #01 pedia uma campanha de print para a Mamba Protein: 20 gramas de proteína do colágeno, com BCAA, numa bebida gaseificada. O primeiro passo foi ouvir o que qualquer pessoa diria."
   - heading: "O insight"
     titulo: "Daqui a pouco vão botar até na água"
-    body: "É o exagero que a gente solta quando a moda passa do ponto. A Mamba chegou bem perto desse absurdo. Em vez de explicar a novidade, a campanha usa a reação a ela."
+    body: "É o exagero de quando a moda passa do ponto. A Mamba chegou bem perto desse absurdo. Em vez de explicar a novidade, a campanha usa a reação a ela."
   - heading: "O conceito"
     titulo: "Reclamação que vira elogio"
-    body: "A frase do título normalmente soa como reclamação. Também pode ser surpresa, curiosidade e, com sorte, sede. A frase já vem pronta na boca do brasileiro. Faltava pôr uma lata na frente."
+    body: "A frase que dá nome à faixa normalmente soa como reclamação. Também pode ser surpresa, curiosidade e, com sorte, sede. Ela já vem pronta na boca do brasileiro. Faltava pôr uma lata na frente."
   - heading: "O caminho contrário"
     titulo: "A Mamba foi visitar a proteína"
     body: "Se a Mamba pôs proteína onde ninguém esperava, a campanha leva a Mamba para onde todo mundo esperava: o ovo, o pote, o saco de grãos. Texto e imagem dividem a sacada. Nem toda piada precisa estar no título. Às vezes, é a direção de arte que termina a frase."
   - heading: "Os prints"
     titulo: "Gelo com casca, pote e lacre"
-    body: "Foram três anúncios, cada um com a sua mídia simulada: na orla, no relógio de rua e no mercado. Na apresentação final, um cofundador da Better Drinks estava entre os avaliadores. Apresentar para quem conhece a marca por dentro põe a sacada à prova."
+    body: "Foram três anúncios, cada um num lugar: na orla, no relógio de rua e no mercado. Na apresentação final, um cofundador da Better Drinks estava entre os avaliadores. Apresentar para quem conhece a marca por dentro põe a ideia à prova."
 takes:
   ilustrativo: true
   itens:
@@ -111,6 +111,7 @@ gallery:
     peso: "grande"
     layout: "solo"
     selo: "pe-esq"
-seoDescription: "Era só o que faltava: campanha de print de curso para a Mamba Protein, com proteína até na água. Redação de Igor Oliveira. Não veiculada."
+seoTitle: "Era só o que faltava, campanha para a Mamba · Igor Oliveira"
+seoDescription: "Era só o que faltava: campanha de curso para a Mamba, com proteína até na água. Três anúncios: na orla, no relógio de rua e no mercado. Não veiculada."
 draft: false
 ---

@@ -11,7 +11,7 @@ tagline: "Pet não é acessório de perfil."
 frase: ["Pet não é acessório de perfil."]
 rotuloCurto: "Projeto de curso, não veiculado"
 categoria: "Pets"
-role: "Insight e redação · conceito em dupla com Beatriz Rosa"
+role: "Insight e redação · conceito em dupla"
 partners: ["Beatriz Rosa"]
 credits:
   - { role: "Dupla de criação", name: "Igor Oliveira e Beatriz Rosa" }
@@ -23,7 +23,7 @@ credits:
 cinta:
   problema: "Tem gente posando com o pet dos outros no app de namoro para conseguir match."
   ideia: "A Petlove anunciaria um falso aluguel de pets, e o botão de reservar levaria a um convite para adotar."
-  resultado: "Deck de PR stunt apresentado em aula. Nada foi às ruas."
+  resultado: "Deck de PR apresentado em aula. Nada foi às ruas."
   papel: "Achei a matéria da VICE e fiz a redação; o conceito saiu em dupla com a Beatriz Rosa, que trouxe a premissa do aluguel."
 story:
   - heading: "A matéria"
@@ -40,7 +40,7 @@ story:
     body: "Leva um convite para adotar. O aluguel é a isca. Na proposta, os bichos do catálogo seriam animais de verdade, esperando família em ONGs. No meu doc da apresentação, o botão dizia “Alugar”. E a frase da virada terminava em “mas pode ser parte da sua vida”. Os dois morreram antes do deck final."
   - heading: "De volta ao app"
     titulo: "Foi aí que a ideia achou um segundo match"
-    body: "O Tinder entra simulado, como o jornal e a repercussão na imprensa. Os mesmos bichos ganhariam perfil no app, com nome, idade e a ONG onde esperam uma família. Sem ninguém emprestado. Do outro lado, faltaria só alguém disposto a levar a relação a sério."
+    body: "Os mesmos bichos ganhariam perfil no Tinder, com nome, idade e a ONG de cada um. Sem ninguém emprestado. Do outro lado, faltaria só alguém disposto a levar a relação a sério."
 takes:
   ilustrativo: true
   itens:
@@ -56,7 +56,7 @@ cover: "../../assets/cases/petfishing/match-que-importa.webp"
 coverAlt: "Slide lilás com as marcas Petlove e Tinder, a palavra Apresentam e o título em vermelho: O match que importa. Texto: Cada pet que apareceu no falso serviço ganha seu perfil verdadeiro. Nome, idade, personalidade, história e a ONG em que está esperando por uma família. À direita, o perfil do golden Oliver, 3 anos, num app de namoro: Um golden cheio de charme, castrado, vacinado e pronto para um relacionamento sério com quem não economiza no cafuné. Meu date perfeito é correr na praça e dormir coladinho no seu sofá."
 coverAi: false
 coverSimulated: true
-coverCaption: "Onde o falso aluguel termina: o perfil agora é do próprio golden. Parceria com o Tinder simulada."
+coverCaption: "Onde o falso aluguel termina: o perfil agora é do próprio golden."
 gallery:
   - src: "../../assets/cases/petfishing/01-materia-vice-print.webp"
     alt: "Slide preto com o print de uma matéria da VICE, na seção Relationships. Título: “Introducing ‘Petfishing,’ the Dating Trend Turning Dogs and Cats Into Bait”. Linha fina: “Experts say using someone else’s pet to get matches can seem harmless, but it may create false compatibility.” Assinatura: Sammi Caramela, 21 de julho de 2026. Embaixo, num cartão branco, a tradução do título e da linha fina para o português. No canto, a marca Redhook e “PR Stunt 2026”."
@@ -75,28 +75,29 @@ gallery:
     peso: "media"
   - src: "../../assets/cases/petfishing/jornal.webp"
     alt: "Jornal simulado O Diário do Pet sobre fundo roxo. Chapéu: Uma nova forma de conseguir matches. Manchete: Petlove lança aluguel de pets para perfis de namoro. Ao lado, foto em preto e branco de um cachorro entre duas pessoas desfocadas."
-    caption: "Jornal simulado: O Diário do Pet só existe no deck."
+    caption: "O Diário do Pet só existe no deck."
     simulated: true
     bloco: 2
     peso: "grande"
   - src: "../../assets/cases/petfishing/rent-a-pet.webp"
     alt: "Slide roxo com o título Petlove Rent-a-pet repetido três vezes e o texto: Para quem quer dar aquele upgrade nos perfis de relacionamento, a Petlove cria o Rent-a-Pet: alugue um pet por algumas horas, tire fotos juntos e consiga mais matches. À direita, a tela de um app com o golden retriever Oliver, porte médio, uma etiqueta R$, a descrição do aluguel e o botão vermelho Reservar."
-    caption: "Na proposta, o anúncio parece lançamento de verdade até a hora de reservar. App simulado."
+    caption: "Na proposta, o anúncio parece lançamento de verdade até a hora de reservar."
     simulated: true
     bloco: 2
     peso: "grande"
   - src: "../../assets/cases/petfishing/operacao-cancelada.webp"
     alt: "À esquerda, a tela esmaecida do app de aluguel com um golden, o botão Reservar apagado no pé da tela e um pop-up por cima: Operação cancelada: pet não se aluga. Nenhum pet deve ser usado como isca de aplicativo. Esse serviço é fake, mas a necessidade de um lar é real: conheça os animais disponíveis para adoção responsável. Botões Adote e Fechar. À direita, sobre roxo: Pet não é acessório de perfil. É um amor para a vida."
-    caption: "O que ficou no lugar deles. Tela simulada."
+    caption: "O que ficou no lugar deles."
     simulated: true
     bloco: 3
     peso: "grande"
   - src: "../../assets/cases/petfishing/meio-e-mensagem.webp"
     alt: "Card de notícia simulado, com a marca Meio & Mensagem, sobre um fundo de manchetes desfocadas. O card simulado diz, no título: “Petlove cria falso aluguel de pets para transformar ‘petfishing’ em adoção.” E, na linha fina: “Campanha usa o ‘petfishing’, prática de usar animais para chamar atenção em apps de namoro, para conectar pessoas a pets que procuram um lar.” Assinatura: Beatriz Rosa e Igor Oliveira, 20/08/2026, 22h11. Um cursor de mão aponta para o card."
-    caption: "A manchete que o stunt quer provocar. Repercussão simulada: o Meio & Mensagem não publicou nada disso."
+    caption: "A manchete que o stunt quer provocar. O Meio & Mensagem não publicou nada disso."
     simulated: true
     bloco: 4
     peso: "media"
-seoDescription: "Petfishing: PR stunt spec de curso, sem vínculo com a Petlove, não veiculado. Um falso aluguel de pets para perfis de namoro termina num convite para adotar."
+seoTitle: "Petfishing, ação de PR para a Petlove · Igor Oliveira"
+seoDescription: "Petfishing: ação de PR de curso, sem vínculo com a Petlove. Um falso aluguel de pets para perfis de namoro termina num convite para adotar. Não veiculado."
 draft: false
 ---

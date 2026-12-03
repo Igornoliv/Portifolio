@@ -185,7 +185,8 @@ describe('MOV-03 · virar o disco só entre os lados', () => {
     expect(js).toMatch(/astro:before-swap/);
     expect(js).toMatch(/e\.newDocument\.documentElement/);
     expect(js).toMatch(/de && para && de !== para/);
-    expect(js).toMatch(/para === 'B' \? 'virar' : 'desvirar'/);
+    // Bloco 1 · só do A para o B gira; do B para o A desliza para trás ("anterior").
+    expect(js).toMatch(/para === 'B' \? 'virar' : 'anterior'/);
     // Entra pelo cabeçalho, que está em toda página; ligado uma vez, no topo do módulo.
     expect(ler('src/components/Header.astro')).toMatch(/import '\.\.\/scripts\/disco\.ts'/);
     expect(js.match(/addEventListener\(/g)).toHaveLength(2);
@@ -195,13 +196,13 @@ describe('MOV-03 · virar o disco só entre os lados', () => {
     // O padrão do root é a troca curta.
     expect(motion).toMatch(/\n  ::view-transition-old\(root\) \{\s*animation: troca-sai var\(--dur-troca\)/);
     expect(motion).toMatch(/\n  ::view-transition-new\(root\) \{\s*animation: troca-entra var\(--dur-troca\)/);
-    // Todo uso de disc-* vem atrás de html[data-vt].
+    // Todo uso de disc-* vem atrás de html[data-vt='virar']: só a ida (A para B) gira.
     const usos = declaracoes('src/styles/motion.css').filter((d) => d.prop === 'animation' && /disc-/.test(d.valor));
-    expect(usos).toHaveLength(4);
-    for (const d of usos) expect(d.pilha.at(-1)).toMatch(/^html\[data-vt='(virar|desvirar)'\]::view-transition-(old|new)\(root\)$/);
-    // Ida e volta giram para lados opostos.
+    expect(usos).toHaveLength(2);
+    for (const d of usos) expect(d.pilha.at(-1)).toMatch(/^html\[data-vt='virar'\]::view-transition-(old|new)\(root\)$/);
     expect(motion).toMatch(/html\[data-vt='virar'\]::view-transition-old\(root\) \{\s*animation: disc-out /);
-    expect(motion).toMatch(/html\[data-vt='desvirar'\]::view-transition-old\(root\) \{\s*animation: disc-out-volta /);
+    // A volta (B para A) não tem giro próprio: usa o deslize "anterior".
+    expect(motion).not.toMatch(/desvirar|disc-(in|out)-volta/);
   });
 
   it('troca de faixa: o deslize só existe com a marca de direção', () => {

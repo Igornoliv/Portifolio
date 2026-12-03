@@ -19,12 +19,12 @@ const capa = {
 const colofao = {
   titulo: 'Nota da capa',
   sobreAHomenagem: 'sobre a homenagem',
-  nota: 'O redator, não o disco. Homenagem declarada a IGOR (2019), de Tyler, the Creator. Sem relação com o artista, a gravadora ou as marcas dele.',
+  nota: 'O nome é meu. Homenagem declarada a IGOR (2019), de Tyler, the Creator. Sem relação com o artista, a gravadora ou as marcas dele.',
   prensagem: 1,
   cookies: 'Esta pasta não usa cookies.',
 };
 const faixas = { viraDisco: 'ELE VIRA O DISCO.', fechaCaderno: 'ELE FECHA O CADERNO. QUASE.' };
-const home = { jaFoiAoAr: 'Já foi ao ar', bonus: 'Faixas bônus' };
+const home = { porOndePassei: 'Por onde passei', bonus: 'Faixas bônus' };
 const contato = {
   h1: 'Bora fazer alguma coisa?',
   apoio: 'Freela, vaga ou campanha. Me escreve.',
@@ -152,14 +152,15 @@ test.describe('home · do Lado B ao rodapé', () => {
     });
   }
 
-  test('HOM-11: "Já foi ao ar" só com período, função e categoria; sem marca, logo, número de alcance ou amostra', async ({ page }) => {
+  test('HOM-11: "Por onde passei" só com período, função e categoria; sem marca, logo, número de alcance ou amostra', async ({ page }) => {
     await page.goto('/');
     const bloco = page.locator('[data-ja-foi]');
-    await expect(bloco.getByRole('heading', { level: 2 })).toHaveText(home.jaFoiAoAr);
+    await expect(bloco.getByRole('heading', { level: 2 })).toHaveText(home.porOndePassei);
     const linhas = bloco.locator('.ja-foi__lista li');
     expect(await linhas.count()).toBeGreaterThan(0);
-    // A contagem é calculada da lista.
-    await expect(bloco.locator('[data-ja-foi-conta]')).toContainText(`${await linhas.count()} sess`);
+    // O período do bloco é calculado da lista, sem a contagem de sessões (R13).
+    const anos = (await bloco.locator('.ja-foi__periodo').allTextContents()).flatMap((p) => (p.match(/\d{4}/g) ?? []).map(Number));
+    await expect(bloco.locator('[data-ja-foi-conta]')).toHaveText(`${Math.min(...anos)} a ${Math.max(...anos)}`);
     await expect(bloco.locator('img, svg, iframe, video')).toHaveCount(0);
     const texto = (await bloco.innerText()).toLowerCase();
     // Sem casa nem marca pelo nome (D11) e sem número de alcance.
@@ -210,6 +211,10 @@ test.describe('home · do Lado B ao rodapé', () => {
       const cabeca = await nomes.first().evaluate((el) => ({ px: parseFloat(getComputedStyle(el).fontSize), peso: getComputedStyle(el).fontWeight }));
       expect(cabeca.px).toBeLessThanOrEqual(16);
       expect(cabeca.peso).toBe('700');
+      // R16: o tipo sai do cabeçalho quando o crédito já diz ("spot de rádio", "exercício de títulos").
+      for (const c of await bonus.locator('.bonus__cabeca').allInnerTexts()) {
+        expect(c.trim()).not.toMatch(/· (spot|títulos|roteiro)$/);
+      }
       // Roteiro em formato de roteiro (CASE-08): Courier Prime, 17 px, quem fala em negrito.
       const roteiro = bonus.locator('[data-roteiro]').first();
       const fonte = await roteiro.evaluate((el) => ({ familia: getComputedStyle(el).fontFamily, px: getComputedStyle(el).fontSize }));

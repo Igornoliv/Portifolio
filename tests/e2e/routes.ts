@@ -21,6 +21,8 @@ export interface CaseMeta {
   slug: string;
   /** O nome público da faixa (BASE-05): o campo nome e, sem ele, o title. */
   nome: string;
+  /** Título da aba (SEO): o seoTitle do frontmatter; vazio se o case não tiver. */
+  seoTitle: string;
   side: 'A' | 'B';
   order: number;
   year: number;
@@ -53,6 +55,7 @@ function casesIn(relDir: string): CaseMeta[] {
       return {
         slug: f.replace(/\.md$/, ''),
         nome: field(text, 'nome') || field(text, 'title'),
+        seoTitle: field(text, 'seoTitle'),
         side: field(text, 'side') as 'A' | 'B',
         order: Number(field(text, 'order')),
         year: Number(field(text, 'year')),

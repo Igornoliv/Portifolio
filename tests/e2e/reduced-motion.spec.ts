@@ -48,15 +48,16 @@ test.describe('com reduzir movimento', () => {
 
   for (const route of allRoutes()) {
     // Regra nova (MOV-00 e R7, onda 5): o título que subia ao entrar saiu do site (data-animate não
-    // existe mais). A régua olha o que se mexeria com movimento permitido: na home, a manchete
-    // (MOM-01); no Sobre, os créditos que crescem (MOM-02) e a foto; no Contato, o título, o
+    // existe mais). A régua olha o que se mexeria com movimento permitido: na home, a chamada e a
+    // abertura em três atos (EXP-03: as tarjas são pseudo-elementos das linhas e entram na conta
+    // de document.getAnimations(), com a caneta); no Sobre, a caneta que assina o nome nos créditos (MOM-02) e a foto; no Contato, o título, o
     // e-mail e o botão; em Todas as faixas, a capa que desliza e o rótulo dela (MOV-09); na
     // faixa, o título e a peça principal. E, em toda rota, nenhuma animação viva.
     test(`o momento da página fica parado em ${route}`, async ({ page }) => {
       await page.goto(route);
       await expect(page.locator('[data-animate]')).toHaveCount(0);
       const momentos: Record<string, string> = {
-        '/': '.bordao, .bordao *, .bordao__conta, [data-capa-logo], [data-capa-cta]',
+        '/': '.bordao, .bordao *, [data-capa-logo], [data-capa-cta]',
         '/trabalhos/': 'h1, [data-parede-capas] .capa, [data-parede-capas] [data-tira-da-capa]',
         '/sobre/': 'h1, [data-creditos-autor], [data-creditos-autor] *, [data-foto-sobre]',
         '/contato/': 'h1, [data-email-texto], button[data-copiar-email]',

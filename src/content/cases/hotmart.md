@@ -11,14 +11,14 @@ tagline: "Você não virou astronauta. Mas passou 20 anos aprendendo sobre o cé
 frase: ["Você traz o que sabe.","Launchpad dá forma."]
 rotuloCurto: "Briefing real, não veiculado"
 categoria: "Tecnologia"
-role: "Redação (com Leo Wenceslau)"
+role: "Redação"
 partners: ["Leo Wenceslau", "Marcos Roberto Correa"]
 credits:
   - { role: "Redação", name: "Igor Oliveira e Leo Wenceslau" }
   - { role: "Design", name: "Marcos Roberto Correa" }
   - { role: "Aula", name: "Desafio final de Redação · Fernando Christo" }
   - { role: "Curso", name: "Redfull Creative Process E1/26 · Redhook School · set a out/2026" }
-  - { role: "Briefing", name: "Hotmart Launchpad · briefing real, apresentado ao cliente em 5 de outubro de 2026" }
+  - { role: "Briefing", name: "Hotmart Launchpad (briefing real)" }
 cinta:
   problema: "A gente diminui o que sabe fazer, e quase todo saber chega com um “é só” na frente."
   ideia: "Chamar esse repertório de ouro, com um padeiro que estuda o céu, e deixar o Launchpad dar a forma."
@@ -33,13 +33,13 @@ story:
     body: "Faltava um rosto para a ideia. O Carlos já estava no nosso documento: padeiro, com 20 anos de céu nas costas. Ninguém chamaria isso de ouro, nem ele mesmo. A gente chamou. Com um cuidado: ouro, na campanha, quer dizer repertório, não dinheiro fácil."
   - heading: "A forma"
     titulo: "O pedido é dele"
-    body: "Na peça de produto, o Carlos digita um pedido. Nada de site ou app: ele quer ajudar quem está começando a olhar o céu. O resto, o Launchpad monta. No documento do trio, isso já estava escrito: “A ideia não veio da IA. Veio da vida da pessoa.” Quem sugeriu fazer dela uma regra foi um assistente de IA, no doc de copy. E as imagens são todas geradas por IA. O Carlos também."
+    body: "Na peça de produto, o Carlos digita um pedido. Nada de site ou app: ele quer ajudar quem está começando a olhar o céu. O resto, o Launchpad monta. No documento do trio, isso já estava escrito: “A ideia não veio da IA. Veio da vida da pessoa.” Quem sugeriu fazer dessa frase uma regra foi um assistente de IA, no doc de copy. E as imagens são todas geradas por IA. O Carlos também."
   - heading: "Quatro saídas"
     titulo: "O Carlos sai de casa"
-    body: "A mesma ideia precisava funcionar em quatro lugares. O filme levaria o Carlos do pão ao céu, e do céu ao Launchpad. Do filme, só existe o storyboard. O painel conta a vida dele para quem espera o ônibus. No Hotmart FIRE, a proposta é uma fundição: conhecimento entra, produto sai. No social, até a planilhinha dos freelas vira ouro."
+    body: "A mesma ideia precisava funcionar em quatro lugares. O filme levaria o Carlos do pão ao céu, e do céu ao Launchpad. Do filme, só existe o storyboard. O painel conta a vida dele para quem espera o ônibus. No Hotmart FIRE, a proposta é uma fundição: conhecimento entra, produto sai. Nas redes, até a planilhinha dos freelas vira ouro."
   - heading: "5 de outubro"
     titulo: "Projeto de curso, cliente de verdade"
-    body: "Foi o desafio final de Redação do Fernando Christo, na Redhook School. O trio é o mesmo da Dupla Surpresa e da GEICO: o Leo Wenceslau comigo na redação, o Marcos Roberto Correa no design. A Hotmart mandou material para a turma e viu a apresentação final. Fomos os primeiros a apresentar. Só não me peça para dizer que é só."
+    body: "Foi o desafio final de Redação do Fernando Christo, na Redhook School. O trio é o mesmo da Dupla Surpresa e da GEICO. A Hotmart mandou material para a turma e viu a apresentação final. Fomos os primeiros a apresentar. Só não me peça para dizer que é só."
 takes:
   ilustrativo: true
   itens:
@@ -93,7 +93,7 @@ gallery:
     titulo: "A mulher do key visual, no teclado"
   - src: "../../assets/cases/hotmart/03-filme-storyboard-vida.webp"
     alt: "Storyboard em grade com o título O Ouro estava lá o tempo todo: o padeiro mostra um pão para a câmera, visto de frente e de cima, e duas faixas estreitas só com os olhos dele, uma de dia e outra de noite."
-    caption: "Storyboard do filme, que não foi produzido. Primeiro o pão. Depois, só os olhos, de dia e de noite."
+    caption: "Storyboard do filme. Primeiro o pão. Depois, só os olhos, de dia e de noite."
     simulated: true
     ai: true
     bloco: 3
@@ -102,14 +102,14 @@ gallery:
     titulo: "Storyboard do filme"
   - src: "../../assets/cases/hotmart/billboard.webp"
     alt: "Painel iluminado num ponto de ônibus à noite, com a palavra Billboard acima. No painel, Carlos sorri olhando para cima, com notebook e telescópio, e o texto: Você não virou astronauta. Mas passou 20 anos aprendendo sobre o céu. Isso pode virar um site. Um app. Uma ferramenta. Logo hotmart launchpad."
-    caption: "OOH simulado. Nesse, o pão fica de fora."
+    caption: "No painel, o pão fica de fora."
     simulated: true
     ai: true
     bloco: 3
     peso: "grande"
   - src: "../../assets/cases/hotmart/ativacao.webp"
     alt: "Prancha da ativação proposta para o Hotmart FIRE, com três telas verticais e passos numerados: 1, O que você sabe fazer tão bem que nem acha mais difícil?; 2, Escolhe uma forma: App / Site / Ferramenta / Página; 3, Launchpad cria ao vivo + QR para continuar."
-    caption: "Ativação proposta para o Hotmart FIRE, que não aconteceu."
+    caption: "Ativação proposta para o Hotmart FIRE."
     simulated: true
     ai: true
     bloco: 3
@@ -118,7 +118,7 @@ gallery:
     selo: "topo-dir"
   - src: "../../assets/cases/hotmart/social.webp"
     alt: "Dois posts quadrados em laranja e preto, sob o título Redes Sociais. No primeiro, uma mulher no notebook: Fiz uma planilhinha pros meus freelas. Isso também é Ouro. Sua planilha pode virar uma ferramenta. No segundo, um homem de avental, num jardim, sorri olhando o celular: Todo mundo me manda foto das plantas. Isso também é Ouro. Seu jeito de cuidar pode virar um app."
-    caption: "Posts simulados. As plantas também contam."
+    caption: "Nos posts, as plantas também contam."
     simulated: true
     ai: true
     bloco: 3
@@ -130,6 +130,7 @@ gallery:
     bloco: 4
     peso: "grande"
     layout: "sangrada"
-seoDescription: "Isso também é ouro: campanha de curso para o Hotmart Launchpad, com briefing real. Um padeiro que estuda o céu, filme, OOH, ativação e social. Não veiculada."
+seoTitle: "Isso também é ouro, campanha para a Hotmart · Igor Oliveira"
+seoDescription: "Isso também é ouro: campanha de curso para o Hotmart Launchpad, com briefing real. Um padeiro que estuda o céu vira o rosto da ideia. Não veiculada."
 draft: false
 ---

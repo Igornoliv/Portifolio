@@ -27,7 +27,7 @@ cinta:
 story:
   - heading: "A pergunta"
     titulo: "Ninguém abre pela batata"
-    body: "Tem briefing que começa pelo produto. Esse começou por uma pergunta que muita gente já fez com a caixinha na mão. A aula de Big Idea do Fernando Christo deu o produto: McLanche Feliz. No trio, o Leo Wenceslau dividia a redação comigo, e o Marcos Roberto Correa fazia a direção de arte. A pergunta tem seis palavras."
+    body: "Tem briefing que começa pelo produto. Esse começou por uma pergunta que muita gente já fez com a caixinha na mão: “Qual foi o brinquedo que veio?” A pergunta tem seis palavras. O produto veio da aula de Big Idea do Fernando Christo: McLanche Feliz."
   - heading: "28 anos"
     titulo: "Aí veio a conta"
     body: "Na história da marca, tinha a promoção Dupla Surpresa, de 1998. Até 2026, são 28 anos. Muita gente que abriu aquela caixinha hoje compra uma para outra criança. Põe um personagem daquela época na mesa e vê quem vira criança primeiro. Às vezes, quem reconhece o brinquedo nem é quem pediu a caixinha."
@@ -36,7 +36,7 @@ story:
     body: "O nome já existia. Bastou um “de novo”: Dupla Surpresa… de novo! Na caixinha 98/26 que o trio propôs, vem um personagem de 1998 e a versão dele para quem brinca agora. Só brinca quem junta os dois. A graça nunca foi só trazer boneco antigo de volta. Foi pôr o passado para brincar de novo."
   - heading: "As peças"
     titulo: "Cada peça fala com um lado da mesa"
-    body: "Na rua, os títulos piscariam para quem paga a conta. Dentro da caixinha, teria prova surpresa sobre a turma antiga. A última alternativa é sempre “Pergunta pro adulto da mesa”. A gente escreveu oito títulos de OOH. Metade ganhou arte e parou no deck da aula."
+    body: "Na rua, os títulos piscariam para quem paga a conta. Dentro da caixinha, teria prova surpresa sobre a turma antiga. A última alternativa é sempre “Pergunta pro adulto da mesa”. A gente escreveu oito títulos de mídia exterior. Metade ganhou arte e parou no deck da aula."
   - heading: "De novo"
     body: "No roteiro do filme, aquela pergunta de seis palavras ganha uma resposta de duas. A filha diz: “É meu.” O pai: “Tem dois.” Depois, ele jura que sabe brincar. Ela: “Não parece.” A história nova estava numa promoção de 28 anos atrás. E se ela ainda não tiver terminado?"
 lines:
@@ -97,21 +97,21 @@ gallery:
     peso: "grande"
   - src: "../../assets/cases/dupla-surpresa/1998-ligou.webp"
     alt: "Telefone amarelo antigo sobre um balcão escuro, ao lado de bonecos clássicos do Ronald, do ladrão de hambúrguer, do personagem roxo e da Birdie. Texto: 1998 ligou. Mandou você ir pro Méqui."
-    caption: "OOH simulado. O telefone é do tempo da caixinha."
+    caption: "O telefone é do tempo da caixinha."
     simulated: true
     ai: true
     bloco: 3
     peso: "grande"
   - src: "../../assets/cases/dupla-surpresa/mobiliario-urbano.webp"
     alt: "Painel numa parede de pedra, com duas mãos adultas segurando o Ronald clássico e o Ronald jovem de skate. Texto: O brinquedo é pra criança. A gente só não disse qual."
-    caption: "A headline, num painel de rua simulado."
+    caption: "O título principal, num painel de rua."
     simulated: true
     ai: true
     bloco: 3
     peso: "grande"
   - src: "../../assets/cases/dupla-surpresa/09-mub-antes-voce-pedia.webp"
     alt: "Painel de mobiliário urbano numa calçada, com uma mão adulta segurando um boneco do Ronald clássico na palma. Texto: Antes você pedia. Agora você paga. Finalmente, o brinquedo é seu."
-    caption: "MUB simulado. O Ronald de 1998 cabe na palma da mão."
+    caption: "Na calçada, o Ronald de 1998 cabe na palma da mão."
     simulated: true
     ai: true
     bloco: 3
@@ -125,6 +125,7 @@ gallery:
     bloco: 4
     peso: "grande"
     layout: "sangrada"
-seoDescription: "Dupla Surpresa: projeto de curso, não veiculado, com briefing de McLanche Feliz. 1998 e 2026 na mesma caixa. Redação: Igor Oliveira e Leo Wenceslau."
+seoTitle: "Dupla Surpresa, McLanche Feliz do McDonald’s · Igor Oliveira"
+seoDescription: "Dupla Surpresa: a volta da promoção de 1998, com um brinquedo de cada geração na mesma caixa. Projeto de curso, sem vínculo com o McDonald’s, não veiculado."
 draft: false
 ---

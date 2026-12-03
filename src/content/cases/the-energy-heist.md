@@ -79,20 +79,20 @@ gallery:
     selo: "pe-esq"
   - src: "../../assets/cases/the-energy-heist/placar.webp"
     alt: "Placar em cores de pôr do sol, com os logos de Grand Theft Auto VI e da Geely no alto. Plano do Alan: ponto escolhido pelo piloto, 18 Wh recuperados. Plano do chat: placa, 64% dos votos, 21 Wh recuperados. Embaixo: Deu chat: por 3 Wh. Rodapé: projeto conceitual, casting proposto; comentário, votação e medições ilustrativos."
-    caption: "Placar simulado. Diferença dentro da margem viraria empate."
+    caption: "No placar, uma diferença dentro da margem viraria empate."
     simulated: true
     bloco: 2
     peso: "grande"
   - src: "../../assets/cases/the-energy-heist/ooh.webp"
     alt: "Painel numa estação de metrô com a peça The Energy Heist: um SUV Geely numa avenida com palmeiras e o texto Descubra o poder do freio regenerativo do Geely EX5. Uma pessoa passa em movimento na frente."
-    caption: "O painel no metrô. Aplicação simulada."
+    caption: "O painel no metrô."
     simulated: true
     ai: true
     bloco: 3
     peso: "grande"
   - src: "../../assets/cases/the-energy-heist/painel-animado-poster.webp"
     alt: "Painel digital vertical num saguão: a peça se monta sobre um pôr do sol com palmeira e termina com o Geely EX5 e o título O próximo saque em Vice City é de energia."
-    caption: "O painel digital, animado. Aplicação simulada."
+    caption: "O painel digital, animado."
     simulated: true
     ai: true
     video: { tipo: "loop", mp4: "/media/the-energy-heist/painel-animado.mp4", webm: "/media/the-energy-heist/painel-animado.webm" }
@@ -100,7 +100,7 @@ gallery:
     peso: "grande"
   - src: "../../assets/cases/the-energy-heist/test-drive.webp"
     alt: "À esquerda, o título A sua missão não acaba em Vice City e os logos de Grand Theft Auto VI e da Geely. À direita, um SUV Geely numa concessionária, ao lado de um totem com o texto Na live, você escolhe o ponto. Aqui, você dirige. Agende seu test-drive."
-    caption: "Da live para a concessionária. Aplicação simulada."
+    caption: "Da live para a concessionária."
     simulated: true
     ai: true
     bloco: 3
@@ -156,6 +156,7 @@ gallery:
     layout: "parede"
     titulo: "Stories"
     selo: "pe-esq"
-seoDescription: "The Energy Heist: spec para a Geely que transforma a frenagem regenerativa em assalto decidido pelo chat. Sem vínculo com as marcas, não veiculado."
+seoTitle: "The Energy Heist, uma live para a Geely · Igor Oliveira"
+seoDescription: "The Energy Heist: a frenagem regenerativa vira assalto numa live, e o chat decide onde tirar o pé. Projeto fantasma, sem vínculo com a Geely, não veiculado."
 draft: false
 ---

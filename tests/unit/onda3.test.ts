@@ -162,6 +162,8 @@ describe('CAP-01 · capa-single', () => {
 
   it('a copy da capa-single é a do plano', () => {
     expect(copyCapa.tiraDaCapa).toBe('Tira da capa');
+    // R18: o rótulo do card é outro texto, com chave própria; o OG segue com "Tira da capa".
+    expect(copyCapa.abrirFaixa).toBe('Abrir faixa');
   });
 });
 

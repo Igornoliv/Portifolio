@@ -5,16 +5,15 @@
  * narrador e duas saídas. Sem script, fica o título, o apoio e os links.
  */
 import Base from '../layouts/Base.astro';
-import { capa, encarte, faixas, perdido } from '../content/site';
+import { capa, encarte, faixas, perdido, seo } from '../content/site';
 import { buildTracks, getPublishedCases, nomePublico } from '../lib/cases';
-import { tituloDaAba } from '../lib/seo';
 import '../styles/perdido.css';
 
 // "Comece pela A1": o código e o nome vêm do disco, não de texto fixo.
 const primeira = buildTracks(await getPublishedCases())[0] ?? null;
 const linkSistema = 'inline-flex min-h-11 items-center text-rotulo font-bold uppercase underline underline-offset-4';
 ---
-<Base title={tituloDaAba(perdido.aba)} description={perdido.description} noindex>
+<Base title={seo.perdido.titulo} description={seo.perdido.description} noindex>
   <h1 class="pt-8 font-display text-[clamp(2.25rem,10vw,8rem)] uppercase leading-titulo md:pt-14">{perdido.h1}</h1>
   <p class="mt-6 max-w-2xl text-lg md:text-xl" data-ui>{perdido.apoio}</p>
 
@@ -36,7 +35,7 @@ const linkSistema = 'inline-flex min-h-11 items-center text-rotulo font-bold upp
       primeira && (
         <li>
           <a href={`/${primeira.entry.data.slug}/`} data-ui class={linkSistema}>
-            <span>{capa.comece} {primeira.code}<span class="sr-only"> · {nomePublico(primeira.entry)}</span><span aria-hidden="true">&nbsp;→</span></span>
+            <span>{capa.comece} {primeira.code} · {nomePublico(primeira.entry)}<span aria-hidden="true">&nbsp;→</span></span>
           </a>
         </li>
       )

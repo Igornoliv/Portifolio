@@ -16,7 +16,7 @@ import {
   textosDaArvore,
   type No,
 } from '../../src/lib/og';
-import { breadcrumbJsonLd, cartoesDasPaginas, caseJsonLd, personJsonLd, SELO_DA_ABA, TITULO_DA_HOME, tituloDaAba } from '../../src/lib/seo';
+import { breadcrumbJsonLd, cartoesDasPaginas, caseJsonLd, personJsonLd, SELO_DA_ABA, tituloDaAba, tituloDoCase } from '../../src/lib/seo';
 import { GET as llmsTxt } from '../../src/pages/llms.txt';
 
 /**
@@ -237,13 +237,62 @@ describe('OG-03 · Sobre, Todas as faixas e Contato', () => {
 });
 
 describe('META-01 · títulos de aba', () => {
-  it('o selo da aba é "IGOR", sem o ✳ como caractere', () => {
+  // SEO (03/12/2026): cada página e cada faixa tem título e descrição próprios.
+  const paginasSeo = Object.entries(copia.seo).map(([nome, p]) => ({ nome, titulo: p.titulo, description: p.description }));
+  // Só as faixas do site: a faixa-de-teste (tests/fixtures/cases, PORTFOLIO_FIXTURES=1) não tem seoTitle.
+  const doSite = tracks.filter((t) => t.entry.filePath?.startsWith('src/content/cases/'));
+  const faixasSeo = doSite.map((t) => ({
+    nome: t.entry.data.slug,
+    titulo: tituloDoCase(t.entry.data.seoTitle, t.code, nomePublico(t.entry)),
+    description: t.entry.data.seoDescription,
+  }));
+  const todas = [...paginasSeo, ...faixasSeo];
+
+  it('sem seoTitle, a aba do case cai no selo "IGOR", sem o ✳ como caractere', () => {
     expect(SELO_DA_ABA).toBe('IGOR');
     expect(tituloDaAba('A1 · The Seat Issue')).toBe('A1 · The Seat Issue · IGOR');
-    expect(TITULO_DA_HOME).toBe('IGOR · Igor Oliveira, redator');
-    for (const t of [TITULO_DA_HOME, tituloDaAba(faixas.trabalhosH1), tituloDaAba(copia.home.sobreOIgor), tituloDaAba(copia.perdido.aba)]) {
-      expect(t).not.toMatch(ASTERISCO);
+    expect(tituloDoCase(undefined, 'A1', 'The Seat Issue')).toBe('A1 · The Seat Issue · IGOR');
+    expect(tituloDoCase('The Seat Issue, revista para o Grupo Tigre · Igor Oliveira', 'A1', 'The Seat Issue')).toBe(
+      'The Seat Issue, revista para o Grupo Tigre · Igor Oliveira',
+    );
+  });
+
+  it('os títulos das páginas são os aprovados', () => {
+    expect(copia.seo.home.titulo).toBe('Igor Oliveira, redator publicitário · Portfólio · IGOR');
+    expect(copia.seo.home.description).toBe(site.description);
+    expect(copia.seo.trabalhos.titulo).toBe('Trabalhos de Igor Oliveira, redator · Campanhas e roteiros');
+    expect(copia.seo.sobre.titulo).toBe('Sobre Igor Oliveira, redator em Mogi das Cruzes · Currículo');
+    expect(copia.seo.contato.titulo).toBe('Contato · Fale com Igor Oliveira, redator em Mogi das Cruzes');
+    expect(copia.seo.perdido.titulo).toBe('Take perdido · Página não encontrada · Igor Oliveira');
+    expect(copia.seo.perdido.description).toBe(copia.perdido.description);
+  });
+
+  it('título de 50 a 60 caracteres e descrição de 140 a 160, todos diferentes', () => {
+    // Toda faixa publicada tem o seu seoTitle: o "A1 · … · IGOR" é só a rede de proteção.
+    expect(doSite.length).toBeGreaterThan(0);
+    for (const t of doSite) expect(t.entry.data.seoTitle, t.entry.data.slug).toBeTruthy();
+    for (const { nome, titulo, description } of todas) {
+      expect(titulo.length, `${nome}: ${titulo}`).toBeGreaterThanOrEqual(50);
+      expect(titulo.length, `${nome}: ${titulo}`).toBeLessThanOrEqual(60);
+      expect(description.length, `${nome}: ${description}`).toBeGreaterThanOrEqual(140);
+      expect(description.length, `${nome}: ${description}`).toBeLessThanOrEqual(160);
     }
+    expect(new Set(todas.map((t) => t.titulo)).size).toBe(todas.length);
+    expect(new Set(todas.map((t) => t.description)).size).toBe(todas.length);
+  });
+
+  it('guia de estilo: sem ✳, travessão, meia-risca, aspas retas, espaço duplo nem ponto final no título', () => {
+    for (const { nome, titulo, description } of todas) {
+      for (const t of [titulo, description]) {
+        expect(t, nome).not.toMatch(ASTERISCO);
+        expect(t, nome).not.toMatch(/[—–"']|\s{2}|\s[.,:;]/);
+      }
+      expect(titulo, nome).not.toMatch(/\.$/);
+    }
+  });
+
+  it('o título de cada faixa começa pelo nome público (BASE-05)', () => {
+    for (const t of doSite) expect(t.entry.data.seoTitle!.startsWith(nomePublico(t.entry)), t.entry.data.slug).toBe(true);
   });
 
   it('toda página monta a aba pelo mesmo lugar', () => {
@@ -251,7 +300,9 @@ describe('META-01 · títulos de aba', () => {
     expect(paginas).toHaveLength(6);
     for (const f of paginas) {
       const fonte = ler(f);
-      expect(fonte, f).toMatch(f.endsWith('pages/index.astro') ? /title=\{TITULO_DA_HOME\}/ : /title=\{tituloDaAba\(/);
+      const doCase = f.includes('[slug]');
+      expect(fonte, f).toMatch(doCase ? /title=\{tituloDoCase\(/ : /title=\{seo\.\w+\.titulo\}/);
+      expect(fonte, f).toMatch(doCase ? /description=\{c\.seoDescription\}/ : /description=\{seo\.\w+\.description\}/);
       expect(fonte, f).not.toMatch(/title=\{`/);
     }
   });

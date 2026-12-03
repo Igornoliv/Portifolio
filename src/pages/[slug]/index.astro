@@ -21,7 +21,7 @@ import { criticasDoCase, getPublishedCases, getTrackNav, linhaPublica, nomePubli
 import type { CriticaItem } from '../../lib/criticas';
 import { montarEncarte } from '../../lib/encarte';
 import { capaNaPrimeiraTela, linhasDaFicha } from '../../lib/cabeca';
-import { breadcrumbJsonLd, caseJsonLd, tituloDaAba } from '../../lib/seo';
+import { breadcrumbJsonLd, caseJsonLd, tituloDoCase } from '../../lib/seo';
 import '../../styles/encarte.css';
 
 export async function getStaticPaths() {
@@ -54,7 +54,7 @@ const fichaResto = ficha.slice(1);
 // referência (CASE-05); senão ela fica eager, sem prioridade.
 const carga = capaNaPrimeiraTela({ title: nome, tagline: linha, ficha, temCinta: !!c.cinta, ideia: c.cinta?.ideia }) ? 'alta' : 'eager';
 ---
-<Base title={tituloDaAba(`${nav.current.code} · ${nome}`)} description={c.seoDescription}
+<Base title={tituloDoCase(c.seoTitle, nav.current.code, nome)} description={c.seoDescription}
   jsonLd={[
     caseJsonLd(entry),
     breadcrumbJsonLd([

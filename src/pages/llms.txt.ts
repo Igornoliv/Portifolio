@@ -34,7 +34,7 @@ export const GET: APIRoute = async () => {
     '',
     `- [Início](${site.url}/): a capa do portfólio, organizado como um disco com Lado A e Lado B`,
     `- [${faixas.trabalhosH1}](${site.url}${trabalhos.href}): a lista das faixas e as capas`,
-    `- [${sobre.label}](${site.url}${sobre.href}): quem é, currículo, o que já foi ao ar, reconhecimentos e formação`,
+    `- [${sobre.label}](${site.url}${sobre.href}): quem é, por onde passou, currículo, reconhecimentos e formação`,
     `- [${contato.label}](${site.url}${contato.href}): e-mail, WhatsApp, LinkedIn, Instagram e currículo em PDF`,
     '',
     ...lado('A'),

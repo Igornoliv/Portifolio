@@ -18,12 +18,15 @@ export function ogImagePath(pathname: string): string {
 }
 
 /**
- * Título da aba (META-01): "<o que é> · IGOR". Sem o ✳ como caractere: o roteador anuncia o título
- * a cada troca de página e leitor de tela pode ler o nome do símbolo. A home leva o nome inteiro.
+ * Título da aba (META-01). As páginas levam o seu de `seo` (src/content/site.ts) e os cases, o
+ * `seoTitle` do frontmatter. Sem o ✳ como caractere: o roteador anuncia o título a cada troca de
+ * página e leitor de tela pode ler o nome do símbolo.
  */
 export const SELO_DA_ABA = 'IGOR';
 export const tituloDaAba = (oQue: string) => `${oQue} · ${SELO_DA_ABA}`;
-export const TITULO_DA_HOME = `${SELO_DA_ABA} · ${site.name}, ${site.role.toLowerCase()}`;
+/** Aba do case: o seoTitle; sem ele, "<código> · <nome público> · IGOR". */
+export const tituloDoCase = (seoTitle: string | undefined, codigo: string, nome: string) =>
+  seoTitle ?? tituloDaAba(`${codigo} · ${nome}`);
 
 /**
  * Páginas que têm imagem de compartilhamento própria além das faixas (OG-01, OG-03). Cada cartão

@@ -118,7 +118,8 @@ test.describe('MOV-03 · o disco só vira entre os lados', () => {
     await expect(page.locator('h1')).toBeVisible();
   });
 
-  test('do Lado B de volta para o A o giro inverte, pelo link e pelo botão de voltar do navegador', async ({ page }) => {
+  // Bloco 1 · o giro é só do A para o B. A volta é um passo atrás no disco: desliza como "anterior".
+  test('do Lado B de volta para o A não gira: desliza para trás, pelo link e pelo botão de voltar do navegador', async ({ page }) => {
     await escutarTrocas(page);
     // Pelo link: na última faixa do disco, "Do começo" leva à A1.
     await page.goto(`/${ultimaDoB.slug}/`);
@@ -127,22 +128,26 @@ test.describe('MOV-03 · o disco só vira entre os lados', () => {
     await expect(page).toHaveURL(new RegExp(`/${ladoA[0]!.slug}/$`));
     await esperarTrocas(page, 1);
     let t = (await trocas(page))[0]!;
-    expect(t.marca).toBe('desvirar');
-    expect(doRoot(t)).toEqual(['new(root) disc-in-volta', 'old(root) disc-out-volta']);
-    expect(fim(t)).toBeLessThanOrEqual(400);
+    expect(t.marca).toBe('anterior');
+    expect(doRoot(t)).toEqual(['new(root) faixa-entra-volta', 'old(root) faixa-sai-volta']);
+    expect(t.animacoes.filter((a) => /disc-/.test(a.nome))).toEqual([]);
+    expect(fim(t)).toBeLessThanOrEqual(200);
 
-    // Pelo histórico: A → B gira para um lado; voltar gira para o outro.
+    // Pelo histórico: A → B gira; voltar desliza para trás, sem giro.
     await page.goto(`/${ultimaDoA.slug}/`);
     await page.waitForFunction(ROUTER_READY);
     await page.locator(AVANCO).click();
     await expect(page).toHaveURL(new RegExp(`/${primeiraDoB.slug}/$`));
     await esperarTrocas(page, 1);
+    expect((await trocas(page))[0]!.marca).toBe('virar');
     await page.goBack();
     await expect(page).toHaveURL(new RegExp(`/${ultimaDoA.slug}/$`));
     await esperarTrocas(page, 2);
     t = (await trocas(page))[1]!;
-    expect(t.marca).toBe('desvirar');
-    expect(doRoot(t)).toEqual(['new(root) disc-in-volta', 'old(root) disc-out-volta']);
+    expect(t.marca).toBe('anterior');
+    expect(doRoot(t)).toEqual(['new(root) faixa-entra-volta', 'old(root) faixa-sai-volta']);
+    expect(t.animacoes.filter((a) => /disc-/.test(a.nome))).toEqual([]);
+    expect(fim(t)).toBeLessThanOrEqual(200);
     await expect(page.locator('html')).toHaveAttribute('data-disco', 'A');
   });
 
@@ -250,7 +255,7 @@ test.describe('MOV-09 · o deslize "Tira da capa", só em Todas as faixas', () =
       const rotulo = card.locator('[data-tira-da-capa]');
       // Parada: capa no lugar, rótulo invisível (mas no HTML).
       await page.mouse.move(5, 5);
-      await expect(rotulo).toHaveText(/^Tira da capa\s→$/);
+      await expect(rotulo).toHaveText(/^Abrir faixa\s→$/);
       await expect(rotulo).toHaveCSS('opacity', '0');
       expect(await capa.evaluate(parada)).toBe('none');
       const antes = (await capa.boundingBox())!;
@@ -327,9 +332,10 @@ test.describe('MOV-09 · o deslize "Tira da capa", só em Todas as faixas', () =
       await page.goto('/trabalhos/');
       await page.mouse.move(5, 5);
       const card = page.locator(PRIMEIRA).first();
-      // Chega no link da primeira capa da parede pelo Tab (foco de teclado, não de clique).
-      const ultimoDaLista = page.locator('#faixas a').last();
-      await ultimoDaLista.focus();
+      // Chega no link da primeira capa da parede pelo Tab (foco de teclado, não de clique). Bloco 1:
+      // entre a lista e a parede fica o índice por formato (NAV-09); o Tab parte do último link dele.
+      const ultimoAntesDaParede = page.locator('[data-indice-formatos] a').last();
+      await ultimoAntesDaParede.focus();
       await page.keyboard.press('Tab');
       await expect(card.locator('.capa__nome a')).toBeFocused();
       await expect(card.locator('.capa')).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 16, 0)');
@@ -357,7 +363,7 @@ test.describe('MOV-09 · o deslize "Tira da capa", só em Todas as faixas', () =
       }
     });
 
-    test('na home nada desliza: não há luva nem "Tira da capa"', async ({ page }) => {
+    test('na home nada desliza: não há luva nem "Abrir faixa"', async ({ page }) => {
       await page.goto('/');
       await expect(page.locator('.luva, [data-tira-da-capa]')).toHaveCount(0);
     });
@@ -478,6 +484,8 @@ test.describe('MIC-02 · seleção em tinta com letra rosa', () => {
 
 // Exceção (briefing de 30/11): o letreiro do topo anda em loop, com botão de pausa (aria-pressed),
 // pausa no hover e no foco, e parado com "reduzir movimento". Ele tem teste próprio abaixo.
+// Em /, o gesto do momento é a abertura em três atos (EXP-03, Bloco 1): 6 animações de uma vez
+// (as tarjas e a caneta), que terminam em 900 ms.
 test.describe('AC-06 · nada se mexe sozinho além do gesto do momento e do letreiro', () => {
   test.use({ viewport: DESKTOP, reducedMotion: 'no-preference' });
 
@@ -499,7 +507,8 @@ test.describe('AC-06 · nada se mexe sozinho além do gesto do momento e do letr
       // O que roda na carga é gesto de uma vez só e termina em até 1 s depois da espera.
       for (const a of await animacoes()) {
         expect(a.vezes, `${rota}: ${a.nome}`).toBe(1);
-        // 500 ms de espera + 900 ms de gesto (a soma vem em ponto flutuante: folga de 1 ms).
+        // 500 ms de espera + 900 ms de gesto (a soma vem em ponto flutuante: folga de 1 ms). A
+        // abertura da home cabe inteira nos 900 ms, contando as esperas dela.
         expect(a.fim, `${rota}: ${a.nome}`).toBeLessThanOrEqual(1401);
       }
       await page.waitForTimeout(2000);
@@ -508,10 +517,22 @@ test.describe('AC-06 · nada se mexe sozinho além do gesto do momento e do letr
   }
 
   test('o título não sobe ao entrar: nenhum h1 com animação, em nenhuma rota (MOV-08 cortado)', async ({ page }) => {
-    for (const rota of allRoutes().filter((r) => r !== '/')) {
+    for (const rota of allRoutes()) {
       await page.goto(rota, { waitUntil: 'domcontentloaded' });
       await expect(page.locator('[data-animate]'), rota).toHaveCount(0);
       expect(await page.locator('h1').evaluate((el) => getComputedStyle(el).animationName), rota).toBe('none');
+      // Na home, a abertura (EXP-03) mexe nas tarjas, nunca nas linhas da chamada: cada uma
+      // parada e inteira desde o primeiro quadro.
+      if (rota === '/') {
+        const linhas = await page.locator('h1 .bordao__linha').evaluateAll((els) =>
+          els.map((el) => [getComputedStyle(el).animationName, getComputedStyle(el).opacity]),
+        );
+        expect(linhas).toEqual([
+          ['none', '1'],
+          ['none', '1'],
+          ['none', '1'],
+        ]);
+      }
     }
   });
 });

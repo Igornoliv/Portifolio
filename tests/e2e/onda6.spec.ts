@@ -20,12 +20,24 @@ const code = (c: CaseMeta) => `${c.side}${(c.side === 'A' ? ladoA : ladoB).index
 const ASTERISCO = /[✱-✺]/u;
 
 // A aba esperada, escrita aqui de novo de propósito (src/content/site.ts não carrega fora do Astro).
+// SEO (03/12/2026): cada página e cada faixa tem o seu título; nas faixas, o seoTitle do frontmatter.
 const ABAS: Record<string, string> = {
-  '/': 'IGOR · Igor Oliveira, redator',
-  '/trabalhos/': 'Todas as faixas · IGOR',
-  '/sobre/': 'Sobre o Igor · IGOR',
-  '/contato/': 'Contato · IGOR',
-  ...Object.fromEntries(ordem.map((c) => [`/${c.slug}/`, `${code(c)} · ${c.nome} · IGOR`])),
+  '/': 'Igor Oliveira, redator publicitário · Portfólio · IGOR',
+  '/trabalhos/': 'Trabalhos de Igor Oliveira, redator · Campanhas e roteiros',
+  '/sobre/': 'Sobre Igor Oliveira, redator em Mogi das Cruzes · Currículo',
+  '/contato/': 'Contato · Fale com Igor Oliveira, redator em Mogi das Cruzes',
+  '/the-seat-issue/': 'The Seat Issue, revista para o Grupo Tigre · Igor Oliveira',
+  '/petfishing/': 'Petfishing, ação de PR para a Petlove · Igor Oliveira',
+  '/transplanet/': 'TransPlanet Festival, manifesto e roteiro · Igor Oliveira',
+  '/geico/': 'Vai de GEICO, plano de 12 meses no Brasil · Igor Oliveira',
+  '/old-spice/': 'A caçada ao Sovaco Infinito, Old Spice · Igor Oliveira',
+  '/the-energy-heist/': 'The Energy Heist, uma live para a Geely · Igor Oliveira',
+  '/lispoa/': 'Levemente tropical, Brazilian Ale da LisPoa · Igor Oliveira',
+  '/hotmart/': 'Isso também é ouro, campanha para a Hotmart · Igor Oliveira',
+  '/liquid-death/': 'A pior influência do Brasil, Liquid Death · Igor Oliveira',
+  '/dupla-surpresa/': 'Dupla Surpresa, McLanche Feliz do McDonald’s · Igor Oliveira',
+  '/piraque/': 'Terror com jeitinho, Halloween da Piraquê · Igor Oliveira',
+  '/mamba/': 'Era só o que faltava, campanha para a Mamba · Igor Oliveira',
 };
 
 test.describe('META-01 · títulos de aba', () => {
@@ -42,6 +54,8 @@ test.describe('META-01 · títulos de aba', () => {
       await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute('content', 'Igor Oliveira');
       // Sem o ✳ como caractere: o roteador anuncia o título a cada troca de página.
       expect(aba).not.toMatch(ASTERISCO);
+      expect(aba.length, rota).toBeGreaterThanOrEqual(50);
+      expect(aba.length, rota).toBeLessThanOrEqual(60);
       for (const sel of ['title', 'meta[property="og:title"]', 'meta[name="description"]', 'meta[property="og:description"]']) {
         const texto = sel === 'title' ? await page.title() : await page.locator(sel).getAttribute('content');
         expect(texto, `${rota} ${sel}`).not.toMatch(ASTERISCO);
@@ -49,10 +63,10 @@ test.describe('META-01 · títulos de aba', () => {
     });
   }
 
-  test('o 404 é "Take perdido · IGOR" e não entra em busca', async ({ page }) => {
+  test('o 404 é "Take perdido · Página não encontrada · Igor Oliveira" e não entra em busca', async ({ page }) => {
     const res = await page.goto('/esta-pagina-nao-existe/');
     expect(res!.status()).toBe(404);
-    await expect(page).toHaveTitle('Take perdido · IGOR');
+    await expect(page).toHaveTitle('Take perdido · Página não encontrada · Igor Oliveira');
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
     await expect(page.locator('meta[property="og:image"]')).toHaveCount(0);
   });
@@ -62,8 +76,8 @@ test.describe('META-01 · títulos de aba', () => {
     await page.waitForFunction(() => !!history.state && 'index' in history.state);
     await page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Sobre' }).click();
     await expect(page).toHaveURL(/\/sobre\/$/);
-    await expect(page).toHaveTitle('Sobre o Igor · IGOR');
-    await expect(page.locator('.astro-route-announcer')).toHaveText('Sobre o Igor · IGOR');
+    await expect(page).toHaveTitle(ABAS['/sobre/']!);
+    await expect(page.locator('.astro-route-announcer')).toHaveText(ABAS['/sobre/']!);
   });
 });
 
@@ -97,7 +111,7 @@ test.describe('META-04 · llms.txt', () => {
       expect(linhas[i], c.slug).toContain(`, ${c.year}, ${c.label})`);
     }
     for (const titulo of ['## Páginas', '## Lado A', '## Lado B', '## Colofão', '## Contato']) expect(texto).toContain(`\n${titulo}\n`);
-    expect(texto).toContain('- Nota da capa: O redator, não o disco. Homenagem declarada a IGOR (2019), de Tyler, the Creator.');
+    expect(texto).toContain('- Nota da capa: O nome é meu. Homenagem declarada a IGOR (2019), de Tyler, the Creator.');
     expect(texto).toContain(`- 1ª prensagem · ${ordem.length} faixas`);
     expect(texto).toContain('- Esta pasta não usa cookies.');
     // Só o domínio canônico e os canais públicos.

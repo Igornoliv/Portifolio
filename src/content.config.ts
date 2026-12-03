@@ -110,7 +110,7 @@ const cases = defineCollection({
           .optional(),
         /**
          * Os takes (sobras de estúdio), na ordem real. Com menos de 3 itens o bloco não aparece.
-         * `criterio` é opcional: sem ele, a página usa encarte.takesCriterio.
+         * `criterio` fica no esquema, mas não aparece: toda página usa encarte.takesCriterio (pedido do Igor, 03/12/2026).
          */
         takes: z
           .object({
@@ -183,6 +183,8 @@ const cases = defineCollection({
             selo: canto.optional(),
           }),
         ),
+        /** Título da aba e do og:title (SEO): de 50 a 60 caracteres. Sem ele, "<código> · <nome> · IGOR". */
+        seoTitle: z.string().max(60).optional(),
         seoDescription: z.string(),
         draft: z.boolean(),
       })

@@ -1392,3 +1392,80 @@ del.take__texto {
   color: var(--color-ink-soft);
   font: 500 var(--text-rotulo) / 1.45 var(--font-body);
 }
+
+/*
+ * EXP-04 · Agulha de leitura. Um segundo fio, papel sobre a tinta, logo abaixo do fio claro da
+ * barra: o quanto da faixa já tocou. Só transform, preso à rolagem, zero JS. Três níveis:
+ * (1) a timeline do artigo, cheia quando os créditos terminam; (2) a rolagem da página inteira;
+ * (3) sem suporte, não existe e a barra fica como sempre foi. Some com "reduzir movimento" e na
+ * tela baixa. Volta ao rolar para cima de propósito: é medidor, não gesto.
+ */
+.agulha {
+  display: none;
+}
+@keyframes agulha-corre {
+  from {
+    transform: translateX(-100%);
+  }
+}
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) and (min-height: 30.01rem) {
+    .agulha {
+      display: block;
+      position: absolute;
+      inset-inline: 0;
+      top: 2px; /* 2 px de tinta entre o fio claro da barra e a agulha */
+      height: 2px;
+      overflow: clip;
+      pointer-events: none;
+    }
+    .agulha__fio {
+      position: relative;
+      display: block;
+      height: 2px;
+      background: var(--color-paper);
+      animation-name: agulha-corre;
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(root block);
+    }
+    @media (min-width: 64rem) {
+      .agulha {
+        height: 8px;
+      }
+      .agulha__fio::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 2px;
+        height: 8px;
+        background: inherit;
+      }
+    }
+  }
+}
+@supports (timeline-scope: --a) and (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    main:has(> [data-case]) {
+      timeline-scope: --faixa;
+    }
+    [data-case] {
+      view-timeline-name: --faixa;
+      view-timeline-axis: block;
+      view-timeline-inset: 0px var(--vt-pe);
+    }
+    .agulha__fio {
+      animation-timeline: --faixa;
+      animation-range: contain 0% contain 100%;
+    }
+  }
+}
+@media (forced-colors: active) {
+  .agulha__fio,
+  .agulha__fio::after {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}

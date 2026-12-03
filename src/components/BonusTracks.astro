@@ -1,7 +1,8 @@
 ---
 /**
  * Faixas bônus (HOM-10): a frase em display, do tamanho de um h3 para cima; nome e marca pequenos,
- * em Archivo 700; tipo e crédito. Sem capa e sem subtítulo. Bônus é título e roteiro, prova de
+ * em Archivo 700; tipo e crédito. O tipo sai do cabeçalho quando o crédito já diz (R16: "spot" e
+ * "spot de rádio"). Sem capa e sem subtítulo. Bônus é título e roteiro, prova de
  * redator: por isso ficam todas abertas enquanto a home couber na meta (AC-13: 7 telas no desktop,
  * 10 no celular). `aVista` limita quantas aparecem; o resto vai para "Mais faixas bônus", um
  * <details> que abre sem JavaScript.
@@ -9,6 +10,7 @@
  */
 import { getCollection } from 'astro:content';
 import { home } from '../content/site';
+import { tipoNoCabecalho } from '../lib/bonus';
 import { ehFala, partesDaFala } from '../lib/roteiro';
 
 interface Props {
@@ -18,7 +20,7 @@ interface Props {
 const { aVista } = Astro.props;
 const tracks = (await getCollection('bonus'))
   .sort((a, b) => a.data.order - b.data.order)
-  .map((t, i) => ({ ...t.data, n: i + 1 }));
+  .map((t, i) => ({ ...t.data, n: i + 1, tipo: tipoNoCabecalho(t.data.kind, t.data.credits) }));
 const abertas = aVista === undefined ? tracks : tracks.slice(0, aVista);
 const fechadas = aVista === undefined ? [] : tracks.slice(aVista);
 type Faixa = (typeof tracks)[number];
@@ -41,7 +43,7 @@ const emRoteiro = (t: Faixa) =>
                   <div class="bonus__cabeca">
                     <span aria-hidden="true">{home.bonusN(t.n)} · </span>
                     <h3>{t.title}</h3>
-                    <span> · {t.brand} · {t.kind}</span>
+                    <span> · {t.brand}{t.tipo && ` · ${t.tipo}`}</span>
                   </div>
                   {emRoteiro(t) ? (
                     <ul class="bonus__roteiro" data-roteiro>

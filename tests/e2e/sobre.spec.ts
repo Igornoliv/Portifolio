@@ -64,12 +64,12 @@ test('em 320 px a cópia encolhe e não cria rolagem lateral', async ({ page }) 
 
 // CON-05 e CON-06: os fatos do Sobre. Nada de cargo ou "atual" que dependa de confirmação (D10),
 // nada de nome de casa ou de marca (D11): período, função e categoria.
-// Onda 4 (SOB-05, CON-19): a experiência virou as sessões de estúdio ("Já foi ao ar"), lidas da
+// Onda 4 (SOB-05, CON-19): a experiência virou as sessões de estúdio ("Por onde passei"), lidas da
 // coleção `sessoes`, da mais antiga para a mais nova, com o período na frente e uma nota curta.
 test('sessões sem casa, sem marca, sem cargo a confirmar e sem "atual"', async ({ page }) => {
   await page.goto('/sobre/');
   await expect(page.getByRole('region', { name: 'Experiência' })).toHaveCount(0);
-  const exp = page.getByRole('region', { name: 'Já foi ao ar' });
+  const exp = page.getByRole('region', { name: 'Por onde passei' });
   await expect(exp).toHaveAttribute('id', 'sessoes');
   const linhas = await exp.locator('[data-creditos] > li').allInnerTexts();
   expect(linhas.map((l) => l.replace(/\s+/g, ' ').trim())).toEqual([
@@ -89,7 +89,7 @@ test('sessões sem casa, sem marca, sem cargo a confirmar e sem "atual"', async 
     for (const cv of copia.querySelectorAll('[data-curriculo-resumo], dialog[data-curriculo]')) cv.remove();
     return copia.textContent!.replace(/\s+/g, ' ');
   });
-  expect(resto).toContain('Já foi ao ar');
+  expect(resto).toContain('Por onde passei');
   for (const fora of ['Saliva', 'Tech and Soul', 'CMLO', 'Colliers', 'Teresa Perez', 'Euphoria', 'Starmkt', 'atual', 'Community Manager', '—']) {
     expect(resto, fora).not.toContain(fora);
   }
@@ -112,7 +112,7 @@ test('a meta description não cita agência nem cargo atual (CON-06)', async ({ 
   await page.goto('/sobre/');
   const meta = await page.locator('meta[name="description"]').getAttribute('content');
   expect(meta).toBe(
-    'Currículo de Igor Oliveira, redator em Mogi das Cruzes. Cinco anos de conteúdo para marcas e, desde 2026, ideias de campanha na Redhook.',
+    'Currículo de Igor Oliveira, redator em Mogi das Cruzes (SP). Escreve para marcas desde 2021, é formado em Publicidade e levou Ouro e Bronze no Bluehook em 2026.',
   );
   expect(meta!.length).toBeLessThanOrEqual(160);
 });
@@ -164,23 +164,27 @@ test.describe('com reduzir movimento', () => {
     expect(await figura.evaluate((el) => getComputedStyle(el).rotate)).toBe('-2deg');
   });
 
-  // MOM-02 com "reduzir movimento": a linha do autor já vem grande e sublinhada, parada.
-  test('os créditos ficam parados: a linha do autor já vem no tamanho final, sublinhada', async ({ page }) => {
+  // MOM-02 v2 com "reduzir movimento": a linha do autor já vem assinada, parada. Nada é marcado
+  // pelo "já visto" (scripts/visto.ts sai cedo) e a caneta fica no estado final.
+  test('os créditos ficam parados: o nome já vem assinado pela caneta', async ({ page }) => {
     await page.goto('/sobre/');
     const autor = page.locator('[data-creditos-autor]');
     const estado = () =>
       autor.evaluate((el) => {
-        const texto = el.querySelector('.creditos__autor-texto')!;
-        const traco = el.querySelector('.creditos__nome svg')!;
+        const caneta = el.querySelector<HTMLElement>('.creditos__nome .caneta')!;
+        const svg = caneta.querySelector('svg')!;
         return {
-          texto: getComputedStyle(texto).transform,
-          traco: new DOMMatrix(getComputedStyle(traco).transform).a,
-          anims: [texto, traco].reduce((s, e) => s + e.getAnimations().length, 0),
+          janela: getComputedStyle(caneta).transform,
+          tinta: getComputedStyle(svg).transform,
+          visto: caneta.dataset.visto ?? null,
+          anims: [caneta, svg].reduce((s, e) => s + e.getAnimations().length, 0),
         };
       });
-    expect(await estado()).toEqual({ texto: 'none', traco: 1, anims: 0 });
+    const parado = { janela: 'none', tinta: 'none', visto: null, anims: 0 };
+    expect(await estado()).toEqual(parado);
     await autor.scrollIntoViewIfNeeded();
-    expect(await estado()).toEqual({ texto: 'none', traco: 1, anims: 0 });
+    await page.waitForTimeout(150);
+    expect(await estado()).toEqual(parado);
     await expect(page.locator('[data-narrador]')).toHaveText('ELE PEGA A CANETA.');
   });
 });
@@ -189,7 +193,7 @@ test.describe('com movimento', () => {
   test.use({ reducedMotion: 'no-preference' });
 
   // Regra nova (SOB-07, MOM-02): a coluna da foto fica fixa no desktop, então a foto não atravessa
-  // mais a tela e o giro dela saiu. O momento do Sobre é um só: a linha do autor cresce.
+  // mais a tela e o giro dela saiu. O momento do Sobre é um só: o momento da página é a caneta, que assina o nome.
   test('a cópia fica parada em -2° também com movimento: o momento da página é o dos créditos', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/sobre/');
@@ -219,7 +223,7 @@ test.describe('com movimento', () => {
   });
 
   // A frase mede também pela altura da janela: em toda janela em que a coluna gruda, ela cabe.
-  for (const [w, h] of [[768, 1024], [1024, 832], [1024, 900], [1280, 832], [1440, 900], [1920, 1080]] as const) {
+  for (const [w, h] of [[1024, 832], [1024, 900], [1280, 832], [1440, 900], [1920, 1080]] as const) {
     test(`SOB-07 em ${w}×${h}: a coluna fixa cabe inteira na janela, da frase à legenda da foto`, async ({ page }) => {
       await page.setViewportSize({ width: w, height: h });
       await page.goto('/sobre/');
@@ -240,37 +244,61 @@ test.describe('com movimento', () => {
     });
   }
 
-  test('SOB-07: no celular e em janela baixa a coluna não gruda', async ({ page }) => {
-    for (const tela of [{ width: 390, height: 844 }, { width: 1280, height: 700 }]) {
+  test('SOB-07: no celular, no tablet e em janela baixa a coluna não gruda', async ({ page }) => {
+    for (const tela of [{ width: 390, height: 844 }, { width: 768, height: 1024 }, { width: 820, height: 1180 }, { width: 1280, height: 700 }]) {
       await page.setViewportSize(tela);
       await page.goto('/sobre/');
       expect(await page.locator('[data-sobre-esquerda]').evaluate((el) => getComputedStyle(el).position), JSON.stringify(tela)).toBe('static');
     }
   });
 
-  test('MOM-02: a linha do autor entra pequena e cresce com a rolagem até o tamanho de título, sem empurrar nada', async ({ page }) => {
+  test('MOM-02 v2: a caneta passa uma vez sob o nome e não volta', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/sobre/');
-    const temSuporte = await page.evaluate(() => CSS.supports('animation-timeline: view()'));
-    test.skip(!temSuporte, 'navegador sem animation-timeline: view()');
     const autor = page.locator('[data-creditos-autor]');
-    const texto = autor.locator('.creditos__autor-texto');
-    const escala = () => texto.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).a);
+    const caneta = autor.locator('.creditos__nome .caneta');
+    const identidade = () =>
+      caneta.evaluate((el) =>
+        [el, el.querySelector('svg')!].every((e) => new DOMMatrix(getComputedStyle(e).transform).isIdentity),
+      );
+    // O texto e o nome nunca mudam de tamanho nem se mexem: quem anda é só a caneta.
+    const parados = () =>
+      autor.evaluate((el) =>
+        ['.creditos__autor-texto', '.creditos__nome'].map((s) => {
+          const e = el.querySelector(s)!;
+          return { s, transform: getComputedStyle(e).transform, anims: e.getAnimations().length };
+        }),
+      );
+    const semMovimento = [
+      { s: '.creditos__autor-texto', transform: 'none', anims: 0 },
+      { s: '.creditos__nome', transform: 'none', anims: 0 },
+    ];
     const altura = () => autor.evaluate((el: HTMLElement) => el.offsetHeight);
-    const alturaCheia = await altura();
-    // Entrando por baixo da tela: pequena.
-    await autor.evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - window.innerHeight + 4));
-    await page.waitForTimeout(120);
-    const entrando = await escala();
-    expect(entrando).toBeLessThan(0.5);
-    expect(await altura()).toBe(alturaCheia);
-    // No meio da tela: tamanho final, e o sublinhado já passou.
-    await autor.evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.3));
-    await page.waitForTimeout(120);
-    expect(await escala()).toBeCloseTo(1, 2);
-    expect(await autor.locator('.creditos__nome svg').evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).a)).toBeCloseTo(1, 2);
-    expect(await altura()).toBe(alturaCheia);
-    // Texto real, uma vez só.
+    // Fora da tela, antes de rolar: espera escondida.
+    await expect(caneta).toHaveAttribute('data-visto', 'nao');
+    const alturaAntes = await altura();
+    expect(await parados()).toEqual(semMovimento);
+    // Rolando até a linha: desenha uma vez e termina na identidade.
+    await autor.scrollIntoViewIfNeeded();
+    await expect(caneta).toHaveAttribute('data-visto', 'sim');
+    await page.waitForTimeout(800);
+    expect(await identidade()).toBe(true);
+    expect(await parados()).toEqual(semMovimento);
+    // De volta ao topo e de novo à linha: continua "sim", sem gesto novo.
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(150);
+    await autor.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(150);
+    await expect(caneta).toHaveAttribute('data-visto', 'sim');
+    const vivas = await caneta.evaluate((el) =>
+      [el, el.querySelector('svg')!].flatMap((e) => e.getAnimations()).filter((a) => a.playState !== 'finished').length,
+    );
+    expect(vivas).toBe(0);
+    expect(await identidade()).toBe(true);
+    expect(await parados()).toEqual(semMovimento);
+    // Nenhum vão: a linha tem a mesma altura antes e depois.
+    expect(await altura()).toBe(alturaAntes);
+    // Texto real, uma vez só, como antes.
     expect((await autor.innerText()).replace(/\s+/g, ' ').trim().toLowerCase()).toBe('2026 · ideias · igor oliveira');
   });
 });

@@ -20,13 +20,13 @@ export const curriculo = {
   local: 'Mogi das Cruzes, SP. Sou de São Paulo e tenho fácil acesso à cidade.',
   perfil: [
     'Redator e publicitário de formação. Desde 2021 escrevo para marcas de tecnologia, telecom, turismo, bebida, entretenimento e mercado imobiliário.',
-    'Em 2026 entrei na Redhook School: Ouro, Bronze e Shortlist no Bluehook, o hackathon criativo da escola. Já escrevi em trio e apresentei com o time uma campanha em inglês.',
+    'Em 2026, fui estudar criação na Redhook School. No Bluehook, o hackathon criativo da escola, vieram Ouro, Bronze e shortlist. Já escrevi em trio e apresentei com o time uma campanha em inglês.',
   ],
   experiencias: [
     {
       periodo: 'desde dez/2026',
       cargo: 'Redator criativo',
-      empresa: 'Euphoria Criative',
+      empresa: 'Euphoria Creative',
       texto: 'Redação para PremieR Pet.',
       marcas: ['PremieR Pet'],
     },

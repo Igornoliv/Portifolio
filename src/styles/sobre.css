@@ -1,11 +1,13 @@
 /*
  * Sobre (onda 4). Importado só por src/pages/sobre/index.astro.
- * Um momento só na página: a última linha dos créditos cresce (MOM-02). A foto fica parada.
+ * Um momento só na página: a caneta assina o nome na última linha dos créditos (MOM-02). A foto
+ * fica parada.
  */
 
-/* SOB-07: a coluna esquerda (frase grande e foto) fica fixa na rolagem do desktop. Só em janela
-   alta o bastante para a coluna inteira caber: senão o fim dela ficaria fora da tela para sempre. */
-@media (min-width: 48rem) and (min-height: 52rem) {
+/* SOB-07: a coluna esquerda (frase grande e foto) fica fixa na rolagem do desktop, a partir de
+   64rem (no tablet a página empilha, ver abaixo). Só em janela alta o bastante para a coluna
+   inteira caber: senão o fim dela ficaria fora da tela para sempre. */
+@media (min-width: 64rem) and (min-height: 52rem) {
   .sobre-esquerda {
     position: sticky;
     top: 1.5rem;
@@ -34,6 +36,21 @@
 @media (min-width: 48rem) {
   .foto-copia {
     padding: 1.375rem 1.375rem 1rem;
+  }
+}
+
+/* Tablet (48 a 64rem): nada gruda. A frase e a foto ficam lado a lado, como a capa de um encarte,
+   e o texto vem embaixo, na largura inteira. A ordem no código (frase, foto) não muda. */
+@media (min-width: 48rem) and (max-width: 63.99rem) {
+  .sobre-esquerda {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 17rem);
+    align-items: end;
+    gap: 2.5rem;
+  }
+  .sobre-esquerda .foto-copia {
+    margin: 0;
+    width: 100%;
   }
 }
 
@@ -77,9 +94,8 @@
 }
 
 /*
- * MOM-02 · os créditos crescem. A coluna de créditos é miúda (14 px, Archivo 600): cinco anos de
- * trabalho de mercado, por período, função e categoria. A última linha é a do autor, em tamanho de
- * título, sublinhada.
+ * SOB-05 · os créditos. A coluna é miúda (14 px, Archivo 600): cinco anos de trabalho de mercado,
+ * por período, função e categoria.
  */
 .creditos {
   margin-top: 0.75rem;
@@ -105,81 +121,43 @@
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
-.creditos__autor {
-  margin-top: 1.25rem;
-  /* Reserva o espaço do tamanho final: a linha cresce por transform, nada empurra nada (CLS zero). */
-  padding-bottom: 0.3em;
-  font: 900 clamp(1.75rem, 1rem + 2.4vw, 3.25rem) / 1.05 var(--font-display);
-  letter-spacing: -0.015em;
-  text-transform: uppercase;
-  text-wrap: balance;
-}
-.creditos__autor-texto {
-  display: block;
-  transform-origin: left top;
-}
-.creditos__nome {
-  position: relative;
-  display: inline-block;
-  white-space: nowrap;
-}
-.creditos__nome svg {
-  position: absolute;
-  top: calc(100% - 0.1em);
-  left: -0.04em;
-  width: calc(100% + 0.08em);
-  height: 0.2em;
-  overflow: visible;
-  transform-origin: left center;
-  pointer-events: none;
-}
-.creditos__nome path {
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-width: 0.085em;
-  vector-effect: non-scaling-stroke;
-}
 
 /*
- * O gesto: a linha do autor entra do tamanho dos créditos e cresce até o título enquanto atravessa
- * a tela; no fim, o sublinhado passa. Só transform, preso à rolagem (para quando a rolagem para).
- * Sem suporte a view() ou com "reduzir movimento": parado, já grande e sublinhado.
- * Só longhands: o atalho `animation:` zeraria a animation-timeline.
+ * MOM-02 v2 · o crédito vira assinatura. A linha do autor é a última linha dos créditos, no mesmo
+ * grid: o ano na coluna do período; em cima, a função miúda; embaixo, o nome em display, sempre
+ * menor que o h2. Nada muda de tamanho: a caneta passa uma vez sob o nome (Traco, gatilho "visto"),
+ * 150 ms depois de ele entrar na tela, e não volta atrás.
  */
-@keyframes autor-cresce {
-  from {
-    transform: scale(0.3);
-  }
-  to {
-    transform: scale(1);
-  }
+.creditos__autor {
+  display: grid;
+  grid-template-columns: 6.25rem minmax(0, 1fr);
+  gap: 0 0.75rem;
+  align-items: start;
+  border-bottom: 4px solid var(--color-ink);
+  padding-block: 0.875rem 1rem;
+  font: 600 var(--text-rotulo) / 1.45 var(--font-body);
 }
-@keyframes autor-sublinha {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
+.creditos__autor-ano {
+  font-variant-numeric: tabular-nums;
 }
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .creditos__autor-texto {
-      animation-name: autor-cresce;
-      animation-duration: auto;
-      animation-timing-function: linear;
-      animation-fill-mode: both;
-      animation-timeline: view();
-      animation-range: entry 20% cover 38%;
-    }
-    .creditos__nome svg {
-      animation-name: autor-sublinha;
-      animation-duration: auto;
-      animation-timing-function: linear;
-      animation-fill-mode: both;
-      animation-timeline: view();
-      animation-range: cover 36% cover 46%;
-    }
+.creditos__autor-funcao {
+  display: block;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.creditos__nome {
+  --caneta-espera: 3;
+  --caneta-passos: 10;
+  position: relative;
+  display: inline-block;
+  margin-top: 0.25rem;
+  font: 900 clamp(1.125rem, 1rem + 0.6vw, 1.75rem) / 1.05 var(--font-display);
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+@media (forced-colors: active) {
+  .creditos__nome {
+    text-decoration: underline;
   }
 }

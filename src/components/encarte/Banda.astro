@@ -4,6 +4,7 @@
  * linhas da campanha, em accordion: a primeira à vista, as outras num <details>). Quebra o corredor de peças com uma pausa escura. O texto nunca se move.
  * Sem takes, a primeira linha ganha o sublinhado à mão (M6), um traço `aria-hidden` que passa uma
  * vez pela rolagem; com takes, o momento do case é o risco dos takes e o sublinhado fica de fora.
+ * Com takes, a linha que ficou já fecha a lista deles: "As que ficaram" não a repete.
  */
 import { encarte as copy } from '../../content/site';
 import type { TakeItem } from '../../lib/takes';
@@ -20,8 +21,10 @@ interface Props {
   /** Os créditos do case: de onde sai a fórmula do fim dos takes (D17). */
   credits?: readonly { role: string; name: string }[];
 }
-const { lines, takes, credits = [] } = Astro.props;
+const { lines: todas, takes, credits = [] } = Astro.props;
 const sublinha = !takes;
+const escolhida = takes?.ficou.trim();
+const lines = escolhida ? todas.filter((l) => l.trim() !== escolhida) : todas;
 const [primeira = '', ...outras] = lines;
 // O traço fica embaixo das duas últimas palavras: numa linha só, ele acaba onde a frase acaba.
 const palavras = primeira.split(' ');

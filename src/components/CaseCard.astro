@@ -1,7 +1,8 @@
 ---
 /**
- * Card de uma faixa: a capa-single (CAP-01) e, fora dela, "Tira da capa →" e
- * "categoria · N min de leitura". Só em Todas as faixas: a home tem o muro. A capa fica reta, sem inclinar nem no hover.
+ * Card de uma faixa: a capa-single (CAP-01) e, fora dela, "Abrir faixa →" e
+ * "categoria · N min de leitura". O rótulo é um link para o mesmo case, só para o mouse
+ * (aria-hidden e fora do Tab): quem usa teclado ou leitor de tela já tem o link da capa. Só em Todas as faixas: a home tem o muro. A capa fica reta, sem inclinar nem no hover.
  * A capa vem dentro da luva (.luva): só na parede de Todas as faixas ela desliza para fora
  * (MOV-09, src/styles/capa.css).
  */
@@ -23,9 +24,9 @@ const leitura = duracaoDeLeitura(c);
 ---
 <article data-case-card>
   <div class="luva"><CapaSingle track={track} nivel={headingLevel} formato={formato} /></div>
-  {/* "Tira da capa" e o tempo já estão no nome do link da capa; a categoria, não. */}
+  {/* O link da capa já leva ao case e diz o tempo de leitura; a categoria, não. */}
   <p class="capa-fora">
-    <span class="capa-fora__tira" data-tira-da-capa aria-hidden="true">{copy.tiraDaCapa}&nbsp;→</span>
+    <a href={`/${c.slug}/`} class="capa-fora__tira" data-tira-da-capa aria-hidden="true" tabindex="-1">{copy.abrirFaixa}&nbsp;→</a>
     <span data-capa-leitura>{c.categoria}<span aria-hidden="true">{` · ${leitura.texto}`}</span></span>
   </p>
 </article>

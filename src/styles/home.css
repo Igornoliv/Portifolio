@@ -2,9 +2,8 @@
  * Capa da home (HOM-01). Dois ecos do disco, e só: o rosa e o IGOR✳ gigante. O resto é do Igor:
  * o bordão riscado e reescrito, a prova e por onde começar. Importado só pelo AlbumCover.astro.
  *
- * O bordão parado é o estado final (frase riscada, frase nova por cima). O risco e o sublinhado
- * são curvas em SVG, esticadas na largura do texto. O gesto ao vivo (MOM-01) está no fim deste
- * arquivo. Tamanhos sempre com rem somado ao vw, para crescer com o zoom.
+ * A abertura em três atos (EXP-03) está no fim deste arquivo. Tamanhos sempre com rem somado ao
+ * vw, para crescer com o zoom.
  */
 /* O logotipo é desenho (TC-03): um SVG que enche a largura da linha, com o ✳ ao lado, no alto.
    Nada aqui é letra medida em vw. O teto de 58rem deixa o topo da A1 aparecer em 1440×900 (R3). */
@@ -25,20 +24,25 @@
 .bordao-coluna {
   container-type: inline-size;
 }
+/* O tamanho mora numa variável: a tarja da abertura mede em "em da linha" (dentro do
+   pseudo-elemento, em seria o tamanho da tarja). */
 .bordao {
+  --bordao-tam: min(clamp(1.75rem, 0.9rem + 4vw, 3.5rem), 10cqi);
   font-family: var(--font-display);
-  font-size: min(clamp(1.75rem, 0.9rem + 4vw, 3.5rem), 10cqi);
+  font-size: var(--bordao-tam);
   font-weight: 900;
   line-height: var(--leading-titulo);
   letter-spacing: -0.015em;
   text-transform: uppercase;
 }
 .bordao__linha {
+  position: relative;
   display: block;
   text-wrap: balance;
 }
 /* O destaque (briefing de 30/11): vermelho-tinta (label-ink, 4,97:1 no paper) e o sublinhado de
-   caneta. Cor e traço juntos: o destaque não depende só da cor. */
+   caneta (Traco.astro, desenhado em global.css como .caneta). Cor e traço juntos: o destaque não
+   depende só da cor. */
 .bordao__destaque {
   position: relative;
   width: fit-content;
@@ -46,26 +50,10 @@
   margin-bottom: 0.14em;
   color: var(--color-label-ink);
 }
-.bordao__destaque svg {
-  position: absolute;
-  left: -0.06em;
-  top: calc(100% - 0.13em);
-  width: calc(100% + 0.12em);
-  height: 0.2em;
-  overflow: visible;
-  pointer-events: none;
-}
-.bordao__destaque path {
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-width: 0.085em;
-  vector-effect: non-scaling-stroke;
-}
 /* Ao lado da prova a coluna é mais estreita: 7,3cqi mantém "Um Igor virou novela." numa linha só. */
 @media (min-width: 64rem) {
   .bordao {
-    font-size: min(clamp(1.75rem, 0.9rem + 4vw, 3.5rem), 7.3cqi);
+    --bordao-tam: min(clamp(1.75rem, 0.9rem + 4vw, 3.5rem), 7.3cqi);
   }
 }
 @media (forced-colors: active) {
@@ -247,5 +235,137 @@
 @media (min-width: 48rem) {
   .fim-do-disco {
     margin-top: 5rem;
+  }
+}
+
+/*
+ * EXP-03 · Abertura em três atos. Cada linha tem a tarja da sua função (NOVELA, DISCO, REDAÇÃO),
+ * desenhada como conteúdo gerado com texto alternativo vazio: fora do texto do h1, do nome
+ * acessível e da busca. A linha nunca se mexe: quem entra é a tarja. Sem suporte ao texto
+ * alternativo, a tarja não existe. Só a partir de 48rem e com 40rem de altura (no celular não cabe).
+ */
+.bordao .caneta {
+  --caneta-espera: 2; /* celular e tablet: 100 a 500 ms */
+  --caneta-passos: 8;
+}
+@media (min-width: 64rem) and (min-height: 40rem) {
+  .bordao .caneta {
+    --caneta-espera: 12; /* 600 a 900 ms */
+    --caneta-passos: 6;
+  }
+}
+/* Sem suporte ao texto alternativo do content (Safari < 17.4, Firefox < 128), a declaração inteira
+   cai e não há tarja: a margem e o recuo, que só existem para ela, ficam juntos dentro do @supports.
+   Sem o enfeite, a capa fica como era. */
+@supports (content: '' / '') {
+  @media (min-width: 48rem) and (min-height: 40rem) {
+    .bordao__linha {
+      margin-top: 1.4rem; /* a altura da tarja, 1,2rem, e um respiro */
+    }
+    .bordao__linha::after,
+    [data-ato='novela']::before {
+      content: attr(data-tarja) / '';
+      position: absolute;
+      left: 0;
+      bottom: 100%;
+      margin-bottom: 0.2rem;
+      padding: 0.2rem 0.45rem;
+      font: 700 var(--text-micro) / 1 var(--font-body);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    /* GC: barra de tinta (o ::before, com o mesmo texto, transparente: as duas caixas têm o mesmo
+       tamanho) e o texto rosa por cima (o ::after). 10,38:1. */
+    [data-ato='novela']::before {
+      color: transparent;
+      background: var(--color-ink);
+      transform-origin: 0 50%;
+    }
+    [data-ato='novela']::after {
+      color: var(--color-paper);
+    }
+    /* Etiqueta: paper-deep com fio de tinta (8,50:1). */
+    [data-ato='disco']::after {
+      border-radius: 999px;
+      background: var(--color-paper-deep);
+      color: var(--color-ink);
+      outline: 1px solid var(--color-ink);
+      outline-offset: -1px;
+    }
+    /* Nota de margem: a voz do narrador (Courier itálica, já carregada na home), em label-ink (4,97:1). */
+    [data-ato='redacao']::after {
+      padding-inline: 0;
+      font: italic 400 var(--text-rotulo) / 1 var(--font-narrador);
+      letter-spacing: 0.04em;
+      color: var(--color-label-ink);
+    }
+  }
+  /* Desktop: a composição muda. A tarja encosta 0,1em na caixa da linha, dentro da folga que fica
+     acima das maiúsculas (elas começam a ~0,17em do topo da caixa), a linha 2 recua 1em e a etiqueta
+     cola torta. O tablet fica reto, sem recuo e sem sobreposição. */
+  @media (min-width: 64rem) and (min-height: 40rem) {
+    .bordao__linha {
+      margin-top: 1.1rem;
+    }
+    .bordao__linha::after,
+    [data-ato='novela']::before {
+      bottom: calc(100% - var(--bordao-tam) * 0.1);
+      margin-bottom: 0;
+    }
+    [data-ato='disco'] {
+      margin-inline-start: 1em;
+    }
+    [data-ato='disco']::after {
+      rotate: -1.5deg;
+    }
+  }
+}
+@keyframes tarja-varre {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes tarja-corta {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes tarja-desliza {
+  from {
+    opacity: 0;
+    transform: translateX(2em);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @media (min-width: 64rem) and (min-height: 40rem) {
+    html:not([data-capa-vista]) [data-ato='novela']::before {
+      animation: tarja-varre calc(3 * var(--passo-gesto)) var(--ease-freia) calc(2 * var(--passo-gesto)) both;
+    }
+    html:not([data-capa-vista]) [data-ato='novela']::after {
+      animation: tarja-corta var(--passo-gesto) var(--ease-corte) calc(5 * var(--passo-gesto)) both;
+    }
+    html:not([data-capa-vista]) [data-ato='disco']::after {
+      animation: tarja-desliza calc(4 * var(--passo-gesto)) var(--ease-freia) calc(7 * var(--passo-gesto)) both;
+    }
+    html:not([data-capa-vista]) [data-ato='redacao']::after {
+      animation: tarja-corta var(--passo-gesto) var(--ease-corte) calc(16 * var(--passo-gesto)) both;
+    }
+  }
+}
+/* Uma vez por visita: voltando à home pelo roteador, tudo já no lugar (scripts/visto.ts). */
+html[data-capa-vista] .bordao .caneta,
+html[data-capa-vista] .bordao .caneta > svg {
+  animation: none;
+}
+@media (forced-colors: active) {
+  .bordao__linha::after {
+    outline: 1px solid; /* a barra e o fundo somem; a tarja vira texto com moldura */
+  }
+  /* A barra do GC é o ::before com o mesmo texto, transparente. Com a cor do texto forçada, ele
+     apareceria espremido pelo scaleX e depois dobrado sob o ::after: sai inteiro. */
+  [data-ato='novela']::before {
+    content: none;
   }
 }

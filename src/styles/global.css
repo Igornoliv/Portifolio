@@ -127,6 +127,7 @@
   --ease-saida: cubic-bezier(0.2, 0.7, 0.2, 1); /* desacelera: o padrão do site */
   --ease-acelera: cubic-bezier(0.4, 0, 1, 1); /* o que vai embora */
   --ease-freia: cubic-bezier(0, 0, 0.2, 1); /* o que chega */
+  --ease-corte: steps(1, end); /* corte seco: some, e aparece de uma vez no fim do passo */
 }
 
 /* A fonte de título é a Archivo no peso 900 (antes, a fonte de título tinha um peso só). O peso mora
@@ -244,6 +245,78 @@
   }
   :is(a, button):not([aria-current]):is(:hover, :focus-visible) .traco-mao {
     text-decoration: underline;
+  }
+}
+
+/*
+ * EXP-02 · A caneta (Traco.astro). Parada, é o estado final: vale sem JS, com "reduzir movimento",
+ * na impressão e sem suporte. Para desenhar, a janela (o <span>) e a tinta (o <svg>) andam juntas
+ * em sentidos opostos: a tinta e a caixa do <svg> ficam paradas e a borda da janela corre sobre a
+ * curva. Só transform. Cor: a do texto (vermelho-tinta na capa, tinta no Sobre).
+ */
+.caneta {
+  position: absolute;
+  left: -0.06em;
+  top: calc(100% - 0.13em);
+  width: calc(100% + 0.12em);
+  height: 0.2em;
+  clip-path: inset(-0.5em 0); /* corta só nas laterais: a ponta redonda não perde nada em cima e embaixo */
+  pointer-events: none;
+}
+.caneta[data-forma='risca'] {
+  top: calc(50% - 0.1em);
+  rotate: -3deg;
+}
+.caneta > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.caneta path {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 0.085em;
+  vector-effect: non-scaling-stroke;
+}
+@keyframes caneta-janela {
+  from {
+    transform: translateX(-101%);
+  }
+}
+@keyframes caneta-tinta {
+  from {
+    transform: translateX(101%);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* "visto": fora da tela, espera escondida; nunca volta a esse estado depois de desenhar. */
+  .caneta[data-visto='nao'] {
+    transform: translateX(-101%);
+  }
+  .caneta[data-visto='nao'] > svg {
+    transform: translateX(101%);
+  }
+  .caneta:is([data-gatilho='carga'], [data-visto='sim']) {
+    animation: caneta-janela calc(var(--caneta-passos, 10) * var(--passo-gesto)) var(--ease-saida)
+      calc(var(--caneta-espera, 0) * var(--passo-gesto)) both;
+  }
+  .caneta:is([data-gatilho='carga'], [data-visto='sim']) > svg {
+    animation: caneta-tinta calc(var(--caneta-passos, 10) * var(--passo-gesto)) var(--ease-saida)
+      calc(var(--caneta-espera, 0) * var(--passo-gesto)) both;
+  }
+}
+@media (forced-colors: active) {
+  .caneta {
+    display: none; /* cada lugar declara o seu text-decoration */
+  }
+}
+@media print {
+  .caneta.caneta[data-gatilho],
+  .caneta.caneta[data-gatilho] > svg {
+    animation: none;
+    transform: none;
   }
 }
 

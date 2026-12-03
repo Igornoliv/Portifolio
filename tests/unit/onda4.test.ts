@@ -110,9 +110,9 @@ describe('CON-19 · sessões de estúdio', () => {
     expect(amostrasPublicaveis(s).map((a) => a.titulo)).toEqual(['Com OK']);
   });
 
-  it('resumo calculado: quantas sessões e de quando a quando', () => {
-    expect(resumoDasSessoes([sessao({ inicio: 2021, fim: 2022 }), sessao({ inicio: 2026, fim: 2026 }), sessao()])).toBe('3 sessões · 2021 a 2026');
-    expect(resumoDasSessoes([sessao()])).toBe('1 sessão · 2025');
+  it('resumo calculado: de quando a quando, sem a contagem de sessões (R13)', () => {
+    expect(resumoDasSessoes([sessao({ inicio: 2021, fim: 2022 }), sessao({ inicio: 2026, fim: 2026 }), sessao()])).toBe('2021 a 2026');
+    expect(resumoDasSessoes([sessao()])).toBe('2025');
     expect(resumoDasSessoes([])).toBe('');
   });
 

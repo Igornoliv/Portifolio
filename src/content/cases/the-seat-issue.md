@@ -17,11 +17,11 @@ credits:
   - { role: "Redação e conceito", name: "Igor Oliveira" }
   - { role: "Direção de arte", name: "Estela Alves" }
   - { role: "Aula 8 de Direção de Arte", name: "Felipe Mariano e Alexandre Dória" }
-  - { role: "Escola", name: "Redhook School · Redfull Creative Process E1/26 · jul/2026" }
+  - { role: "Curso", name: "Redfull Creative Process E1/26 · Redhook School · jul/2026" }
 cinta:
-  problema: "Num house tour, a câmera mostra a casa inteira e pula o assento sanitário."
+  problema: "Num house tour, a câmera mostra a casa inteira. Menos o assento sanitário."
   ideia: "Uma revista só para o assento."
-  resultado: "Projeto de curso. A revista existe só no board."
+  resultado: "Projeto de curso. A revista existe no board, não na banca."
   papel: "A redação e o conceito são meus; a direção de arte, da Estela Alves."
 story:
   - heading: "A casa"
@@ -33,9 +33,9 @@ story:
     body: "Assento sanitário pede piada. É o caminho mais curto. A gente pegou o outro. Tratamos o assento com a seriedade que uma revista de arquitetura dá a uma cadeira. Sem piscar. No doc de copy, deixei a regra escrita: “quanto mais sério e refinado parecer o editorial, melhor a ideia funciona”. A piada foi para o canto da página. Em letra miúda."
   - heading: "A revista"
     titulo: "A proposta: uma revista no lugar da campanha"
-    body: "A direção de arte da Estela manteve a mesma cara séria. A revista puxa o resto. Um filme passearia pelos objetos icônicos da casa. No fim, revelaria o protagonista. O PR levaria o assento para a pauta de arquitetura, design e comportamento. Na CASACOR, ele ocuparia o lugar de uma peça de galeria."
+    body: "A direção de arte manteve a mesma cara séria. A revista puxa o resto. Um filme passearia pelos objetos icônicos da casa. No fim, revelaria o protagonista. O PR levaria o assento para a pauta de arquitetura, design e comportamento. Na CASACOR, ele ocuparia o lugar de uma peça de galeria."
   - heading: "As redes"
-    body: "Nas redes, cada post sairia com cara de capa. Nenhum foi postado. Mas, se um dia for, os criadores de conteúdo já têm uma regra. Quando o house tour chegar ao banheiro, a câmera fica."
+    body: "Nas redes, cada post sairia com cara de capa. Os criadores de conteúdo já teriam uma regra: quando o house tour chegar ao banheiro, a câmera fica."
 takes:
   itens:
     - texto: "Toda casa merece um final à altura."
@@ -50,7 +50,7 @@ lines:
 cover: "../../assets/cases/the-seat-issue/key-visual.webp"
 coverAlt: "Key visual de The Seat Issue: num banheiro de azulejos marrons, uma pessoa sentada, de vestido de tule em camadas rosa e laranja, esconde o rosto atrás de um jornal aberto com fotos de assentos sanitários e o título The Seat Issue [01]. Logo Tigre no alto, à direita. Textos pequenos: “Tudo sobre os assentos mais estilosos”, “O Pedrinho vai querer te visitar por outro motivo” e “O melhor assento da casa (não são cadeiras)”. Embaixo, em serifa branca enorme, THE SEAT ISSUE e a linha “A primeira coleção editorial dedicada ao objeto mais subestimado da casa”."
 coverAi: true
-coverCaption: "Key visual. A primeira edição de The Seat Issue, lida no único lugar da casa onde ninguém interrompe."
+coverCaption: "A primeira edição de The Seat Issue, lida no único lugar da casa onde ninguém interrompe."
 gallery:
   - src: "../../assets/cases/the-seat-issue/01-provocacao-assento-sanitario.webp"
     alt: "Página de apresentação em papel cinza granulado. No centro, em serifa preta enorme, ASSENTO SANITÁRIO. Em volta, em letra fina: “Qual foi a última vez que você viu um… na capa de uma revista de arquitetura?”. Nos cantos: estelalves, igor oliveira, 2026//, direção de arte e [02]."
@@ -80,14 +80,14 @@ gallery:
     peso: "grande"
   - src: "../../assets/cases/the-seat-issue/pr.webp"
     alt: "Prancha de PR. À esquerda, a sigla PR em serifa grande sobre papel cinza, uma foto de vaso suspenso em parede listrada marrom e creme, recortada no formato de um assento, e o texto “O lançamento de The Seat Issue transforma o assento sanitário em pauta para arquitetura, design e comportamento.” À direita, um vaso branco em piso xadrez, com uma revista Casa Vogue apoiada sobre a tampa."
-    caption: "PR simulado. A Casa Vogue existe. A parceria, não."
+    caption: "Prancha de PR. A Casa Vogue existe. A parceria, não."
     simulated: true
     bloco: 3
     peso: "media"
     selo: "topo-dir"
   - src: "../../assets/cases/the-seat-issue/12-experiencia-casa-cor-prancha.webp"
     alt: "Prancha de experiência. À esquerda, a palavra EXPERIÊNCIA em serifa preta e o texto “Na Casa Cor, o assento deixa de ser um detalhe técnico para ocupar o lugar de uma peça de galeria.” Número [11]. À direita, render de um lavabo com teto vermelho, papel de parede amarelo pontilhado, quadros emoldurados, azulejo verde-oliva, piso xadrez preto e branco, espelho de moldura vermelha e o vaso branco no centro."
-    caption: "Proposta para a CASACOR, sem vínculo com o evento. Não aconteceu. O lavabo vira galeria; o assento, a peça."
+    caption: "Proposta para a CASACOR, sem vínculo com o evento. O lavabo vira galeria; o assento, a peça."
     simulated: true
     bloco: 3
     peso: "grande"
@@ -116,6 +116,7 @@ gallery:
     caption: "A assinatura fecha a defesa. O contorno do assento leva as cores da marca."
     bloco: 4
     peso: "grande"
-seoDescription: "The Seat Issue: spec de curso, sem vínculo com a Tigre, que propõe uma revista só para o assento sanitário. Por Igor Oliveira e Estela Alves."
+seoTitle: "The Seat Issue, revista para o Grupo Tigre · Igor Oliveira"
+seoDescription: "The Seat Issue: uma revista só para o assento sanitário, que o house tour sempre pula. Projeto de curso, sem vínculo com o Grupo Tigre, não veiculado."
 draft: false
 ---

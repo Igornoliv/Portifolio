@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { buildTracks, getPublishedCases, linhaPublica, nomePublico } from '../../src/lib/cases';
 import { cartaoDaCapa } from '../../src/lib/og';
-import { capa as copyCapa, h1DaCapa, site } from '../../src/content/site';
+import { capa as copyCapa, h1DaCapa, seo, site } from '../../src/content/site';
 
 /**
  * Onda 3 (estágio e2), segunda parte: o OG como capa-single (AC-07), a copy da capa da home
@@ -62,7 +62,8 @@ describe('HOM-01 · a copy da capa', () => {
     // e o link da capa leva a ela (#sessoes).
     const sobre = ler('src/pages/sobre/index.astro');
     expect(ler('src/content/sessoes/sessao-05.yaml')).toMatch(/^inicio: 2021\r?$/m);
-    expect(sobre).toMatch(/Cinco anos de conteúdo para marcas/);
+    // A description do Sobre (SEO, 03/12/2026) diz o ano em que os cinco anos começam.
+    expect(seo.sobre.description).toMatch(/para marcas desde 2021/);
     expect(sobre).toMatch(/id="sessoes"/);
     expect(ler('src/components/AlbumCover.astro')).toContain('href="/sobre/#sessoes"');
   });

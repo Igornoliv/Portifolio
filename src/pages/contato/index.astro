@@ -7,8 +7,8 @@
  * seguem "Contato". O rodapé daqui não repete os contatos (CTT-02).
  */
 import Base from '../../layouts/Base.astro';
-import { contato, faixas, site } from '../../content/site';
-import { breadcrumbJsonLd, tituloDaAba } from '../../lib/seo';
+import { contato, seo, site } from '../../content/site';
+import { breadcrumbJsonLd } from '../../lib/seo';
 
 // Links com verbo e destino (briefing de 30/11). O nome acessível começa pelo texto que se vê.
 const redes = [
@@ -20,8 +20,8 @@ const redes = [
 const [usuario, dominio = ''] = site.email.split('@');
 ---
 <Base
-  title={tituloDaAba(faixas.contato)}
-  description={`Fale com ${site.name}, ${site.role.toLowerCase()} em ${site.city}, por e-mail, WhatsApp, LinkedIn ou Instagram.`}
+  title={seo.contato.titulo}
+  description={seo.contato.description}
   jsonLd={breadcrumbJsonLd([{ name: 'Início', path: '/' }, { name: 'Contato', path: '/contato/' }])}
   rodapeSemContato
 >

@@ -120,6 +120,62 @@ test.describe('menu mobile (375x812)', () => {
     await page.goto('/');
     await expect(page.getByRole('button', { name: 'Menu' })).toBeHidden();
   });
+
+  // NAV-08 (Bloco 1): no celular, "Contato" fica ao lado de "Menu", a um toque, em qualquer página.
+  test('o link "Contato" do cabeçalho fica ao lado do Menu, com 44 px, e leva ao contato', async ({ page }) => {
+    for (const rota of ['/', '/sobre/', allRoutes().at(-1)!]) {
+      await page.goto(rota);
+      await page.locator('[data-menu-ready]').waitFor({ state: 'attached' });
+      const contato = page.getByRole('banner').locator('[data-contato-topo]');
+      await expect(contato, rota).toBeVisible();
+      await expect(contato, rota).toHaveAttribute('href', '/contato/');
+      await expect(contato, rota).toHaveText('Contato');
+      const c = (await contato.boundingBox())!;
+      expect(c.height, rota).toBeGreaterThanOrEqual(44);
+      // À esquerda do Menu, na mesma linha (a ordem de Tab é a mesma: logo, Contato, Menu).
+      const m = (await page.getByRole('button', { name: 'Menu' }).boundingBox())!;
+      expect(c.x + c.width, rota).toBeLessThanOrEqual(m.x);
+      expect(Math.abs(c.y + c.height / 2 - (m.y + m.height / 2)), rota).toBeLessThanOrEqual(2);
+    }
+    await page.goto('/sobre/');
+    await page.getByRole('banner').locator('[data-contato-topo]').click();
+    await expect(page).toHaveURL(/\/contato\/$/);
+    await expect(page.getByRole('banner').locator('[data-contato-topo]')).toHaveAttribute('aria-current', 'page');
+  });
+
+  test('o link "Contato" do cabeçalho some a 1280; o "03 Contato" do menu principal continua', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/sobre/');
+    await expect(page.getByRole('banner').locator('[data-contato-topo]')).toBeHidden();
+    await expect(page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Contato' })).toBeVisible();
+  });
+
+  // Revisão do Bloco 1: a 320 px, o logo "IGOR ✳" não quebra em duas linhas ao lado de Contato e
+  // Menu; com o texto a 130% (1.4.4 e 1.4.10), Contato e Menu descem juntos e nada passa da borda.
+  test('a 320 o logo fica numa linha; com o texto a 130%, o cabeçalho quebra sem passar da borda', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    for (const rota of ['/sobre/', allRoutes().at(-1)!]) {
+      await page.goto(rota);
+      const logo = page.getByRole('banner').getByRole('link', { name: /página inicial/ });
+      expect((await logo.boundingBox())!.height, rota).toBeLessThanOrEqual(48);
+      const c = (await page.getByRole('banner').locator('[data-contato-topo]').boundingBox())!;
+      const l = (await logo.boundingBox())!;
+      expect(Math.abs(c.y + c.height / 2 - (l.y + l.height / 2)), rota).toBeLessThanOrEqual(2);
+    }
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.goto('/sobre/');
+    await page.locator('[data-menu-ready]').waitFor({ state: 'attached' });
+    // Pelo CSSOM (a CSP não deixa injetar <style>): a fonte da raiz a 130%, como o texto grande do sistema.
+    await page.evaluate(() => document.documentElement.style.setProperty('font-size', '130%'));
+    const larg = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(larg).toBeLessThanOrEqual(360);
+    const menu = (await page.getByRole('button', { name: 'Menu' }).boundingBox())!;
+    expect(menu.x + menu.width).toBeLessThanOrEqual(360);
+    // Contato continua à esquerda do Menu, na mesma linha.
+    const c = (await page.getByRole('banner').locator('[data-contato-topo]').boundingBox())!;
+    expect(c.x + c.width).toBeLessThanOrEqual(menu.x);
+    expect(Math.abs(c.y + c.height / 2 - (menu.y + menu.height / 2))).toBeLessThanOrEqual(2);
+  });
 });
 
 test.describe('navegação mobile sem JS (375x812)', () => {
@@ -143,6 +199,16 @@ test.describe('navegação mobile sem JS (375x812)', () => {
       await expect(page.locator('h1')).toBeVisible();
     });
   }
+
+  // NAV-08 (Bloco 1): o "Contato" do cabeçalho é um link de verdade; sem JS funciona igual.
+  test('o link "Contato" do cabeçalho leva ao contato sem JS', async ({ page }) => {
+    await page.goto(allRoutes().at(-1)!);
+    const contato = page.getByRole('banner').locator('[data-contato-topo]');
+    await expect(contato).toBeVisible();
+    await contato.click();
+    await expect(page).toHaveURL(/\/contato\/$/);
+    await expect(page.locator('h1')).toBeVisible();
+  });
 });
 
 test.describe('cabeçalho e rodapé', () => {

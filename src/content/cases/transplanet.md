@@ -13,7 +13,7 @@ tagline: "The future doesn’t just happen. We build it."
 frase: ["Not to predict 2047.","To start building it."]
 rotuloCurto: "Cliente real, não veiculado"
 categoria: "Festival"
-role: "Redação: manifesto e roteiro do filme (redação dividida com Raphael Pereira e Lua Aracena)"
+role: "Redação: manifesto e roteiro do filme"
 partners: ["Raphael Pereira", "Lua Aracena", "Karen Dávila", "Larissa C. Fernandes", "Ingrid Elisabeth", "Sheyla Grajales Montes", "Vanessa Souza", "Estela Alves", "James Pierre"]
 credits:
   - { role: "Redação", name: "Igor Oliveira, Raphael Pereira e Lua Aracena" }
@@ -32,7 +32,7 @@ story:
     body: "O festival está marcado para 2027, mas é ambientado em 2047. Estava no briefing do TransPlanet, em São Paulo, junto com o conceito do cliente, a [SSEX BBOX]: “um festival para um mundo em transição”. Data e frase, o cliente já trouxe. O meio ficou com a gente. O que cabe em vinte anos?"
   - heading: "A cidade pergunta"
     titulo: "Signal from 2047"
-    body: "A saída do time foi deixar o futuro falar. Na proposta, prédios de regiões movimentadas de São Paulo receberiam, toda noite, uma pergunta vinda de 2047. Uma por prédio, com QR code. A projeção só apareceria depois de escurecer, como se a cidade falasse. Sem slogan. Só pergunta que pega você no meio do pensamento. Para o júri, dar voz ao futuro foi “uma sacada excelente”."
+    body: "A saída do time foi deixar o futuro falar. Na proposta, prédios de regiões movimentadas de São Paulo receberiam, toda noite, uma pergunta vinda de 2047. Uma por fachada, com QR code. A projeção só apareceria depois de escurecer, como se a cidade falasse. Sem slogan. Só pergunta que pega você no meio do pensamento."
   - heading: "Quatro manifestos"
     titulo: "Muita ideia, pouca vaga"
     body: "Na mesa do time, teve de tudo: entrevista com o eu do futuro, curadoria pelo batimento cardíaco, bicicleta de neon na avenida. Nem tudo chegou ao pitch. Fiquei com o manifesto e o roteiro do filme. O manifesto passou por quatro versões. Uma fechava em “Onde o próximo passo acontece.” Outra falava de cruzamentos. Outra morava no intervalo entre 2027 e 2047. A que ficou coube em doze quadros."
@@ -40,7 +40,7 @@ story:
     body: "Do prédio, a linguagem seguiria para o metrô e para os materiais do festival. Um vagão trocaria as janelas por telas. Nelas, São Paulo chegaria a 2047 no ritmo do trajeto. Na última estação, a paisagem congelaria numa frase: “This future needs builders.” Os stories devolveriam as perguntas para quem segue o festival. E o filme levaria uma abelha de uma flor até 2047. Esse parou no animatic. As outras peças, no pitch."
   - heading: "Em inglês"
     titulo: "Does this sound natural?"
-    body: "Detalhe que eu guardei para o fim: foi meu primeiro job 100% em inglês. Time do Brasil e do Peru, pitch em inglês. Redação dividida com o Raphael Pereira e a Lua Aracena. Algumas abas abertas depois, veio meu primeiro Ouro no Bluehook. E, dessa vez, a gente construiu em inglês."
+    body: "Detalhe que eu guardei para o fim: foi meu primeiro job 100% em inglês, com um time do Brasil e do Peru. Algumas abas abertas depois, veio meu primeiro Ouro no Bluehook. E, dessa vez, a gente construiu em inglês."
 takes:
   ilustrativo: true
   itens:
@@ -82,7 +82,7 @@ gallery:
     layout: "meia"
   - src: "../../assets/cases/transplanet/03-we-build-it.webp"
     alt: "Abelha de neon em primeiro plano entre uma mão pintando uma tela, uma bailarina e linhas de código, com o skyline de São Paulo ao fundo. Embaixo, o texto “WE BUILD IT.”."
-    caption: "O filme entra aos pedaços. Aqui a frase fecha."
+    caption: "Aqui a frase do filme fecha."
     simulated: true
     ai: true
     bloco: 2
@@ -171,6 +171,7 @@ gallery:
     peso: "detalhe"
     titulo: "As bicicletas de neon"
     layout: "parede"
-seoDescription: "Proposta para o TransPlanet Festival: prédios de São Paulo fazendo perguntas de 2047. Ouro no Bluehook #46. Manifesto e roteiro de Igor Oliveira."
+seoTitle: "TransPlanet Festival, manifesto e roteiro · Igor Oliveira"
+seoDescription: "TransPlanet Festival: prédios de São Paulo fazendo perguntas de 2047. Ouro no Bluehook #46, não veiculado. Manifesto e roteiro de Igor Oliveira."
 draft: false
 ---

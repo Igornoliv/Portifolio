@@ -65,10 +65,13 @@ export function conferirSessao(s: Sessao): string[] {
   return erros;
 }
 
-/** "5 sessões · 2021 a 2026": a contagem do bloco, calculada. Vazio sem sessão. */
+/**
+ * "2021 a 2026": o período do bloco inteiro, calculado. Sem a contagem ("5 sessões"): "sessão"
+ * não é explicado na tela (R13). Vazio sem sessão.
+ */
 export function resumoDasSessoes(sessoes: readonly Pick<Sessao, 'inicio' | 'fim'>[]): string {
   if (sessoes.length === 0) return '';
   const inicio = Math.min(...sessoes.map((s) => s.inicio));
   const fim = Math.max(...sessoes.map((s) => s.fim));
-  return `${sessoes.length} ${sessoes.length === 1 ? 'sessão' : 'sessões'} · ${periodoDaSessao({ inicio, fim })}`;
+  return periodoDaSessao({ inicio, fim });
 }

@@ -2,7 +2,7 @@ import { getCollection } from 'astro:content';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { BONUS_KINDS } from '../../src/lib/bonus';
+import { BONUS_KINDS, tipoNoCabecalho } from '../../src/lib/bonus';
 import { getPublishedCases } from '../../src/lib/cases';
 import { criticasDoCase } from '../../src/lib/cases';
 import { CRITICA_MAX_PALAVRAS, atribuicao, conferirCritica } from '../../src/lib/criticas';
@@ -118,6 +118,18 @@ describe('faixas bônus (CON-01, CON-14, CON-16)', () => {
     const ea = bonus.find((b) => b.id === 'ea-fc')!.data.credits;
     expect(ea).toContain('Aula 10 de Direção de Arte (games)');
     expect(ea).toContain('Felipe Mariano');
+  });
+
+  it('R16: o tipo sai do cabeçalho quando o crédito já diz, e o crédito separa tipo e escola com ·', async () => {
+    const bonus = await getCollection('bonus');
+    const tipo = (id: string) => {
+      const b = bonus.find((x) => x.id === id)!;
+      return tipoNoCabecalho(b.data.kind, b.data.credits);
+    };
+    for (const id of ['amazon-prime-day', 'burger-king', 'panasonic']) expect(tipo(id), id).toBeNull();
+    for (const id of ['baer-mate', 'berenice', 'ea-fc']) expect(tipo(id), id).toBe('linhas');
+    expect(tipoNoCabecalho('roteiro', 'roteirista convidado')).toBe('roteiro');
+    for (const b of bonus) expect(b.data.credits, b.id).toMatch(/ · Redhook School, (ago\/)?2026 · spec/);
   });
 
   it('a faixa dos títulos diz a marca do exercício (confirmada pelo Igor em 02/12/2026)', async () => {

@@ -64,7 +64,8 @@ describe('fontes e tokens', () => {
     expect(comMono).toEqual([]);
     const comNarrador = fonteDoSite.filter((f) => /font-narrador/.test(ler(f)) && !f.endsWith('global.css'));
     // Onda 4: as quatro falas do narrador (entre os lados e fim do disco na home, fim da última
-    // faixa, Sobre e 404) e o roteiro das bônus (home.css). Nenhum outro lugar.
+    // faixa, Sobre e 404), o roteiro das bônus (home.css) e, no Bloco 1, a nota "REDAÇÃO" da
+    // abertura da capa (também em home.css, a Courier itálica que a home já carrega). Nenhum outro lugar.
     expect(comNarrador.map((f) => f.replace(/\\/g, '/').split('/src/')[1]).sort()).toEqual([
       'components/FimDoDisco.astro',
       'components/ProximaFaixa.astro',

@@ -3,7 +3,7 @@
  * Os takes, "sobras de estúdio" (plano §4.11, TAK-01, versão simples), dentro da banda em tinta.
  * Os takes cortados vêm na ordem real, cada um num <del> com "Take cortado:" oculto (o riscado em
  * geral não é anunciado), com a nota curta em itálico. O que ficou fecha a lista, destacado, e
- * embaixo vêm "Ficou esse." com o critério e o contador, calculado da lista publicada.
+ * embaixo vêm o critério ("Essa que me encantou.", igual em todas as páginas, pedido do Igor de 03/12/2026) e o contador, calculado da lista publicada.
  *
  * O risco é uma linha `aria-hidden` que se desenha (`scaleX`) quando o take passa do meio da tela
  * (`view()`). Sem suporte ou com "reduzir movimento", tudo já vem riscado. Sem narrador neste
@@ -67,8 +67,7 @@ const credito = formulaDeCredito(credits, takes);
     </li>
   </ol>
   <p class="takes__criterio">
-    <strong>{copy.ficouEsse}</strong>
-    {takes.criterio ?? copy.takesCriterio}
+    <strong>{copy.takesCriterio}</strong>
   </p>
   {!takes.ilustrativo && <p class="takes__contador">{copy.takesContador(riscados)}</p>}
   {credito && <p class="takes__formula" data-formula>{credito.formula}{credito.arte && ` ${credito.arte}`}</p>}

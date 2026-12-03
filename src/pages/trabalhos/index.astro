@@ -1,15 +1,17 @@
 ---
 /**
  * Todas as faixas (TRB-01, R9): em cima, a lista por lado (código, nome, linha, marca, categoria,
- * tempo de leitura, rótulo curto e selo do prêmio); embaixo, a parede compacta de capas-single,
- * as nove numa grade só. Página de índice serve para pular: nada aqui repete os cards da home.
+ * tempo de leitura, rótulo curto e selo do prêmio); no meio, o índice por formato (NAV-09, só o
+ * que o texto de cada case nomeia); embaixo, a parede compacta de capas-single, as nove numa
+ * grade só. Página de índice serve para pular: nada aqui repete os cards da home.
  */
 import Base from '../../layouts/Base.astro';
 import CaseCard from '../../components/CaseCard.astro';
+import IndiceFormatos from '../../components/IndiceFormatos.astro';
 import Tracklist from '../../components/Tracklist.astro';
-import { capa, faixas, site } from '../../content/site';
+import { capa, faixas, seo } from '../../content/site';
 import { buildTracks, getPublishedCases } from '../../lib/cases';
-import { breadcrumbJsonLd, tituloDaAba } from '../../lib/seo';
+import { breadcrumbJsonLd } from '../../lib/seo';
 
 // O código de cada faixa (A1, B3) vem de buildTracks (o mesmo de buildTrackNav), não de um índice solto.
 const tracks = buildTracks(await getPublishedCases());
@@ -23,8 +25,8 @@ const lados = (['A', 'B'] as const)
   .filter((l) => l.tracks.length > 0);
 ---
 <Base
-  title={tituloDaAba(faixas.trabalhosH1)}
-  description={`As faixas de ${site.name}, ${site.role.toLowerCase()} em ${site.city}: campanhas, roteiros e conceitos, com crédito e contexto de cada uma.`}
+  title={seo.trabalhos.titulo}
+  description={seo.trabalhos.description}
   jsonLd={breadcrumbJsonLd([{ name: 'Início', path: '/' }, { name: faixas.trabalhosH1, path: '/trabalhos/' }])}
 >
   <h1 class="pt-8 font-display text-[clamp(2.5rem,1rem_+_6.4vw,6.75rem)] uppercase leading-[0.95] md:pt-12">{faixas.trabalhosH1}</h1>
@@ -42,6 +44,9 @@ const lados = (['A', 'B'] as const)
       </section>
     )
   }
+
+  {/* NAV-09: o componente some sozinho sem faixas (sem guarda aqui: onda3-capa.test.ts conta duas). */}
+  <IndiceFormatos tracks={tracks} />
 
   {
     tracks.length > 0 && (

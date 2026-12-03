@@ -17,7 +17,7 @@ credits:
   - { role: "Redação", name: "Igor Oliveira" }
   - { role: "Direção de arte", name: "Estela Alves" }
   - { role: "Desafio de Direção de Arte", name: "Felipe Mariano" }
-  - { role: "Escola", name: "Redhook School · Redfull Creative Process E1/26 · jul/2026" }
+  - { role: "Curso", name: "Redfull Creative Process E1/26 · Redhook School · jul/2026" }
 cinta:
   problema: "Em O Filme Infinito, de 2018, o infinito ficava preso à tela e o público só olhava."
   ideia: "Levar o infinito para o corpo: uma caçada nacional ao pelo de sovaco mais longo, medido no Sovacômetro."
@@ -26,7 +26,7 @@ cinta:
 story:
   - heading: "A original"
     titulo: "Uma ideia difícil de melhorar"
-    body: "Um comercial dentro de outro comercial, que abria outro, e mais outro. A versão completa ficou 14 horas no ar e entrou para o Guinness. O Filme Infinito, da W+K São Paulo para a Old Spice, em 2018.\n\nEscolhi essa com a Estela Alves, minha dupla, num desafio do Felipe Mariano. Sem convite da Old Spice nem da W+K. A tarefa: bancar o diretor de criação por uns dias."
+    body: "Um comercial dentro de outro comercial, que abria outro, e mais outro. A versão completa ficou 14 horas no ar e entrou para o Guinness. O Filme Infinito, da W+K São Paulo para a Old Spice, em 2018.\n\nEscolhi essa com a Estela Alves, minha dupla, num desafio do Felipe Mariano. A tarefa: bancar o diretor de criação por uns dias."
   - heading: "Ponto fraco"
     titulo: "Achar defeito em recorde do Guinness"
     body: "Nessa cadeira, o trabalho é procurar defeito onde quase não tem. A gente listou três pontos fortes e três fracos. O maior acerto estava na cara: o produto dura, o filme dura.\n\nPesaram dois dos fracos. O infinito ficou preso ao filme. E quem assistia só assistia. Dava para mexer nos dois."
@@ -38,7 +38,7 @@ story:
     body: "A original cabia numa tela. A nossa precisava de céu.\n\nNo board, tem dirigível sobre São Paulo, ranking nacional no Sovacômetro e medição fio por fio. Cada novo líder do ranking ganha anúncio no dirigível.\n\nEm 2018, o público assistia. Aqui, ele mede."
   - heading: "Para sempre"
     titulo: "Uma proteção do tamanho do pelo"
-    body: "Eu escrevi as linhas. A Estela cuidou da direção de arte e nunca perguntou como diminuir a loucura. Só até onde dava para levar.\n\nQuem vence a final leva Old Spice para sempre. Leva também um troféu em forma de sovaco. E o apoio para tentar criar um recorde mundial que ninguém teve coragem de pedir."
+    body: "A Estela nunca perguntou como diminuir a loucura. Só até onde dava para levar.\n\nQuem vence a final leva Old Spice para sempre. Leva também um troféu em forma de sovaco. E o apoio para tentar criar um recorde mundial que ninguém teve coragem de pedir."
 takes:
   ilustrativo: true
   itens:
@@ -105,6 +105,7 @@ gallery:
     bloco: 4
     peso: "detalhe"
     layout: "parede"
-seoDescription: "O céu é o limite. O cecê, não. A caçada ao Sovaco Infinito, releitura de O Filme Infinito, da Old Spice. Projeto de curso, não veiculado."
+seoTitle: "A caçada ao Sovaco Infinito, Old Spice · Igor Oliveira"
+seoDescription: "A caçada ao Sovaco Infinito: O Filme Infinito vira caçada nacional ao pelo de sovaco mais longo. Projeto de curso, sem vínculo com a Old Spice, não veiculado."
 draft: false
 ---

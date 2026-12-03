@@ -119,7 +119,7 @@
   height: clamp(0.875rem, 3.5cqi, 1.25rem);
   color: inherit;
 }
-/* Fora da capa: "Tira da capa →" e "categoria · N min de leitura". */
+/* Fora da capa: "Abrir faixa →" (link para o mesmo case, só para o mouse) e "categoria · N min de leitura". */
 .capa-fora {
   display: flex;
   flex-wrap: wrap;
@@ -141,7 +141,7 @@
  * capas ([data-parede-capas]); na home nada desliza.
  * A luva é um contorno do tamanho da capa, parado atrás dela (nunca por cima: não cobre texto).
  * Com mouse, no hover ou no foco do teclado, a capa desliza 16 px para fora da luva e o rótulo
- * "Tira da capa →" aparece embaixo. No toque e com "reduzir movimento" não há deslize e o rótulo
+ * "Abrir faixa →" aparece embaixo. No toque e com "reduzir movimento" não há deslize e o rótulo
  * fica sempre à vista (é o estado de base, fora do @media).
  */
 .luva {

@@ -21,9 +21,9 @@ export const site = {
   whatsapp: `https://wa.me/5511989588240?text=${encodeURIComponent('Oi, Igor! Vi o seu portfólio e quero falar sobre um trabalho.')}`,
   /** Currículo em PDF (em public/), gerado por scripts/gerar-curriculo.mjs. */
   curriculo: '/igor-oliveira-redator-curriculo.pdf',
-  /** Meta description da home (até 160 caracteres). */
+  /** Meta description da home (de 140 a 160 caracteres; também abre o llms.txt). */
   description:
-    'Igor Oliveira, redator em Mogi das Cruzes. Cinco anos escrevendo para marcas e, desde 2026, ideias de campanha. Ouro no Bluehook #46.',
+    'Portfólio de Igor Oliveira, redator em Mogi das Cruzes (SP). Cinco anos escrevendo para marcas e, desde 2026, ideias de campanha. Ouro no Bluehook #46.',
   /**
    * Analytics sem cookies. Vazio = o script não renderiza.
    * Preencher com os valores do Cloudflare Web Analytics (token do beacon) e do Umami Cloud (website id).
@@ -41,6 +41,9 @@ export const site = {
 export const capa = {
   /** A chamada da capa (briefing de 30/11): três linhas num h1 só; a última leva o destaque. */
   chamada: ['Um Igor virou novela.', 'Outro virou disco.', 'Este virou redator.'],
+  /** As tarjas da abertura (EXP-03), uma por linha: a função em cima, como crédito de TV. Só enfeite,
+      fora do texto lido. A caixa alta vem do CSS. Nenhum nome de novela, emissora ou personagem. */
+  tarjas: ['Novela', 'Disco', 'Redação'],
   /** Apoio (D09). A primeira frase leva ao trabalho de mercado, no Sobre. */
   apoioAnos: 'Cinco anos escrevendo pra marca.',
   apoioVirada: 'Em 2026, virei o disco.',
@@ -48,8 +51,10 @@ export const capa = {
   objetivo: 'Ideias primeiro. Depois a gente discute a vírgula.',
   /** CTA único da capa: "Comece pela A1 · The Seat Issue →". */
   comece: 'Comece pela',
-  /** Fora da capa-single, embaixo dela (aria-hidden: o link da capa já diz o nome inteiro). */
+  /** Rótulo do cartão de compartilhamento (OG) de cada faixa. O card de Todas as faixas usa `abrirFaixa`. */
   tiraDaCapa: 'Tira da capa',
+  /** Fora da capa-single, embaixo dela, num link só para o mouse (o link da capa já diz o nome inteiro). */
+  abrirFaixa: 'Abrir faixa',
   /** Topo de Todas as faixas (motivo 5: a nota do disco, invertida). */
   podePular: 'Pode pular faixa.',
 } as const;
@@ -92,7 +97,7 @@ export const faixas = {
   perguntaFim: 'Tentei riscar mais uma. Não deu. Quer saber qual?',
   /** "Contato →", no fim do disco. */
   contato: 'Contato',
-  /** h1 de /trabalhos/, o mesmo nome da aba e do caminho no JSON-LD (só o menu diz "Trabalhos"). */
+  /** h1 de /trabalhos/ e o nome do caminho no JSON-LD (só o menu diz "Trabalhos"; a aba mora em `seo`). */
   trabalhosH1: 'Todas as faixas',
   /** aria-label da lista de faixas no topo de /trabalhos/. */
   listaLabel: 'Lista das faixas',
@@ -100,6 +105,9 @@ export const faixas = {
   lado: 'Lado',
   /** h2 da parede de capas-single, embaixo da lista de /trabalhos/. */
   capas: 'As capas',
+  /** Índice por formato em /trabalhos/ (NAV-09): título e a linha que diz a regra. */
+  porFormato: 'Por formato',
+  porFormatoNota: 'Para ir direto ao tipo de peça. Cada faixa entra só no formato que o próprio case nomeia.',
   /** Marca da lista, só nas faixas que têm o bloco "Os takes" no ar (R18). */
   comTakes: 'com takes',
 } as const;
@@ -114,7 +122,7 @@ export const nav = [
  * Copy da página de case com muitas peças (o encarte: spec-layout-movimento §6).
  * Os componentes (src/components/encarte/) montam o resto: o número da peça ("07 / 12") e os nomes
  * curtos da parede saem de src/lib/encarte.ts. Passa na trava de vocabulário (VOC-01): nada de
- * teatro, cinema, show, era, laboratório nem jargão de vinil. "Tira da capa" é só o nome da cinta.
+ * teatro, cinema, show, era, laboratório nem jargão de vinil. "Tira da capa" é só o nome da cinta (e do cartão OG).
  */
 export const encarte = {
   /** Texto oculto no começo do link de cada peça: "Ver de perto: <alt>". */
@@ -151,7 +159,7 @@ export const encarte = {
   cinta: 'Tira da capa',
   problema: 'O problema',
   ideia: 'A ideia',
-  resultado: 'O resultado',
+  resultado: 'Até onde foi',
   papel: 'Meu papel',
   /** Os takes (TAK-01, versão simples): h2 e o rótulo pequeno em cima dele. */
   takes: 'Os takes',
@@ -162,9 +170,7 @@ export const encarte = {
   takeCortado: 'Take cortado: ',
   /** Texto oculto antes do take que ficou. */
   takeFicou: 'Ficou: ',
-  /** Começo da frase do critério, embaixo da lista. */
-  ficouEsse: 'Ficou esse.',
-  /** O critério, quando o case não traz o dele (frase do Igor, 02/12/2026). */
+  /** O critério embaixo dos takes, o mesmo em todas as páginas (frase do Igor, 02/12/2026; só ela, pedido de 03/12/2026). */
   takesCriterio: 'Essa que me encantou.',
   /** Contador dos takes, calculado da lista publicada: "7 riscados · 1 ficou". */
   /** Marca do take que não é só dele (TAK-03): só vai ao ar com o OK escrito da dupla. */
@@ -182,7 +188,7 @@ export const colofao = {
   titulo: 'Nota da capa',
   /** Complemento do nome do link, só para leitor de tela: "Nota da capa sobre a homenagem". */
   sobreAHomenagem: 'sobre a homenagem',
-  nota: 'O redator, não o disco. Homenagem declarada a IGOR (2019), de Tyler, the Creator. Sem relação com o artista, a gravadora ou as marcas dele.',
+  nota: 'O nome é meu. Homenagem declarada a IGOR (2019), de Tyler, the Creator. Sem relação com o artista, a gravadora ou as marcas dele.',
   /** Número da prensagem: sobe a cada versão do disco. */
   prensagem: 1,
   /** Verdade hoje: os dois analytics são sem cookie (ver cfBeaconToken e umamiWebsiteId). */
@@ -193,8 +199,8 @@ export const colofao = {
 
 /** Copy da home, abaixo da capa (HOM-09 a HOM-12). */
 export const home = {
-  /** "Já foi ao ar" (HOM-11): o trabalho de mercado, só com categoria e função (D11). */
-  jaFoiAoAr: 'Já foi ao ar',
+  /** "Por onde passei" (HOM-11): o trabalho de mercado, só com categoria e função (D11). */
+  porOndePassei: 'Por onde passei',
   sobreOIgor: 'Sobre o Igor',
   /** HOM-10: sem subtítulo. */
   bonus: 'Faixas bônus',
@@ -227,13 +233,13 @@ export const sobre = {
   texto: [
     'Sou redator e publicitário de formação. Meu repertório vem de gente, conversa, música, internet e daquelas referências que parecem não servir para nada até aparecer o briefing certo.',
     'De 2021 para cá, escrevi conteúdo e social para marcas de tecnologia, telecom, turismo, bebida e entretenimento. Aprendi a trocar de linguagem sem trocar o jeito de pensar: entender o contexto, achar uma boa pergunta e descobrir o que fazer com ela.',
-    'Em 2026 entrei na Redhook para aprender a fazer campanha. As ideias desse ano são as faixas do disco. Fora do trabalho, sigo fazendo quase a mesma coisa: ouvindo música e guardando coisas que vão aparecer em algum texto mais cedo ou mais tarde.',
+    'Na Redhook, estudo criação desde 2026. As ideias desse ano são as faixas do disco.',
   ],
-  /** Narrador, em cima dos créditos que crescem (MOM-02). */
+  /** Narrador, em cima dos créditos que a caneta assina (MOM-02). */
   narrador: 'ELE PEGA A CANETA.',
   /** h2 das sessões (#sessoes): o mesmo nome do bloco da home. */
-  sessoes: 'Já foi ao ar',
-  /** A última linha dos créditos, a que cresce: "2026 · ideias · Igor Oliveira". */
+  sessoes: 'Por onde passei',
+  /** A última linha dos créditos, a que a caneta assina: "2026 · ideias · Igor Oliveira". */
   autorAno: '2026',
   autorOQue: 'ideias',
   reconhecimentos: 'Reconhecimentos',
@@ -278,5 +284,40 @@ export const perdido = {
   /** Texto oculto antes do endereço riscado (o riscado em geral não é anunciado). */
   takeCortado: 'Take cortado: ',
   narrador: 'ELE RISCA ESSA TAMBÉM.',
-  description: 'Esse endereço não entrou no disco.',
+  description:
+    'Esse endereço não entrou no disco. A página não existe ou mudou de lugar. Volte para todas as faixas do portfólio de Igor Oliveira, redator.',
+} as const;
+
+/**
+ * Título da aba (que vai também no og:title) e meta description de cada página (SEO, 03/12/2026).
+ * Título de 50 a 60 caracteres e descrição de 140 a 160, todos diferentes entre si (um teste
+ * confere). Os cases levam os seus no frontmatter: seoTitle e seoDescription.
+ * O Contato começa por "Contato · " e o 404 por "Take perdido · ": os testes procuram esse começo.
+ */
+export const seo = {
+  home: {
+    titulo: 'Igor Oliveira, redator publicitário · Portfólio · IGOR',
+    description: site.description,
+  },
+  trabalhos: {
+    titulo: 'Trabalhos de Igor Oliveira, redator · Campanhas e roteiros',
+    description:
+      'Todas as faixas do portfólio de Igor Oliveira, redator: campanhas, roteiros e conceitos para marcas, com o problema, a ideia e até onde cada uma foi.',
+  },
+  /** Sem casa nem cargo atual (CON-06). "Desde 2021" é o que sustenta os cinco anos da capa. */
+  sobre: {
+    titulo: 'Sobre Igor Oliveira, redator em Mogi das Cruzes · Currículo',
+    description:
+      'Currículo de Igor Oliveira, redator em Mogi das Cruzes (SP). Escreve para marcas desde 2021, é formado em Publicidade e levou Ouro e Bronze no Bluehook em 2026.',
+  },
+  contato: {
+    titulo: `${faixas.contato} · Fale com Igor Oliveira, redator em Mogi das Cruzes`,
+    description:
+      'Fale com Igor Oliveira, redator em Mogi das Cruzes, para freela, vaga ou campanha. Escreva por e-mail ou chame no WhatsApp, no LinkedIn ou no Instagram.',
+  },
+  /** O 404 é noindex; a descrição só aparece se alguém compartilhar o endereço errado. */
+  perdido: {
+    titulo: `${perdido.aba} · Página não encontrada · Igor Oliveira`,
+    description: perdido.description,
+  },
 } as const;

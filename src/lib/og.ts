@@ -1,5 +1,6 @@
 import { linhaPublica, nomePublico, type Track } from './cases';
 import { seloDoPremio, tamanhoDoNome, type TamanhoNome } from './capa';
+import { TRACO_D, TRACO_VIEWBOX } from './traco';
 
 /**
  * Imagem de compartilhamento (1200×630): os dados e o desenho, sem pixel. Quem transforma em PNG é
@@ -230,9 +231,9 @@ const marca = (cor: string) =>
     '0 0 24 24',
   );
 
-/** Os mesmos traços da capa da home (AlbumCover.astro): o risco e o sublinhado, à mão. */
+/** O mesmo traço de caneta do site (lib/traco.ts, EXP-02): o sublinhado, à mão. */
 const TRACO = {
-  sublinhado: { d: 'M3 8 C 70 3, 150 12, 230 6 S 345 4, 397 9', viewBox: '0 0 400 14' },
+  sublinhado: { d: TRACO_D, viewBox: TRACO_VIEWBOX },
 } as const;
 const traco = (qual: keyof typeof TRACO, cor: string) =>
   svg(

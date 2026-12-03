@@ -25,8 +25,11 @@ const MARCAS = {
 // O que identifica cada script próprio no arquivo servido (o nome do arquivo muda a cada build).
 const PROPRIOS = {
   menu: 'dialog[data-menu-janela]',
+  // EXP-01 (Bloco 1): o "já visto" da caneta, num arquivo próprio, separado do menu.
+  visto: 'data-gatilho="visto"',
   ...MARCAS,
 } as const;
+const TETO_VISTO = 600;
 const ROTEADOR = /ClientRouter/;
 
 interface Arquivo {
@@ -83,6 +86,11 @@ test(`toda página: JS próprio (fora o roteador) ≤ ${TETO_PAGINA} B gzip, sem
     const menu = m.todos.filter((a) => a.modulos.includes('menu'));
     expect(menu, rota).toHaveLength(1);
     expect(menu[0]!.gzip, rota).toBeLessThanOrEqual(700);
+    // O "já visto" também está em toda página, num arquivo só, fora do arquivo do menu.
+    const visto = m.todos.filter((a) => a.modulos.includes('visto'));
+    expect(visto, rota).toHaveLength(1);
+    expect(visto[0]!.modulos, rota).not.toContain('menu');
+    expect(visto[0]!.gzip, rota).toBeLessThanOrEqual(TETO_VISTO);
     // Nada de React, nem de ilha para hidratar.
     expect(m.todos.filter((a) => /client\.|jsx-runtime|MobileMenu|AlbumCursor/.test(a.src)), rota).toEqual([]);
     expect(m.inline, `${rota}: script inline`).toBe(0);

@@ -12,7 +12,7 @@ tagline: ""
 frase: ["Levemente tropical."]
 rotuloCurto: "Cliente real, não veiculado"
 categoria: "Cerveja"
-role: "Redação, em trio com Milena Matos e Danielle Araújo"
+role: "Redação, em trio"
 partners: ["Milena Matos", "Danielle Araújo", "Breno Vedor", "Glauber Montimor", "Luciano Silveira"]
 credits:
   - { role: "Redação", name: "Igor Oliveira, Milena Matos e Danielle Araújo" }
@@ -28,10 +28,10 @@ cinta:
 story:
   - heading: "O nome"
     titulo: "Duas cidades num nome só"
-    body: "Lis de Lisboa, Poa de Porto Alegre. A LisPoa é uma cervejaria artesanal de Lisboa que carrega as duas cidades no nome. Num balcão de Lisboa, o pedido é uma imperial. Num de Porto Alegre, uma gelada. O copo é o mesmo. A redação partiu daí. Éramos três: eu, a Milena Matos e a Danielle Araújo."
+    body: "Lis de Lisboa, Poa de Porto Alegre. A LisPoa é uma cervejaria artesanal de Lisboa que carrega as duas cidades no nome. Num balcão de Lisboa, o pedido é uma imperial. Num de Porto Alegre, uma gelada. O copo é o mesmo."
   - heading: "A leitura"
     titulo: "Como pôr Brazilian no rótulo sem gritar?"
-    body: "A cervejaria chegou ao Bluehook #43 como cliente real. O pedido: lançar uma Brazilian Ale, com lúpulo brasileiro, e arrumar a história da marca. A gente leu um nó: a casa tinha cara de bar de brasileiro. Isso podia afastar o resto da cidade. Logo agora que a cerveja nova ia levar Brazilian no rótulo."
+    body: "A cervejaria chegou ao Bluehook #43. O pedido: lançar uma Brazilian Ale, com lúpulo brasileiro, e arrumar a história da marca. A casa tinha cara de bar de brasileiro. Era parte do charme, mas podia afastar o resto da cidade."
   - heading: "O tom"
     titulo: "Baixar o volume, não tirar o Brasil"
     body: "A marca podia ser brasileira sem exagerar no Brasil. Portuguesa sem tentar parecer portuguesa. Entre as frases da redação, ficou a que fala mais baixo: Levemente tropical. As duas palavras dizem como a cerveja desce e como a marca chega à cidade."
@@ -52,7 +52,7 @@ lines: []
 cover: "../../assets/cases/lispoa/01-kv.webp"
 coverAlt: "Mulher rindo segura uma garrafa de Brazilian Ale diante de uma ilustração colorida de casario, cúpulas e uma chaminé, sobre fundo amarelo; outra garrafa aparece em primeiro plano à direita. Nos rótulos: LisPoa Craft Beer, Brazilian Ale, Tropical sem exagero."
 coverAi: true
-coverCaption: "O key visual. O Brasil vem escrito no rótulo, sem bandeira na imagem."
+coverCaption: "O Brasil vem escrito no rótulo, sem bandeira na imagem."
 gallery:
   - src: "../../assets/cases/lispoa/garrafas.webp"
     alt: "Duas garrafas de Brazilian Ale cruzadas sobre fundo amarelo. Rótulo com ilustração de bonde, ponte e azulejos e os textos LisPoa Craft Beer, Brazilian Ale, Tropical sem exagero e teor alcoólico de 5,0%."
@@ -146,6 +146,7 @@ gallery:
     peso: "media"
     layout: "parede"
     titulo: "Adesivos"
-seoDescription: "Levemente tropical: Brazilian Ale da LisPoa Craft Beer, entre Lisboa e Porto Alegre. Bluehook Creative Hackathon #43, cliente real, não veiculado."
+seoTitle: "Levemente tropical, Brazilian Ale da LisPoa · Igor Oliveira"
+seoDescription: "Levemente tropical: a Brazilian Ale da LisPoa Craft Beer, entre Lisboa e Porto Alegre, com o Brasil no rótulo sem gritar. Bronze no Bluehook #43, não veiculado."
 draft: false
 ---

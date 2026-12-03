@@ -17,7 +17,7 @@ credits:
   - { role: "Redação", name: "Igor Oliveira" }
   - { role: "Direção de arte", name: "Estela Alves" }
   - { role: "Aula 8 de Redação (“Do conceito à campanha”)", name: "Fernando Christo" }
-  - { role: "Escola", name: "Redhook School · Redfull Creative Process E1/26 · jul/2026" }
+  - { role: "Curso", name: "Redfull Creative Process E1/26 · Redhook School · jul/2026" }
 cinta:
   problema: "No Brasil, quem pede água ouve palpite de quem bebe e de quem vive de treino."
   ideia: "A Liquid Death chegaria como a única influência que não quer escolher por você."
@@ -30,12 +30,12 @@ story:
   - heading: "Sotaque daqui"
     body: "O briefing da Aula 8 trazia a Liquid Death para o Brasil. O pedido: traduzir o “Murder Your Thirst” com sotaque daqui. Com dois chatos na mesa, o inimigo apareceu sozinho. Cuidar de si é ótimo. O resto da frase, a marca diz do jeito dela."
   - heading: "Má influência"
-    body: "A Liquid Death chegaria com pose de má influência. Palavrão na lata, caveira, cara de quem vai estragar seu rolê. Ela mesma se apresentaria como a pior influência do Brasil. Só que toda má influência quer te levar para algum lado. Essa tem outro plano."
+    body: "A Liquid Death chegaria com pose de má influência. Palavrão na lata, caveira, cara de quem vai estragar seu rolê. Ela mesma se apresentaria como a pior influência do Brasil. Só que toda má influência quer te levar para algum lado. Essa só quer te dar água."
   - heading: "Ponto de ônibus"
     titulo: "Um cartaz, três versões"
     body: "O cartaz fica num abrigo de ônibus, no caminho de quem corre. A primeira versão queria chocar antes de explicar. A segunda respondia ao post dos outros, com deboche. Na terceira, volta o post dos 18 km, sem o “regenerativos”. E a resposta para de mandar."
   - heading: "Além do cartaz"
-    body: "A Estela comentou o doc, marcou as favoritas e fez a direção de arte. Fora do abrigo, a ideia rendeu uma corrida, um prêmio em lata e uma lata que confessa uma chatice. A corrida não teve largada. As latas não saíram do mockup. A assinatura, essa ficou: “Beba o que quiser. Só não encha o saco.”"
+    body: "A Estela comentou o doc de copy e marcou as linhas favoritas. Fora do abrigo, a ideia rendeu uma corrida, um prêmio em lata e uma embalagem que confessa uma chatice. A corrida não teve largada. As latas não saíram do mockup. A assinatura, essa ficou: “Beba o que quiser. Só não encha o saco.”"
 takes:
   itens:
     - texto: "ESSA ÁGUA VAI OFENDER MUITA GENTE."
@@ -52,7 +52,7 @@ lines:
 cover: "../../assets/cases/liquid-death/key-visual.webp"
 coverAlt: "Capa preta com textura de xerox. Uma caveira ilustrada em branco, feita de traços ondulados, encosta na primeira linha do título em letras brancas condensadas gigantes: A PIOR INFLUÊNCIA DO BRASIL. Nos cantos, em manuscrito dourado: ESTELALVES, IGOR OLIVEIRA e REDHOOK."
 coverAi: false
-coverCaption: "Key visual. Primeiro a fama, depois a água."
+coverCaption: "Primeiro a fama, depois a água."
 gallery:
   - src: "../../assets/cases/liquid-death/palpite.webp"
     alt: "Slide preto granulado com o texto em branco condensado: NO BRASIL, NINGUÉM BEBE SEM OUVIR PALPITE, com a palavra PALPITE enorme. Em volta, em manuscrito dourado: SE CONVERTEU?, ÁGUA NO ROLÊ?, SÓ UMA NÃO MATA e HOJE VOCÊ NÃO VAI BEBER?"
@@ -86,13 +86,13 @@ gallery:
     peso: "grande"
   - src: "../../assets/cases/liquid-death/ooh-18km.webp"
     alt: "Foto em preto e branco, com textura de xerox, de uma multidão de corredores numa avenida arborizada, com prédios ao fundo. À direita, um cartaz num abrigo de ônibus: HOJE FORAM SÓ 18 KM, em branco, e, em manuscrito dourado, E A GENTE NÃO PERGUNTOU NADA. Embaixo, SÓ SE VOCÊ QUISER UMA ÁGUA e uma lata Liquid Death."
-    caption: "OOH simulado: a terceira versão do cartaz."
+    caption: "A terceira versão do cartaz."
     simulated: true
     bloco: 3
     peso: "grande"
   - src: "../../assets/cases/liquid-death/corrida-que-nao-conta.webp"
     alt: "Corredores em preto e branco de alto contraste, em movimento, alguns com latas na mão. À esquerda, em letras brancas condensadas: A CORRIDA QUE NÃO CONTA. Embaixo, em manuscrito dourado: SE NÃO APARECEU NO STRAVA, AINDA ACONTECEU."
-    caption: "Ação proposta, que não aconteceu: uma corrida para correr, não para postar."
+    caption: "Uma corrida para correr, não para postar."
     simulated: true
     bloco: 4
     peso: "grande"
@@ -104,10 +104,11 @@ gallery:
     peso: "grande"
   - src: "../../assets/cases/liquid-death/05-lata-confissao-usei-ingles.webp"
     alt: "Imagem em alto contraste, preto e branco, de uma mão segurando uma lata deitada. Na lata, em letras brancas com sombra: USEI INGLÊS NO MEIO DA FRASE. Na lateral, pequeno: MURDER YO… e 19.2 FL. OZ."
-    caption: "Embalagem proposta, não produzida. Cada lata da linha confessaria uma chatice diferente."
+    caption: "Cada lata da linha confessaria uma chatice diferente."
     simulated: true
     bloco: 4
     peso: "media"
-seoDescription: "A pior influência do Brasil: spec de curso de Igor Oliveira e Estela Alves para a Liquid Death, contra o palpite no copo alheio."
+seoTitle: "A pior influência do Brasil, Liquid Death · Igor Oliveira"
+seoDescription: "A pior influência do Brasil: a Liquid Death como a única influência que não quer escolher por você. Projeto de curso, sem vínculo com a marca, não veiculado."
 draft: false
 ---
