@@ -1,8 +1,11 @@
 ---
-// Card do fim do case: a próxima faixa em destaque (ou o fim do disco), e embaixo a faixa anterior
-// e a lista. Fica entre o </article> e a barra. Nenhum texto fala da navegação.
+// Card do fim do case: a próxima faixa em destaque, com a capa dela em miniatura na luva (NAV-10,
+// Bloco 2), ou o fim do disco; embaixo a faixa anterior e a lista. A miniatura é só tipografia
+// (CapaSingle mini, aria-hidden): nenhuma imagem baixada, e o nome do link não muda. Fica entre o
+// </article> e a barra. Nenhum texto fala da navegação.
 import { faixas } from '../content/site';
 import { nomePublico, restartTrack, trackLine, type TrackNav } from '../lib/cases';
+import CapaSingle from './CapaSingle.astro';
 import FimDoDisco from './FimDoDisco.astro';
 
 interface Props {
@@ -41,16 +44,18 @@ const card =
         data-astro-prefetch="viewport"
         data-umami-event="proxima-faixa"
         data-umami-event-origem="fim"
+        data-proxima
         class:list={[card, pressionado]}
       >
+        <span class="luva proxima__luva" aria-hidden="true"><CapaSingle track={next} mini /></span>
         <span class="inline-flex min-h-8 items-center gap-2 justify-self-start border-2 border-ink bg-ink px-3 text-micro font-bold uppercase text-paper group-hover:border-paper group-hover:bg-paper group-hover:text-ink" data-proxima-etiqueta>
           <span data-rotulo>{`${faixas.proximaFaixa} · ${next.code}`}<span aria-hidden="true"> →</span></span>
           <span data-carregando hidden>{`${faixas.carregando} ${next.code}…`}</span>
         </span>
-        <span class="text-balance font-display text-[clamp(2rem,8vw,6.5rem)] uppercase leading-titulo [overflow-wrap:anywhere] group-hover:underline">
+        <span class="proxima__nome text-balance font-display text-[clamp(2rem,8vw,6.5rem)] uppercase leading-titulo [overflow-wrap:anywhere] group-hover:underline">
           {nomePublico(next.entry)}<span aria-hidden="true" class="inline-block motion-safe:transition-transform motion-safe:duration-200 motion-safe:group-hover:translate-x-3"> →</span>
         </span>
-        {trackLine(next.entry) && <span class="text-xl font-bold">{trackLine(next.entry)}</span>}
+        {trackLine(next.entry) && <span class="proxima__linha text-xl font-bold">{trackLine(next.entry)}</span>}
       </a>
     )
   }

@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { allRoutes, publishedInOrder } from './routes';
 
 /**
@@ -243,6 +243,11 @@ test.describe('MOV-03 · o disco só vira entre os lados', () => {
 test.describe('MOV-09 · o deslize "Tira da capa", só em Todas as faixas', () => {
   const PRIMEIRA = '[data-parede-capas] [data-case-card]';
   const parada = (el: Element) => getComputedStyle(el).transform;
+  // Bloco 2: o card chega uma vez na rolagem (visto.ts, prensa.css). Antes de medir, a chegada acaba.
+  const revelada = async (card: Locator) => {
+    await expect(card).toHaveAttribute('data-revela', /^(sim|pronto)$/);
+    await card.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+  };
 
   test.describe('com mouse', () => {
     test.use({ viewport: DESKTOP, reducedMotion: 'no-preference' });
@@ -251,6 +256,7 @@ test.describe('MOV-09 · o deslize "Tira da capa", só em Todas as faixas', () =
       await page.goto('/trabalhos/');
       const card = page.locator(PRIMEIRA).first();
       await card.scrollIntoViewIfNeeded();
+      await revelada(card);
       const capa = card.locator('.capa');
       const rotulo = card.locator('[data-tira-da-capa]');
       // Parada: capa no lugar, rótulo invisível (mas no HTML).
@@ -312,6 +318,7 @@ test.describe('MOV-09 · o deslize "Tira da capa", só em Todas as faixas', () =
       for (let i = 0; i < n; i++) {
         const card = cards.nth(i);
         await card.scrollIntoViewIfNeeded();
+        await revelada(card);
         await card.locator('.capa').hover();
         await expect(card.locator('.capa')).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 16, 0)');
         const coberto = await card.evaluate((el) => {
@@ -338,6 +345,9 @@ test.describe('MOV-09 · o deslize "Tira da capa", só em Todas as faixas', () =
       await ultimoAntesDaParede.focus();
       await page.keyboard.press('Tab');
       await expect(card.locator('.capa__nome a')).toBeFocused();
+      // O foco mostra o card na hora, sem esperar a chegada (prensa.css, [data-revela='nao']:focus-within).
+      await expect(card).toHaveCSS('opacity', '1');
+      await revelada(card);
       await expect(card.locator('.capa')).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 16, 0)');
       await expect(card.locator('[data-tira-da-capa]')).toHaveCSS('opacity', '1');
       // A capa vizinha, sem foco, segue no lugar.
@@ -356,6 +366,7 @@ test.describe('MOV-09 · o deslize "Tira da capa", só em Todas as faixas', () =
         const i = caixas.indexOf(Math.max(...caixas));
         expect(i).toBeLessThan(n);
         await cards.nth(i).scrollIntoViewIfNeeded();
+        await revelada(cards.nth(i));
         await cards.nth(i).locator('.capa').hover();
         await expect(cards.nth(i).locator('.capa')).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 16, 0)');
         const sobra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -396,6 +407,7 @@ test.describe('MOV-09 · o deslize "Tira da capa", só em Todas as faixas', () =
       }
       const card = cards.first();
       await card.scrollIntoViewIfNeeded();
+      await revelada(card);
       await expect(card.locator('[data-tira-da-capa]')).toBeVisible();
       expect(await card.locator('.capa').evaluate(parada)).toBe('none');
       // Toque longo o bastante para valer como hover em navegador de toque, sem navegar.
@@ -663,9 +675,38 @@ test.describe('muro de títulos na home', () => {
       await semSobra(page);
     });
 
-    test('a parede de Todas as faixas não ganha a entrada', async ({ page }) => {
+    test('a parede de Todas as faixas ganha só a revelação, uma vez por capa', async ({ page }) => {
+      // Bloco 2: a entrada das frases do muro não vale na parede; a revelação da Prensa, sim, uma vez.
       await page.goto('/trabalhos/');
-      expect(await page.locator('[data-case-card]').first().evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
+      const card = page.locator('[data-parede-capas] [data-case-card]').last();
+      await expect(card).toHaveAttribute('data-revela', 'nao');
+      expect(await card.evaluate((el) => [getComputedStyle(el).opacity, el.getAnimations().length])).toEqual(['0', 0]);
+
+      await card.scrollIntoViewIfNeeded();
+      // Espera a marca quadro a quadro: a chegada (300 ms) não pode acabar antes da leitura.
+      await card.evaluate((el: HTMLElement) => new Promise<void>((pronto) => {
+        const olhar = () => (el.dataset.revela === 'sim' ? pronto() : requestAnimationFrame(olhar));
+        olhar();
+      }));
+      const chegada = await card.evaluate((el) =>
+        el.getAnimations().map((a) => {
+          const t = a.effect!.getComputedTiming();
+          return { nome: (a as CSSAnimation).animationName, vezes: t.iterations, fill: t.fill, fim: Number(t.endTime) };
+        }),
+      );
+      expect(chegada).toHaveLength(1);
+      expect(chegada[0]).toMatchObject({ nome: 'prensa-chega', vezes: 1, fill: 'backwards' });
+      expect(chegada[0]!.fim).toBeLessThanOrEqual(301);
+
+      await page.waitForTimeout(400);
+      expect(await card.evaluate((el) => [getComputedStyle(el).opacity, getComputedStyle(el).transform, el.getAnimations().length])).toEqual(['1', 'none', 0]);
+
+      // De volta ao topo e de novo ao card: continua 'sim', sem animação nova, sem linha do tempo de rolagem.
+      await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+      await card.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(100);
+      await expect(card).toHaveAttribute('data-revela', 'sim');
+      expect(await card.evaluate((el) => [el.getAnimations().length, getComputedStyle(el).getPropertyValue('animation-timeline')])).toEqual([0, 'auto']);
     });
   });
 

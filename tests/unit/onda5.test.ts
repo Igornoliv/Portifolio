@@ -217,7 +217,7 @@ describe('MOV-03 · virar o disco só entre os lados', () => {
   });
 });
 
-describe('MOV-09 · o deslize "Tira da capa" só na parede', () => {
+describe('MOV-09 · o deslize "Tira da capa" só na parede e na capa da próxima faixa', () => {
   const capa = semComentario(ler('src/styles/capa.css'));
 
   it('a capa vem dentro da luva, e o rótulo de fora tem classe própria', () => {
@@ -226,13 +226,16 @@ describe('MOV-09 · o deslize "Tira da capa" só na parede', () => {
     expect(card).toMatch(/class="capa-fora__tira" data-tira-da-capa aria-hidden="true"/);
   });
 
-  it('desliza 16 px (1rem) só com mouse, só na parede e só com movimento permitido', () => {
+  it('desliza 16 px (1rem) só com mouse, só na parede e na próxima faixa, e só com movimento permitido', () => {
     const desliza = declaracoes('src/styles/capa.css').filter((d) => d.prop === 'transform');
     expect(desliza).toHaveLength(1);
     const d = desliza[0]!;
     expect(d.valor).toBe('translateX(1rem)');
     expect(d.pilha[0]).toBe('@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (min-width: 48rem)');
-    expect(d.pilha[1]).toBe('[data-parede-capas] [data-case-card]:is(:hover, :has(:focus-visible)) .capa');
+    // Bloco 2, passo 3: uma declaração só para os dois lugares (a parede e o card da próxima faixa).
+    expect(d.pilha[1]).toBe(
+      ':is([data-parede-capas] [data-case-card]:is(:hover, :has(:focus-visible)), [data-proxima]:is(:hover, :focus-visible)) .capa',
+    );
     // O rótulo só some dentro do mesmo @media: no toque e com "reduzir movimento" ele fica à vista.
     const some = declaracoes('src/styles/capa.css').filter((x) => x.prop === 'opacity' && x.valor === '0');
     expect(some).toHaveLength(1);
@@ -240,8 +243,9 @@ describe('MOV-09 · o deslize "Tira da capa" só na parede', () => {
     expect(some[0]!.pilha[1]).toBe('[data-parede-capas] .capa-fora__tira');
   });
 
-  it('a luva é um contorno parado atrás da capa, só na parede', () => {
-    expect(capa).toMatch(/\[data-parede-capas\] \.luva::before \{[^}]*inset: 0;[^}]*border: 2px solid var\(--color-ink\);/);
+  it('a luva é um contorno parado atrás da capa, na parede e na próxima faixa', () => {
+    // Bloco 2: a mesma luva serve à capa da próxima faixa ([data-proxima]), agora com a retícula.
+    expect(capa).toMatch(/:is\(\[data-parede-capas\], \[data-proxima\]\) \.luva::before \{[^}]*inset: 0;[^}]*border: 2px solid var\(--color-ink\);/);
     expect(ler('src/pages/trabalhos/index.astro')).toMatch(/data-parede-capas/);
     expect(ler('src/pages/index.astro')).not.toMatch(/data-parede-capas/);
   });

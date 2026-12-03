@@ -68,7 +68,9 @@ describe('EXP-01 · o "já visto"', () => {
     expect(codigo).toContain('new IntersectionObserver(');
     expect(codigo).not.toMatch(/['"]scroll['"]/);
     expect(codigo).not.toMatch(/['"]resize['"]/);
-    expect(codigo.match(/addEventListener\(/g)).toHaveLength(2);
+    // Bloco 2: o terceiro ouvinte é o focusin das capas da Prensa (o foco deixa a capa pronta).
+    expect(codigo.match(/addEventListener\(/g)).toHaveLength(3);
+    expect(codigo).toContain("addEventListener('focusin'");
   });
 
   it('entra pelo cabeçalho, num <script> próprio, que não importa o menu', () => {

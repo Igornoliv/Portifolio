@@ -151,12 +151,14 @@ test.describe('HOM-01 e HOM-04 · capa enxuta', () => {
 
 test.describe('CAP-01 · capa-single', () => {
   for (const rota of ['/trabalhos/']) {
-    test(`${rota}: doze capas, sem foto; Lado A em papel, Lado B em negativo; adesivo só com prêmio`, async ({ page }) => {
+    test(`${rota}: doze capas, cada uma com a peça do case (Prensa); Lado A em papel, Lado B em negativo; adesivo só com prêmio`, async ({ page }) => {
       await page.setViewportSize({ width: 1440, height: 900 });
       await pronta(page, rota);
       const capas = page.locator('[data-case-card] [data-capa]');
       await expect(capas).toHaveCount(ordem.length);
-      await expect(page.locator('[data-case-card]').locator('img, picture, video, [data-badge]')).toHaveCount(0);
+      // Bloco 2: a capa leva a peça do case (uma imagem, nenhum vídeo) e deixa de ser quadrada.
+      await expect(page.locator('[data-case-card]').locator('img')).toHaveCount(ordem.length);
+      await expect(page.locator('[data-case-card]').locator('video')).toHaveCount(0);
       const vistas = await capas.evaluateAll((els) =>
         els.map((el) => {
           const s = getComputedStyle(el);
@@ -166,7 +168,12 @@ test.describe('CAP-01 · capa-single', () => {
             fundo: s.backgroundColor,
             cor: s.color,
             imagem: s.backgroundImage,
-            quadrada: Math.abs(r.width - r.height) <= 1,
+            // A peça mora dentro da capa, entre a linha e o pé, sem passar da borda.
+            pecaDentro: (() => {
+              const p = el.querySelector('[data-capa-foto]')?.getBoundingClientRect();
+              const pe = el.querySelector('.capa__pe')!.getBoundingClientRect();
+              return !!p && p.left >= r.left && p.right <= r.right && p.bottom <= pe.top + 0.5;
+            })(),
             adesivo: el.querySelector('[data-adesivo]')?.textContent ?? null,
             href: el.querySelector('a')!.getAttribute('href'),
             inclinada: s.transform !== 'none' || getComputedStyle(el.querySelector('.capa__nome')!).fontStyle !== 'normal',
@@ -181,7 +188,7 @@ test.describe('CAP-01 · capa-single', () => {
         expect(v.lado, c.slug).toBe(c.side);
         expect([v.fundo, v.cor], c.slug).toEqual(c.side === 'A' ? [PAPEL, TINTA] : [TINTA, PAPEL]);
         expect(v.imagem, c.slug).toBe('none');
-        expect(v.quadrada, c.slug).toBe(true);
+        expect(v.pecaDentro, c.slug).toBe(true);
         expect(v.inclinada, c.slug).toBe(false);
       }
       expect(Object.fromEntries(vistas.filter((v) => v.adesivo).map((v) => [v.href, v.adesivo]))).toEqual({
@@ -332,17 +339,27 @@ test.describe('TRB-01 · Todas as faixas', () => {
     expect(new Set(tops).size).toBe(Math.ceil(ordem.length / 3));
   });
 
-  test('no celular a capa da parede vira faixa: a altura é a do texto, menor que a largura', async ({ page }) => {
+  // Bloco 2 (Prensa): com a peça 16:9 dentro, a capa do celular passa da largura em altura. O que
+  // continua valendo é a "faixa": nenhum quadrado imposto, a altura é a do conteúdo (texto e peça),
+  // sem sobra embaixo do pé.
+  test('no celular a capa da parede vira faixa: a altura é a do conteúdo (texto e peça), sem quadrado imposto', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await pronta(page, '/trabalhos/');
     const medidas = await page.locator('[data-parede-capas] [data-capa]').evaluateAll((els) =>
       els.map((e) => {
         const r = e.getBoundingClientRect();
-        return r.height / r.width;
+        const dentro = e.querySelector('.capa__dentro')!;
+        const pe = e.querySelector('.capa__pe')!.getBoundingClientRect();
+        const s = getComputedStyle(e);
+        const sobra = r.bottom - parseFloat(s.borderBottomWidth) - parseFloat(getComputedStyle(dentro).paddingBottom) - pe.bottom;
+        return { proporcao: s.aspectRatio, sobra };
       }),
     );
     expect(medidas).toHaveLength(ordem.length);
-    for (const m of medidas) expect(m).toBeLessThan(0.9);
+    for (const m of medidas) {
+      expect(m.proporcao).toBe('auto');
+      expect(Math.abs(m.sobra)).toBeLessThanOrEqual(1);
+    }
   });
 });
 

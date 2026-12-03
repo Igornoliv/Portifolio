@@ -54,6 +54,7 @@ cover: "../../assets/cases/hotmart/key-visual.webp"
 coverAlt: "Mulher de turbante laranja e vestido amarelo sorri e estende um prato com três quitutes de camarão, numa sala com sofá claro, envolta por uma fita dourada. Título: O Ouro está dentro de você. Dê forma a ele."
 coverAi: true
 coverCaption: "No key visual, o ouro vem num prato."
+capaEnquadramento: "inteira"
 gallery:
   - src: "../../assets/cases/hotmart/tem-muito-valor.webp"
     alt: "Tríptico: uma mulher escreve uma receita de cheesecake num caderno; uma caneta aponta para uma planilha de preços; um homem olha por um telescópio perto da janela. À esquerda, em fundo preto: Tem muito valor que nunca ganha uma forma. Receitas. Métodos. Obsessões. Planilhas. Repertório. A parte mais difícil já existe."

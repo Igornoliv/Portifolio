@@ -25,7 +25,8 @@ const MARCAS = {
 // O que identifica cada script próprio no arquivo servido (o nome do arquivo muda a cada build).
 const PROPRIOS = {
   menu: 'dialog[data-menu-janela]',
-  // EXP-01 (Bloco 1): o "já visto" da caneta, num arquivo próprio, separado do menu.
+  // EXP-01 (Bloco 1): o "já visto" da caneta e a revelação das capas (Bloco 2), num arquivo
+  // próprio, separado do menu.
   visto: 'data-gatilho="visto"',
   ...MARCAS,
 } as const;

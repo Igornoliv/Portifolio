@@ -321,12 +321,15 @@ export function largurasDe(papel: Papel, larguraFonte: number): number[] {
  */
 export function sizesDe(papel: Papel, r: number, fileira?: { soma: number; celular: Celular }): string {
   const md = '(min-width: 48rem)';
+  // Bloco 2: o que põe duas colunas lado a lado (meia, dupla) só abre a partir de 64rem; no tablet
+  // a peça vai de borda a borda, como no celular.
+  const lg = '(min-width: 64rem)';
   switch (papel) {
     case 'principal':
     case 'sangrada':
       return '100vw';
     case 'meia':
-      return `${md} ${Math.round(Math.min(0.6, (0.7 * 900 * r) / 1440) * 100)}vw, 100vw`;
+      return `${lg} ${Math.round(Math.min(0.6, (0.7 * 900 * r) / 1440) * 100)}vw, 100vw`;
     case 'solo':
       return `${md} ${Math.round(Math.min(1, (0.82 * 900 * r) / 1440) * 100)}vw, 100vw`;
     case 'fileira': {
@@ -335,9 +338,9 @@ export function sizesDe(papel: Papel, r: number, fileira?: { soma: number; celul
       return `${md} ${Math.round((r / fileira.soma) * 100)}vw, ${celular}`;
     }
     case 'dupla-grande':
-      return `${md} 60vw, 100vw`;
+      return `${lg} 60vw, 100vw`;
     case 'dupla-pequena':
-      return `${md} 34vw, 72vw`;
+      return `${lg} 34vw, 72vw`;
     case 'panoramica':
       return `${md} 100vw, ${Math.round(352 * r)}px`;
     case 'parede':

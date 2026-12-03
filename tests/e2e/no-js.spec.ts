@@ -28,6 +28,19 @@ test.describe('sem JS e sem analytics', () => {
     await expect(page.getByRole('region', { name: /^Lado A/ }).locator('[data-case-card] a').first()).toBeVisible();
   });
 
+  // Bloco 2: a revelação das capas é só um enfeite com JS. Sem script, data-revela fica vazio e
+  // todas as capas de Todas as faixas aparecem com a peça, de uma vez.
+  test('Todas as faixas mostra todas as capas com imagem, todas à vista', async ({ page }) => {
+    await page.goto('/trabalhos/');
+    const cards = page.locator('[data-parede-capas] [data-case-card]');
+    // Pelo menos as doze publicadas (o build de teste deste arquivo soma os cases de fixture).
+    expect(await cards.count()).toBeGreaterThanOrEqual(publishedInOrder().length);
+    const estado = await cards.evaluateAll((els) =>
+      els.map((el) => ({ revela: el.getAttribute('data-revela'), opacidade: getComputedStyle(el).opacity, imagem: !!el.querySelector('[data-capa-foto] img') })),
+    );
+    for (const e of estado) expect(e).toEqual({ revela: '', opacidade: '1', imagem: true });
+  });
+
   test('case renderiza com a linha de ficha e os créditos da faixa', async ({ page }) => {
     await page.goto(`/${slug}/`);
     await expect(page.locator('h1')).toBeVisible();

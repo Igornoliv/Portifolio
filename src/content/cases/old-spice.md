@@ -54,6 +54,7 @@ cover: "../../assets/cases/old-spice/dirigivel.webp"
 coverAlt: "Ilustração de um dirigível em forma de desodorante Old Spice V·I·P 72H Proteção, com uma gôndola e dois tripulantes, sobre fundo vermelho com pelos castanhos nas bordas. Texto ao lado: O Lançamento. Para começar a caçada, Old Spice coloca no céu de São Paulo um dirigível gigante. Uma patrulha aérea contra o cecê, convocando possíveis recordistas por toda a cidade. Na lateral: VOCÊ TEM O SOVACO QUE ESTAMOS PROCURANDO? Na traseira: SE CONSEGUIR LER, LEVANTE O BRAÇO. O dirigível transforma o lançamento em mídia, espetáculo urbano, conteúdo social e uma imagem impossível de ignorar."
 coverAi: false
 coverCaption: "Proposta de lançamento. O dirigível só voou no board."
+capaEnquadramento: { foco: "0% 45%", zoom: 1.6 }
 gallery:
   - src: "../../assets/cases/old-spice/01-capa-o-filme-infinito.webp"
     alt: "Capa vermelha com pelos castanhos ilustrados no topo e na base. No centro, em letras brancas grandes: OLD SPICE / O FILME INFINITO. Acima, entre filetes: estelalves e Igor Oliveira. Nos cantos: direção de arte, 2K26, O céu é o limite, O cecê não."

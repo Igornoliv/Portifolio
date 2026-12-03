@@ -151,6 +151,17 @@ const cases = defineCollection({
         coverCaption: z.string().optional(),
         /** Canto do selo da peça principal. */
         coverSelo: canto.optional(),
+        /**
+         * Bloco 2 · Prensa: o enquadramento da peça no muro e em Todas as faixas. 'inteira' mostra a
+         * peça toda (proporção fora de 16:9); { foco, zoom } corta em CSS em volta do foco. O zoom
+         * nunca amplia: lib/prensa.ts derruba o build se zoom × 1440 passar da largura do original.
+         */
+        capaEnquadramento: z
+          .union([
+            z.literal('inteira'),
+            z.object({ foco: z.string().regex(/^\d{1,3}% \d{1,3}%$/).optional(), zoom: z.number().min(1).max(2.5).optional() }),
+          ])
+          .optional(),
         gallery: z.array(
           z.object({
             src: image(),

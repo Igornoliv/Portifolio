@@ -1,0 +1,117 @@
+/*
+ * EXP-05 · Prensa (Bloco 2): a peça do case no muro da home e na capa de Todas as faixas. Um
+ * sistema só: moldura de 2 px, um enquadramento por case (só corte, nunca amplia: lib/prensa.ts) e
+ * o selo no canto do case e, no muro, a placa de registro atrás. Importado só pelo PecaPrensa.astro.
+ * A revelação na rolagem (data-revela, scripts/visto.ts) também mora aqui: vale para a peça do muro
+ * e para o card de Todas as faixas.
+ */
+.prensa {
+  --registro: 0.3125rem; /* 5 px: quanto a placa sai do registro */
+  position: relative;
+  isolation: isolate; /* a placa (z-index -1) fica atrás da janela, nunca atrás da faixa */
+}
+.prensa__janela {
+  aspect-ratio: 16 / 9; /* a caixa existe antes da imagem: CLS zero */
+  overflow: clip;
+  border: 2px solid currentColor;
+  background: var(--color-paper); /* opaca: a placa nunca aparece pelas faixas da peça inteira */
+}
+.prensa[data-lado='B'] .prensa__janela {
+  background: var(--color-ink);
+}
+.prensa__janela :is(picture, img) {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* O enquadramento do case: o ponto de foco fica parado e o zoom cresce em volta dele. Parado. */
+.prensa__janela img {
+  object-fit: cover;
+  object-position: var(--foco, 50% 50%);
+  transform-origin: var(--foco, 50% 50%);
+  scale: var(--zoom, 1);
+}
+/* Proporção fora de 16:9 (B2, B5): a peça inteira, sobre a cor do lado. */
+.prensa__janela[data-enquadramento='inteira'] img {
+  object-fit: contain;
+}
+/* O selo no canto do case (coverSelo), por dentro da moldura. */
+.prensa__selo {
+  position: absolute;
+  z-index: 1;
+  inset: 2px auto auto 2px;
+  line-height: 0;
+}
+.prensa__selo[data-canto='topo-dir'] {
+  inset: 2px 2px auto auto;
+}
+.prensa__selo[data-canto='pe-esq'] {
+  inset: auto auto 2px 2px;
+}
+.prensa__selo[data-canto='pe-dir'] {
+  inset: auto 2px 2px auto;
+}
+
+/* A placa de registro (só no muro): a cor do lado atrás da peça. Em repouso fica alinhada, escondida
+   pela janela. Quem a tira do registro é o muro.css (hover, foco), e só com movimento permitido. */
+.prensa[data-placa]::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--color-label); /* vermelho só como fundo (guia de estilo) */
+  content: '';
+  pointer-events: none;
+}
+.prensa[data-placa][data-lado='B']::before {
+  background: var(--color-paper-deep);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .prensa[data-placa]::before {
+    transition: transform var(--dur-ui) var(--ease-saida);
+  }
+}
+
+/* Revelação (Bloco 2): a capa chega da prensa uma vez, quando entra na tela. Só existe com JS e com
+   movimento permitido; sem isso, data-revela fica vazio e nada se esconde. */
+@keyframes prensa-chega {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-revela='nao'] {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+  /* backwards, não both: o fim é o próprio estilo do card, e a animação terminada sai de
+     getAnimations(). */
+  [data-revela='sim'] {
+    animation: prensa-chega calc(6 * var(--passo-gesto)) var(--ease-freia) backwards;
+  }
+  /* Quem chega pelo teclado não espera: o foco mostra na hora o card ainda escondido. Só o 'nao':
+     o foco nunca liga nem desliga a animação (religada, ela tocaria de novo a cada Tab). O card que
+     entra na tela já com o foco dentro vira 'pronto', não 'sim' (visto.ts). */
+  [data-revela='nao']:focus-within {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (forced-colors: active) {
+  .prensa[data-placa]::before {
+    display: none;
+  }
+  .prensa__selo [data-badge] {
+    outline: 1px solid; /* fundo e letra viram as cores do sistema: o selo continua uma etiqueta */
+  }
+}
+@media print {
+  .prensa[data-placa]::before {
+    display: none;
+  }
+  [data-revela] {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+}

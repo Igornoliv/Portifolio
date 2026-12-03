@@ -1,9 +1,15 @@
 ---
 /**
  * Capa-single (CAP-01, plano §4.10): a capa de uma faixa, só tipográfica. Rosa e tinta; o Lado B
- * vem em negativo. Texto real, zero imagem: código, adesivo (só com prêmio), nome, linha e, no pé,
+ * vem em negativo. Texto real, nenhuma imagem própria: código, adesivo (só com prêmio), nome, linha e, no pé,
  * marca · ano · rótulo curto, com o ✳ pequeno de selo. Sem take riscado (D20: em nenhuma capa).
- * É o card de Todas as faixas e a base do OG (src/pages/og/[slug].png.ts).
+ * É o card de Todas as faixas e a base do OG (src/pages/og/[slug].png.ts). Em Todas as faixas, a
+ * peça do case entre a linha e o pé (slot `peca`, montada pelo CaseCard): esta capa nunca
+ * importa a peça, porque também vai nos cases.
+ *
+ * `mini` (NAV-10, Bloco 2): a miniatura da próxima faixa, no fim do case. Só <span> (o card da
+ * próxima faixa é um link: nada de bloco nem de link aqui dentro), aria-hidden (o link já diz o
+ * nome) e nenhuma imagem.
  *
  * O link do nome cobre a capa inteira e diz o nome completo: código, nome, marca, rótulo, prêmio e
  * leitura. Por isso o código, o adesivo, a marca e o rótulo do desenho ficam fora da leitura de
@@ -20,8 +26,10 @@ interface Props {
   nivel?: 'h2' | 'h3';
   /** `faixa`: em coluna única de celular a capa perde o quadrado e fica da altura do texto. */
   formato?: 'quadrada' | 'faixa';
+  /** Miniatura tipográfica da próxima faixa (ProximaFaixa.astro): só <span>, aria-hidden. */
+  mini?: boolean;
 }
-const { track, nivel = 'h3', formato = 'quadrada' } = Astro.props;
+const { track, nivel = 'h3', formato = 'quadrada', mini = false } = Astro.props;
 const { entry, code } = track;
 const c = entry.data;
 const H = nivel;
@@ -33,26 +41,44 @@ const leitura = duracaoDeLeitura(c);
 // O que o link diz além do nome que se vê: o código antes e o resto depois.
 const completo = nomeAcessivelDaCapa({ code, nome, marca: c.brand, rotuloCurto: rotulo, premio, leitura: leitura.leitor });
 const depois = completo.slice(`${code} · ${nome}`.length);
+const comPeca = Astro.slots.has('peca');
 ---
-<div
-  class="capa"
-  data-capa={c.side}
-  data-corpo={tamanhoDoNome(nome)}
-  data-formato={formato}
-  data-surface={c.side === 'B' ? 'ink' : undefined}
->
-  <div class="capa__dentro">
-    <p class="capa__topo" aria-hidden="true">
-      <span class="capa__codigo">{code}</span>
-      {premio && <span class="capa__adesivo" data-adesivo>{premio}</span>}
-    </p>
-    <div class="capa__meio">
-      <H class="capa__nome"><a href={`/${c.slug}/`}><span class="sr-only">{`${code} · `}</span>{nome}<span class="sr-only">{depois}</span></a></H>
-      {linha && <p class="capa__linha">{linha}</p>}
+{
+  mini ? (
+    <span class="capa" data-capa={c.side} data-corpo={tamanhoDoNome(nome)} data-mini data-surface={c.side === 'B' ? 'ink' : undefined} aria-hidden="true">
+      <span class="capa__dentro">
+        <span class="capa__topo">
+          <span class="capa__codigo">{code}</span>
+          {premio && <span class="capa__adesivo" data-adesivo>{premio}</span>}
+        </span>
+        <span class="capa__meio"><span class="capa__nome">{nome}</span></span>
+        <span class="capa__pe"><span>{c.year}</span><Mark class="capa__marca" /></span>
+      </span>
+    </span>
+  ) : (
+    <div
+      class="capa"
+      data-capa={c.side}
+      data-corpo={tamanhoDoNome(nome)}
+      data-formato={formato}
+      data-surface={c.side === 'B' ? 'ink' : undefined}
+      data-com-peca={comPeca ? '' : undefined}
+    >
+      <div class="capa__dentro">
+        <p class="capa__topo" aria-hidden="true">
+          <span class="capa__codigo">{code}</span>
+          {premio && <span class="capa__adesivo" data-adesivo>{premio}</span>}
+        </p>
+        <div class="capa__meio">
+          <H class="capa__nome"><a href={`/${c.slug}/`}><span class="sr-only">{`${code} · `}</span>{nome}<span class="sr-only">{depois}</span></a></H>
+          {linha && <p class="capa__linha">{linha}</p>}
+        </div>
+        <slot name="peca" />
+        <p class="capa__pe">
+          <span><span aria-hidden="true">{`${c.brand} · `}</span>{c.year}{rotulo && <span aria-hidden="true">{` · ${rotulo}`}</span>}</span>
+          <Mark class="capa__marca" />
+        </p>
+      </div>
     </div>
-    <p class="capa__pe">
-      <span><span aria-hidden="true">{`${c.brand} · `}</span>{c.year}{rotulo && <span aria-hidden="true">{` · ${rotulo}`}</span>}</span>
-      <Mark class="capa__marca" />
-    </p>
-  </div>
-</div>
+  )
+}

@@ -359,7 +359,7 @@
   }
 }
 
-/* ---------- meia ---------- */
+/* ---------- meia (texto ao lado da peça só a partir de 64rem; no tablet, empilhada) ---------- */
 [data-modulo='meia'] {
   display: grid;
   gap: 1.5rem;
@@ -370,13 +370,13 @@
 [data-modulo='meia'] > .peca .legenda {
   padding-inline: var(--gutter);
 }
-@media (max-width: 47.99rem) {
+@media (max-width: 63.999rem) {
   [data-modulo='meia'] > .peca .moldura {
     width: min(100%, calc(var(--r) * 70svh));
     margin-inline: auto;
   }
 }
-@media (min-width: 48rem) {
+@media (min-width: 64rem) {
   [data-modulo='meia'] {
     grid-template-columns: repeat(12, minmax(0, 1fr));
     column-gap: 1.5rem;
@@ -505,7 +505,7 @@
   }
 }
 
-/* ---------- dupla (sem vão morto: as duas alinhadas pelo pé do quadro) ---------- */
+/* ---------- dupla (sem vão morto: as duas alinhadas pelo pé do quadro; lado a lado só a partir de 64rem) ---------- */
 [data-modulo='dupla'] {
   display: grid;
 }
@@ -522,7 +522,7 @@
 [data-modulo='dupla'] .legenda {
   padding-inline: var(--gutter);
 }
-@media (min-width: 48rem) {
+@media (min-width: 64rem) {
   /* Subgrid: a linha 1 é a dos quadros e a 2 a das legendas. O pé dos dois quadros fica na mesma
      altura mesmo com legendas de tamanhos diferentes. */
   [data-modulo='dupla'] {
@@ -958,7 +958,7 @@ del.take__texto {
 .critica__fonte--unica::before {
   content: '· ';
 }
-@media (min-width: 48rem) {
+@media (min-width: 64rem) {
   [data-modulo='critica'] ul {
     grid-template-columns: 1fr 1fr;
     column-gap: 1.5rem;
@@ -994,7 +994,7 @@ del.take__texto {
     column-gap: 1.5rem;
   }
 }
-@media (min-width: 48rem) {
+@media (min-width: 64rem) {
   .creditos {
     grid-template-columns: repeat(12, minmax(0, 1fr));
     column-gap: 1.5rem;
@@ -1216,7 +1216,7 @@ del.take__texto {
       animation-timeline: --grupo;
       animation-range: cover 0% cover 100%;
     }
-    @media (min-width: 48rem) {
+    @media (min-width: 64rem) {
       [data-modulo='dupla'] .pequena > .moldura {
         animation-name: encarte-sobe;
       }

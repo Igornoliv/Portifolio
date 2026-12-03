@@ -405,15 +405,15 @@ describe('sizesDe e larguras', () => {
   it('strings exatas de cada módulo', () => {
     expect(sizesDe('principal', r169)).toBe('100vw');
     expect(sizesDe('sangrada', r169)).toBe('100vw');
-    expect(sizesDe('meia', r169)).toBe('(min-width: 48rem) 60vw, 100vw');
-    expect(sizesDe('meia', 0.8)).toBe('(min-width: 48rem) 35vw, 100vw');
+    expect(sizesDe('meia', r169)).toBe('(min-width: 64rem) 60vw, 100vw');
+    expect(sizesDe('meia', 0.8)).toBe('(min-width: 64rem) 35vw, 100vw');
     expect(sizesDe('solo', r169)).toBe('(min-width: 48rem) 91vw, 100vw');
     expect(sizesDe('solo', 0.8)).toBe('(min-width: 48rem) 41vw, 100vw');
     expect(sizesDe('fileira', 0.8, { soma: 0.8 + 0.5625, celular: 'trilho' })).toBe('(min-width: 48rem) 59vw, min(86vw, 307px)');
     expect(sizesDe('fileira', 0.5625, { soma: 0.8 + 0.5625, celular: 'trilho' })).toBe('(min-width: 48rem) 41vw, min(86vw, 216px)');
     expect(sizesDe('fileira', r169, { soma: 2 * r169, celular: 'pilha' })).toBe('(min-width: 48rem) 50vw, 100vw');
-    expect(sizesDe('dupla-grande', r169)).toBe('(min-width: 48rem) 60vw, 100vw');
-    expect(sizesDe('dupla-pequena', 0.8)).toBe('(min-width: 48rem) 34vw, 72vw');
+    expect(sizesDe('dupla-grande', r169)).toBe('(min-width: 64rem) 60vw, 100vw');
+    expect(sizesDe('dupla-pequena', 0.8)).toBe('(min-width: 64rem) 34vw, 72vw');
     expect(sizesDe('panoramica', 2)).toBe('(min-width: 48rem) 100vw, 704px');
     expect(sizesDe('panoramica', 21 / 9)).toBe('(min-width: 48rem) 100vw, 821px');
     expect(sizesDe('parede', r169)).toBe('(min-width: 48rem) 478px, 299px');

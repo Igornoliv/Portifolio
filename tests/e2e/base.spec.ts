@@ -223,25 +223,20 @@ test.describe('TC-07: selo', () => {
     expect(total).toBeGreaterThan(10);
   });
 
-  // CAP-01: em Todas as faixas o card é a capa-single, sem imagem. Na home (muro, 02/12) a faixa
-  // leva a peça do case, e o selo de IA ou de Simulado vai junto, em cima da peça. Nas duas, o
-  // adesivo do prêmio cabe na capa em uma linha.
-  test('em 320 px: foto com selo só na home, nenhuma em Todas as faixas; o adesivo cabe numa linha', async ({ page }) => {
+  // Prensa (Bloco 2): a faixa do muro (home) e a capa de Todas as faixas levam a mesma peça do case,
+  // e o selo de IA ou de Simulado vai dentro dela, no canto do case. Nas duas, o adesivo do prêmio
+  // cabe na capa em uma linha.
+  test('em 320 px: toda faixa e toda capa têm a peça, o selo fica dentro dela, no canto do case; o adesivo cabe numa linha', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 800 });
     for (const rota of ['/', '/trabalhos/']) {
       await page.goto(rota);
-      if (rota === '/') {
-        const cards = page.locator('[data-case-card]');
-        await expect(cards.locator('[data-capa-foto] img')).toHaveCount(await cards.count());
-        // Toda foto marcada como IA ou simulada mostra o selo, dentro do quadro da foto.
-        for (const selo of await page.locator('[data-case-card] [data-badge]').all()) {
-          await expect(selo.locator('xpath=ancestor::*[@data-capa-foto]')).toHaveCount(1);
-        }
-        expect(await page.locator('[data-case-card] [data-badge]').count()).toBeGreaterThan(0);
-      } else {
-        await expect(page.locator('[data-case-card] img')).toHaveCount(0);
-        await expect(page.locator('[data-case-card] [data-badge]')).toHaveCount(0);
+      const cards = page.locator('[data-case-card]');
+      await expect(cards.locator('[data-capa-foto] img'), rota).toHaveCount(await cards.count());
+      // Toda peça marcada como IA ou simulada mostra o selo, dentro da peça (A2, A3, B4).
+      for (const selo of await page.locator('[data-case-card] [data-badge]').all()) {
+        await expect(selo.locator('xpath=ancestor::*[@data-capa-foto]')).toHaveCount(1);
       }
+      expect(await page.locator('[data-case-card] [data-badge]').count(), rota).toBeGreaterThan(0);
       const medidas = await page.locator('[data-case-card] [data-adesivo]').evaluateAll((els) =>
         els.map((el) => {
           const b = el.getBoundingClientRect();

@@ -1,0 +1,47 @@
+---
+/**
+ * EXP-05 · Prensa (Bloco 2): a peça do case, a mesma no muro da home e na capa de Todas as faixas.
+ * Moldura de 2 px, o enquadramento do case (capaEnquadramento: só corte em CSS, lib/prensa.ts), o
+ * selo no canto do case (coverSelo, como na página do case) e, no muro, a placa de registro atrás.
+ * A imagem é decorativa (alt vazio): o link da faixa ou da capa já diz o nome inteiro.
+ * data-revela: revela uma vez na rolagem (scripts/visto.ts). Estilo em prensa.css.
+ * Só o MuroFaixa e o CaseCard importam este componente (nunca a CapaSingle: ela também vai nos cases).
+ */
+import '../styles/prensa.css';
+import { Picture } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { SELO_PADRAO } from '../lib/encarte';
+import { enquadramento, largurasDaPeca, sizesDaPeca, type ContextoPeca } from '../lib/prensa';
+import SimulatedBadge from './SimulatedBadge.astro';
+
+interface Props {
+  c: CollectionEntry<'cases'>['data'];
+  contexto: ContextoPeca;
+  /** A placa de registro atrás da peça (só no muro). */
+  placa?: boolean;
+  /** Revela uma vez, ao entrar na tela (só onde a peça fica à vista em repouso). */
+  revela?: boolean;
+  class?: string;
+}
+const { c, contexto, placa = false, revela = false, class: extra } = Astro.props;
+const e = enquadramento(c.capaEnquadramento);
+const larguras = largurasDaPeca(c.cover.width, e.zoom);
+const comIa = c.coverAi && !c.semSeloIa;
+const selo = comIa ? 'ia' : c.coverSimulated ? 'simulado' : null;
+---
+<div class:list={['prensa', extra]} data-capa-foto data-lado={c.side} data-placa={placa ? '' : undefined} data-revela={revela ? '' : undefined}>
+  <div class="prensa__janela" data-enquadramento={e.inteira ? 'inteira' : undefined} style={`--foco:${e.foco};--zoom:${e.zoom}`}>
+    <Picture
+      src={c.cover}
+      alt=""
+      formats={['avif', 'webp']}
+      fallbackFormat="webp"
+      widths={larguras}
+      width={Math.max(...larguras)}
+      sizes={sizesDaPeca(contexto, e.zoom)}
+      loading="lazy"
+      decoding="async"
+    />
+  </div>
+  {selo && <span class="prensa__selo" data-canto={c.coverSelo ?? SELO_PADRAO}><SimulatedBadge kind={selo} /></span>}
+</div>

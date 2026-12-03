@@ -57,6 +57,7 @@ coverAlt: "Slide lilás com as marcas Petlove e Tinder, a palavra Apresentam e o
 coverAi: false
 coverSimulated: true
 coverCaption: "Onde o falso aluguel termina: o perfil agora é do próprio golden."
+capaEnquadramento: "inteira"
 gallery:
   - src: "../../assets/cases/petfishing/01-materia-vice-print.webp"
     alt: "Slide preto com o print de uma matéria da VICE, na seção Relationships. Título: “Introducing ‘Petfishing,’ the Dating Trend Turning Dogs and Cats Into Bait”. Linha fina: “Experts say using someone else’s pet to get matches can seem harmless, but it may create false compatibility.” Assinatura: Sammi Caramela, 21 de julho de 2026. Embaixo, num cartão branco, a tradução do título e da linha fina para o português. No canto, a marca Redhook e “PR Stunt 2026”."

@@ -7,14 +7,16 @@
  * O tamanho e a largura da letra de cada linha vêm de src/content/muro.json, medidos por
  * scripts/gerar-muro.mjs: nada é calculado no navegador. O link do nome cobre a faixa inteira e diz
  * o nome completo, como na capa-single.
+ *
+ * A peça é a da Prensa (PecaPrensa.astro): o enquadramento e o selo vêm do case; a placa de registro
+ * sai do lugar no hover e no foco.
  */
 import '../styles/muro.css';
-import { Picture } from 'astro:assets';
 import medidas from '../content/muro.json';
 import { nomeAcessivelDaCapa, seloDoPremio } from '../lib/capa';
 import { nomePublico, type Track } from '../lib/cases';
 import { duracaoDeLeitura } from '../lib/duracao';
-import SimulatedBadge from './SimulatedBadge.astro';
+import PecaPrensa from './PecaPrensa.astro';
 
 interface Props {
   track: Track;
@@ -24,7 +26,6 @@ const c = entry.data;
 const nome = nomePublico(entry);
 const premio = seloDoPremio(c.recognition);
 const rotulo = c.rotuloCurto ?? '';
-const comIa = c.coverAi && !c.semSeloIa;
 const leitura = duracaoDeLeitura(c);
 const completo = nomeAcessivelDaCapa({ code, nome, marca: c.brand, rotuloCurto: rotulo, premio, leitura: leitura.leitor });
 const depois = completo.slice(`${code} · ${nome}`.length);
@@ -45,22 +46,7 @@ const linhas = (c.frase ?? []).map((texto) => {
       </p>
     )
   }
-  <div class="muro__foto" data-capa-foto>
-    <Picture
-      src={c.cover}
-      alt=""
-      formats={['avif', 'webp']}
-      fallbackFormat="webp"
-      widths={[320, 480, 720]}
-      width={720}
-      sizes="(min-width: 48rem) 20rem, 100vw"
-      loading="lazy"
-      decoding="async"
-    />
-    {(comIa || c.coverSimulated) && (
-      <span class="muro__selo"><SimulatedBadge kind={comIa ? 'ia' : 'simulado'} /></span>
-    )}
-  </div>
+  <PecaPrensa c={c} contexto={c.side === 'B' ? 'muro-B' : 'muro-A'} placa revela class="muro__foto" />
   </div>
   <div class="muro__ficha">
     <h3 class="muro__nome"><a href={`/${c.slug}/`}><span class="muro__codigo">{code}<span class="sr-only">{' · '}</span></span>{nome}<span class="sr-only">{depois}</span></a></h3>

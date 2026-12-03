@@ -1,6 +1,7 @@
 /*
  * Capa-single (CAP-01, plano §4.10): a capa de cada faixa, só tipográfica. Rosa e tinta, mais nada.
- * Lado A: papel com filete de tinta. Lado B: negativo (tinta com letra de papel). Zero imagem.
+ * Lado A: papel com filete de tinta. Lado B: negativo (tinta com letra de papel). Nenhuma imagem
+ * própria: em Todas as faixas a peça do case entra pelo slot (PecaPrensa, prensa.css).
  * Importado só pelo CapaSingle.astro. Cores e fontes vêm dos tokens do @theme (global.css).
  *
  * O texto mede pela largura da própria capa (cqi) somada a rem: cresce com a capa e também com o
@@ -27,6 +28,47 @@
   .capa[data-formato='faixa'] {
     aspect-ratio: auto;
   }
+}
+/* A miniatura (NAV-10, Bloco 2): a capa da próxima faixa no fim do case. Só tipografia, toda em
+   <span> (o card é um link): o nome volta a ser bloco, para a margem e o balance valerem. No celular
+   é a capa fechada: código e ✳, sem o nome (o nome grande está logo embaixo), sem o ano e sem o
+   adesivo (não cabem em 6rem). */
+.capa[data-mini] {
+  width: 100%;
+}
+.capa[data-mini] .capa__nome {
+  display: block;
+}
+@media (max-width: 47.999rem) {
+  .capa[data-mini] :is(.capa__meio, .capa__pe > span, .capa__adesivo) {
+    display: none;
+  }
+  .capa[data-mini] .capa__pe {
+    justify-content: flex-end; /* sem o ano, o ✳ fica no canto de baixo à direita */
+  }
+}
+/* Com a peça (só em Todas as faixas, Bloco 2): a capa deixa de ser quadrada e cresce para baixo; as
+   capas da mesma fileira ficam da mesma altura (a mais alta manda). A peça desce até o pé, para as
+   peças da fileira ficarem alinhadas; a folga sobra entre a linha e a peça. */
+.capa[data-com-peca] {
+  flex: 1;
+  aspect-ratio: auto;
+}
+.capa__peca {
+  margin-top: auto;
+  margin-bottom: clamp(0.75rem, 4cqi, 1.25rem);
+}
+.capa[data-com-peca] .capa__pe {
+  margin-top: 0;
+}
+[data-parede-capas] [data-case-card] {
+  display: flex;
+  flex-direction: column;
+}
+[data-parede-capas] .luva {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
 }
 .capa__dentro {
   display: flex;
@@ -79,6 +121,7 @@
 }
 .capa__nome a::after {
   position: absolute;
+  z-index: 2; /* por cima da peça (Bloco 2), como o link da faixa do muro (muro.css) */
   inset: 0;
   content: '';
 }
@@ -134,11 +177,14 @@
   .capa__adesivo {
     outline: 1px solid;
   }
+  :is([data-parede-capas], [data-proxima]) .luva::before {
+    background-image: none; /* a luva vira só contorno */
+  }
 }
 
 /*
- * MOV-09 · o deslize "Tira da capa": o momento de Todas as faixas (plano §5.0). Só na parede de
- * capas ([data-parede-capas]); na home nada desliza.
+ * MOV-09 · o deslize "Tira da capa": o momento de Todas as faixas (plano §5.0). Na parede de
+ * Todas as faixas e na capa da próxima faixa (Bloco 2, [data-proxima]); na home nada desliza.
  * A luva é um contorno do tamanho da capa, parado atrás dela (nunca por cima: não cobre texto).
  * Com mouse, no hover ou no foco do teclado, a capa desliza 16 px para fora da luva e o rótulo
  * "Abrir faixa →" aparece embaixo. No toque e com "reduzir movimento" não há deslize e o rótulo
@@ -147,16 +193,25 @@
 .luva {
   position: relative;
 }
-[data-parede-capas] .luva::before {
+:is([data-parede-capas], [data-proxima]) .luva::before {
   position: absolute;
   inset: 0;
   border: 2px solid var(--color-ink);
-  background: var(--color-paper-deep);
+  background-color: var(--color-paper-deep);
+  /* Retícula (Bloco 2): pontos de tinta em grade diagonal, parados. Só aparece quando a capa sai
+     da luva (MOV-09). */
+  background-image:
+    radial-gradient(circle, var(--color-ink) 22%, transparent 26%),
+    radial-gradient(circle, var(--color-ink) 22%, transparent 26%);
+  background-position:
+    0 0,
+    0.1875rem 0.1875rem;
+  background-size: 0.375rem 0.375rem;
   content: '';
 }
 /* Só a partir de 48rem: em janela estreita com mouse a capa deslizada encostava na borda da tela. */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (min-width: 48rem) {
-  [data-parede-capas] .capa {
+  :is([data-parede-capas], [data-proxima]) .capa {
     transition: transform var(--dur-ui) var(--ease-saida);
   }
   /* O pé de fora vira duas linhas fixas: categoria e leitura em cima, o rótulo embaixo. Escondido,
@@ -170,10 +225,86 @@
     opacity: 0;
     transition: opacity var(--dur-ui) var(--ease-saida);
   }
-  [data-parede-capas] [data-case-card]:is(:hover, :has(:focus-visible)) .capa {
+  :is([data-parede-capas] [data-case-card]:is(:hover, :has(:focus-visible)), [data-proxima]:is(:hover, :focus-visible)) .capa {
     transform: translateX(1rem);
   }
   [data-parede-capas] [data-case-card]:is(:hover, :has(:focus-visible)) .capa-fora__tira {
     opacity: 1;
+  }
+}
+
+/* No toque o rótulo "Abrir faixa" fica à vista e é tocável: alvo de 44 px (Bloco 2). Com mouse não
+   muda. */
+@media (pointer: coarse) {
+  .capa-fora {
+    align-items: center; /* a categoria na altura do rótulo de 44 px, não presa no topo */
+  }
+  .capa-fora__tira {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+}
+
+/* NAV-10 · O card da próxima faixa com a capa (Bloco 2). Celular: a capa fechada (6rem) à esquerda
+   da etiqueta. A partir de 48rem: a capa à direita do texto, 13rem
+   (a 12rem "TRANSPLANET" passava 4 px da capa); a partir de 64rem, 14rem. */
+.proxima__luva {
+  display: block;
+}
+/* O card com o mouse em cima ou pressionado vira tinta: a capa do Lado B, também tinta, ganha a
+   borda de papel para não sumir no fundo. */
+[data-proxima]:is(:hover, :active, [data-pressionado]) .capa[data-capa='B'] {
+  border-color: var(--color-paper);
+}
+[data-proxima] {
+  grid-template-columns: 6rem minmax(0, 1fr);
+  column-gap: 0.75rem;
+}
+/* A 320 a etiqueta "Próxima faixa · B5 →" pede 182 px: até 22,5rem de tela a capa fechada fica
+   com 5rem, e a etiqueta cabe numa linha ao lado dela. */
+@media (max-width: 22.499rem) {
+  [data-proxima] {
+    grid-template-columns: 5rem minmax(0, 1fr);
+  }
+}
+[data-proxima] > * {
+  grid-column: 1 / -1;
+}
+[data-proxima] > .proxima__luva {
+  grid-row: 1;
+  grid-column: 1;
+}
+[data-proxima] > [data-proxima-etiqueta] {
+  grid-row: 1;
+  grid-column: 2;
+  align-self: start;
+}
+@media (min-width: 48rem) {
+  [data-proxima] {
+    grid-template-columns: minmax(0, 1fr) 13rem;
+    column-gap: 2rem;
+  }
+  [data-proxima] > * {
+    grid-column: 1;
+  }
+  [data-proxima] > .proxima__luva {
+    grid-row: 1 / span 3;
+    grid-column: 2;
+    align-self: center;
+  }
+  [data-proxima] > [data-proxima-etiqueta] {
+    grid-column: 1;
+  }
+  /* Ao lado da capa a coluna do nome é mais estreita: 7vw (no lugar dos 8vw do card) mantém a seta
+     na linha do nome ("PETFISHING →" a 768 e 820), sem mudar o piso nem o teto. */
+  [data-proxima] > .proxima__nome {
+    font-size: clamp(2rem, 7vw, 6.5rem);
+  }
+}
+@media (min-width: 64rem) {
+  [data-proxima] {
+    grid-template-columns: minmax(0, 1fr) 14rem;
+    column-gap: 3rem;
   }
 }

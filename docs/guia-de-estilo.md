@@ -37,8 +37,9 @@ Uma página. Vale para todo texto e cor do site. Em dúvida, a clareza ganha da 
 ## Muro de títulos (home)
 - Lado A e Lado B da home são a parede de frases. A frase vem do case (`frase`, uma ou duas linhas).
 - Mudou uma `frase`: rode `node scripts/gerar-muro.mjs`. O build para se a linha não foi medida.
-- A peça aparece no hover e no foco (Esc esconde). No toque e em tela estreita, fica sempre à vista, com o selo.
+- A peça aparece no hover e no foco (Esc esconde). No toque fica sempre à vista, com o selo: no celular embaixo da ficha, no tablet ao lado dela (Lado A) ou embaixo (Lado B, em duas colunas).
 - A Archivo de largura variável (recorte de 10 KB) só carrega na home.
+- Capas (Prensa): a peça é a mesma no muro e em Todas as faixas; o enquadramento mora no case (`capaEnquadramento`) e nunca amplia o original.
 
 ## Currículo (Sobre)
 - Os fatos moram em `src/content/curriculo.ts`. Empresas, cargos e marcas só aparecem ali (OK do Igor, 02/12/2026).

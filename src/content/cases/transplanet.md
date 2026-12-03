@@ -56,6 +56,7 @@ coverAi: true
 coverSimulated: true
 coverCaption: "Três prédios, três perguntas de 2047."
 coverSelo: "topo-dir"
+capaEnquadramento: { foco: "75% 50%", zoom: 1.4 }
 gallery:
   - src: "../../assets/cases/transplanet/04-conceito-transform-the-space-in-between.webp"
     alt: "Foto em preto e branco de mãos de pessoas idosas, uma sobre a outra. Por cima, o texto “TRANSFORM THE SPACE” em caixa-alta e “in between” em letra cursiva vazada, com detalhes gráficos em verde."

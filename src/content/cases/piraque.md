@@ -55,6 +55,7 @@ cover: "../../assets/cases/piraque/capa-trio.webp"
 coverAlt: "Três cartazes verticais da Piraquê lado a lado. Quebrar dá azar. Sobrar Piraquê é milagre: um biscoito de chocolate em pedaços. No centro, Antes só do que dividir com encosto: quatro mãos de fantasma agarram um biscoito. Nem morto eu divido a Goiabinha: mãos de esqueleto pegam biscoitos de uma abóbora."
 coverAi: true
 coverCaption: "Três dos oito títulos. O do meio foi para o shortlist."
+capaEnquadramento: "inteira"
 gallery:
   - src: "../../assets/cases/piraque/pescoco.webp"
     alt: "Cartaz vermelho da Piraquê: boca com batom e dentes de vampiro morde uma Goiabinha. Texto: Nem toda vontade é de pescoço."
