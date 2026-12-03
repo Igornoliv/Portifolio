@@ -11,9 +11,19 @@
  *     <figcaption>"07 / 12" (mono, aria-hidden) + "Peça 7 de 12." (sr-only) + a legenda</figcaption>
  *   </figure>
  *
- * Só `--r` vai no atributo `style` (a CSP permite estilo inline; nada de script inline).
+ * Com `relogio` (Bloco 3, Piraquê), a moldura vira o gabarito de um relógio de rua em traço:
+ * visor com o número da peça antes do Quadro e poste depois dos Selos, os dois `aria-hidden`.
+ *
+ * Bloco 3 · véu da câmera (The Seat Issue): `.veu`, aria-hidden, entre o Quadro e os Selos; acima
+ * da imagem, abaixo dos selos e do anel de foco; fecha, segura e some uma vez, pelo alvo interno
+ * (`.veu__alvo`, a caixa do furo) que o visto.ts observa. O `.veu__pano` vem logo depois do alvo.
+ *
+ * `--r` (e `--soma` na fileira) e, no véu, `--furo-x`, `--furo-y`, `--furo-l`, `--origem` e
+ * `--escala` vão no atributo `style` (a CSP permite estilo inline; nada de script inline).
  */
 import { encarte as copy } from '../../content/site';
+import { doisDigitos } from '../../lib/encarte';
+import { veuDe } from '../../lib/veu';
 import Quadro from './Quadro.astro';
 import Selos from './Selos.astro';
 import type { Carga, PecaDoCase } from './tipos';
@@ -27,12 +37,24 @@ interface Props {
   parede?: boolean;
   /** Panorâmica: o quadro fica num contêiner de rolagem lateral (celular), com nome. */
   pan?: { id: string; rotulo: string };
+  /** Bloco 3 · gabarito de relógio de rua em volta do quadro (fileira com moldura). */
+  relogio?: boolean;
   [key: `data-${string}`]: unknown;
 }
-const { peca: p, total, class: className, carga, parede = false, pan, ...rest } = Astro.props;
+const { peca: p, total, class: className, carga, parede = false, pan, relogio = false, ...rest } = Astro.props;
+// Bloco 3 · o véu só no palco, nunca em vídeo (o esquema já barra) nem na parede.
+const veu = !parede && !p.video && p.item?.veu ? { ...veuDe(p.item.veu, p.w, p.h), furo: p.item.veu } : null;
 ---
-<figure class:list={['peca', className]} data-peca={p.num} style={`--r:${p.r.toFixed(4)}`} {...rest}>
+<figure
+  class:list={['peca', className]}
+  data-peca={p.num}
+  data-relogio={relogio ? '' : undefined}
+  data-veu={veu ? '' : undefined}
+  style={`--r:${p.r.toFixed(4)}`}
+  {...rest}
+>
   <div class="moldura">
+    {relogio && <span class="relogio__visor" aria-hidden="true">{doisDigitos(p.num)}</span>}
     {
       pan ? (
         <div class="pan" id={pan.id} role="group" aria-label={pan.rotulo}>
@@ -42,7 +64,24 @@ const { peca: p, total, class: className, carga, parede = false, pan, ...rest } 
         <Quadro peca={p} carga={carga} />
       )
     }
+    {
+      veu && (
+        <span
+          class="veu"
+          aria-hidden="true"
+          style={`--furo-x:${veu.furo.x}%;--furo-y:${veu.furo.y}%;--furo-l:${veu.furo.largura}%;--origem:${veu.origem};--escala:${veu.escala}`}
+        >
+          <span class="veu__alvo" data-revela=""></span>
+          <span class="veu__pano">
+            <svg viewBox={`0 0 ${p.w} ${p.h}`} preserveAspectRatio="none" focusable="false">
+              <path d={veu.d} fill-rule="evenodd" />
+            </svg>
+          </span>
+        </span>
+      )
+    }
     {!parede && <Selos ai={p.ai} simulated={p.simulated} canto={p.selo} />}
+    {relogio && <span class="relogio__poste" aria-hidden="true"></span>}
   </div>
   <slot name="depois" />
   {

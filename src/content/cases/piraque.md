@@ -71,6 +71,7 @@ gallery:
     bloco: 2
     peso: "grande"
     layout: "fileira"
+    moldura: "relogio"
   - src: "../../assets/cases/piraque/maldicao.webp"
     alt: "Cartaz da Piraquê: um biscoito de chocolate no centro de um círculo com estrela, sobre madeira. Texto: Deu vontade. Que se dane a maldição."
     caption: "A maldição, vencida no título."
@@ -78,6 +79,7 @@ gallery:
     bloco: 2
     peso: "grande"
     layout: "fileira"
+    moldura: "relogio"
   - src: "../../assets/cases/piraque/fantasma.webp"
     alt: "Cartaz da Piraquê com fundo vermelho e rosa: uma mão de fantasma segura um biscoito de chocolate. Texto: A essa hora, até fantasma belisca."
     caption: "O fantasma, fora do horário."
@@ -85,6 +87,7 @@ gallery:
     bloco: 2
     peso: "grande"
     layout: "fileira"
+    moldura: "relogio"
   - src: "../../assets/cases/piraque/bicho-papao.webp"
     alt: "Cartaz roxo da Piraquê: a pata peluda e colorida de um monstro segura uma Goiabinha. Texto: Essa Goiabinha nem o bicho-papão tem moral pra resistir."
     caption: "O bicho-papão, sem moral."
@@ -92,6 +95,7 @@ gallery:
     bloco: 2
     peso: "grande"
     layout: "fileira"
+    moldura: "relogio"
   - src: "../../assets/cases/piraque/encosto.webp"
     alt: "Cartaz azul da Piraquê: quatro mãos de fantasma agarram um biscoito amanteigado. Texto: Antes só do que dividir com encosto."
     caption: "O do encosto, em tamanho de destaque."

@@ -9,9 +9,11 @@ import {
   CANTOS,
   CINTA_MAX_PALAVRAS,
   LAYOUTS,
+  MOLDURAS,
   PESOS,
   TIPOS_VIDEO,
   conferirCase,
+  conferirSinal,
   contaPalavras,
 } from './lib/encarte';
 import { conferirSessao } from './lib/sessoes';
@@ -98,6 +100,8 @@ const cases = defineCollection({
             titulo: z.string().max(70).optional(),
             /** Cerca de 50 a 80 palavras. */
             body: z.string(),
+            /** Bloco 3 · linhas projetadas (TransPlanet), copiadas do coverAlt: até 3, sem texto novo. */
+            sinal: z.array(z.string()).min(1).max(3).optional(),
           }),
         ),
         /** "Tira da capa": ao lado do h1 no desktop, depois da peça principal no celular. */
@@ -192,6 +196,13 @@ const cases = defineCollection({
             titulo: z.string().max(40).optional(),
             /** Canto do selo IA/Simulado (padrão topo-esq). Em vídeo, nunca pe-dir. */
             selo: canto.optional(),
+            /** Bloco 3 · só com layout fileira: a fileira vira gabaritos de relógio de rua (Piraquê). */
+            moldura: z.enum(MOLDURAS).optional(),
+            /** Bloco 3 · "A câmera fica": véu que fecha uma vez em volta do assento. Canto e largura do furo, em %. */
+            veu: z
+              .object({ x: z.number().min(0).max(100), y: z.number().min(0).max(100), largura: z.number().gt(0).max(100) })
+              .strict()
+              .optional(),
           }),
         ),
         /** Título da aba e do og:title (SEO): de 50 a 60 caracteres. Sem ele, "<código> · <nome> · IGOR". */
@@ -201,6 +212,10 @@ const cases = defineCollection({
       })
       .superRefine((data, ctx) => {
         for (const message of conferirCase(data)) ctx.addIssue({ code: z.ZodIssueCode.custom, message });
+        // Bloco 3 · o sinal da TransPlanet é cópia do coverAlt, letra por letra.
+        for (const message of conferirSinal(data.slug, data.story, data.coverAlt)) {
+          ctx.addIssue({ code: z.ZodIssueCode.custom, message });
+        }
         // TAK-03: take da dupla sem OK, nota longa ou critério longo derrubam o build.
         for (const message of data.takes ? conferirTakes(data.takes) : []) {
           ctx.addIssue({ code: z.ZodIssueCode.custom, message: `${data.slug}: ${message}` });

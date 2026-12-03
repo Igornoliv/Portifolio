@@ -176,6 +176,18 @@ export const encarte = {
   /** Marca do take que não é só dele (TAK-03): só vai ao ar com o OK escrito da dupla. */
   takeDaDupla: 'take da dupla',
   takesContador: (riscados: number) => `${riscados} ${riscados === 1 ? 'riscado' : 'riscados'} · 1 ficou`,
+  /**
+   * Bloco 3 · legenda da fileira em relógio de rua (Piraquê). 1ª frase: piraque.md:26 e :33.
+   * 2ª frase: igual a piraque.md:42, de propósito: exceção registrada à AC-08 (a trava lê só o
+   * .md); "não veiculado" no rótulo, :10. [CONFIRMAR a repetição; alternativa: ", não veiculado."]
+   * O teste 3 de interacoes.test.ts confere as duas frases contra o case e o rótulo.
+   */
+  relogio: 'Formato proposto para relógio de rua. Não foi para os relógios.',
+  /** Bloco 3 · os dois botões da virada (Petfishing): palavras do próprio case (petfishing.md:37, :84, :85). */
+  viradaAntes: 'Anúncio',
+  viradaDepois: 'Reservar',
+  /** Bloco 3 · rótulo do sinal de 2047 (TransPlanet): "Na proposta" (transplanet.md:35) e capa simulada (:60). */
+  sinal: 'Proposta · simulado',
 } as const;
 
 /**

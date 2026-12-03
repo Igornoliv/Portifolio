@@ -33,6 +33,10 @@ story:
   - heading: "A cidade pergunta"
     titulo: "Signal from 2047"
     body: "A saída do time foi deixar o futuro falar. Na proposta, prédios de regiões movimentadas de São Paulo receberiam, toda noite, uma pergunta vinda de 2047. Uma por fachada, com QR code. A projeção só apareceria depois de escurecer, como se a cidade falasse. Sem slogan. Só pergunta que pega você no meio do pensamento."
+    sinal:
+      - "What part of yourself are you ready to transform?"
+      - "Is the life you’re building the one you want?"
+      - "Is 2047 becoming what you dreamed it would be?"
   - heading: "Quatro manifestos"
     titulo: "Muita ideia, pouca vaga"
     body: "Na mesa do time, teve de tudo: entrevista com o eu do futuro, curadoria pelo batimento cardíaco, bicicleta de neon na avenida. Nem tudo chegou ao pitch. Fiquei com o manifesto e o roteiro do filme. O manifesto passou por quatro versões. Uma fechava em “Onde o próximo passo acontece.” Outra falava de cruzamentos. Outra morava no intervalo entre 2027 e 2047. A que ficou coube em doze quadros."

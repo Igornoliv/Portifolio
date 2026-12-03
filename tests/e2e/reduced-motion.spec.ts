@@ -53,7 +53,8 @@ test.describe('com reduzir movimento', () => {
     // de document.getAnimations(), com a caneta); no Sobre, a caneta que assina o nome nos créditos (MOM-02) e a foto; no Contato, o título, o
     // e-mail e o botão; em Todas as faixas, a capa que desliza, o rótulo e a revelação do card
     // (MOV-09, Bloco 2); no muro da home, a peça que chega na rolagem (Bloco 2); na faixa, o título e
-    // a peça principal. E, em toda rota, nenhuma animação viva.
+    // a peça principal; nos cases do Bloco 3, o relógio, o véu, a troca da virada e o sinal. E, em
+    // toda rota, nenhuma animação viva.
     test(`o momento da página fica parado em ${route}`, async ({ page }) => {
       await page.goto(route);
       await expect(page.locator('[data-animate]')).toHaveCount(0);
@@ -62,6 +63,10 @@ test.describe('com reduzir movimento', () => {
         '/trabalhos/': 'h1, [data-parede-capas] .capa, [data-parede-capas] [data-tira-da-capa], [data-parede-capas] [data-case-card]',
         '/sobre/': 'h1, [data-creditos-autor], [data-creditos-autor] *, [data-foto-sobre]',
         '/contato/': 'h1, [data-email-texto], button[data-copiar-email]',
+        '/piraque/': 'h1, .cabeca img, .relogio__visor, [data-moldura="relogio"] .moldura',
+        '/the-seat-issue/': 'h1, .cabeca img, .veu__pano',
+        '/petfishing/': 'h1, .cabeca img, [data-modulo="virada"] .moldura',
+        '/transplanet/': 'h1, .cabeca img, .sinal__linha',
       };
       const animated = await page.locator(momentos[route] ?? 'h1, .cabeca img').evaluateAll((els) =>
         els.map((el) => {

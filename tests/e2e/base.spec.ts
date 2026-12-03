@@ -123,6 +123,23 @@ test.describe('TC-01 e TC-02: fontes', () => {
     }
   });
 
+  // Bloco 3 · o sinal de 2047 (TransPlanet): as perguntas das fachadas na letra do roteiro
+  // (Courier Prime 400, a mesma da home). Um arquivo a mais na rota, nunca pré-carregado, e só as
+  // linhas do sinal usam.
+  test('a TransPlanet baixa a Archivo e a Courier Prime 400 do sinal, sem pré-carga', async ({ page }) => {
+    const pedidas = [...new Set(await fontesPedidas(page, '/transplanet/'))].map((f) => f.replace(/\.[\w-]+\.woff2$/, '.woff2')).sort();
+    expect(pedidas).toEqual(['archivo-latin-wght-normal.woff2', 'courier-prime-latin-400-normal.woff2']);
+    const precarga = await page.locator('link[rel="preload"][as="font"]').evaluateAll((ls) => ls.map((l) => l.getAttribute('href') ?? ''));
+    expect(precarga).toHaveLength(1);
+    expect(precarga[0]).toMatch(/archivo/);
+    const outros = await page.evaluate(() =>
+      [...document.querySelectorAll('body *')]
+        .filter((el) => /courier/i.test(getComputedStyle(el).fontFamily) && !el.closest('.sinal__linhas'))
+        .map((el) => `${el.tagName}.${el.className}`),
+    );
+    expect(outros).toEqual([]);
+  });
+
   test('BASE-12: o rodapé aponta para as duas licenças, e elas respondem com o texto da OFL', async ({ page, request }) => {
     await page.goto('/contato/');
     const rodape = page.getByRole('contentinfo');

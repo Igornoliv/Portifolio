@@ -98,6 +98,7 @@ gallery:
     ai: true
     bloco: 4
     peso: "grande"
+    veu: { x: 23.62, y: 39.06, largura: 47.24 }
   - src: "../../assets/cases/the-seat-issue/08-post-the-seat-issue-azulejo.webp"
     alt: "Post vertical: parede de azulejos azul-acinzentados e vinho, com uma janela recortada no formato de tampa de vaso que mostra um assento branco, uma arandela dourada e azulejos ondulados. Por cima, em serifa branca: THE SEAT ISSUE."
     caption: "Imagem de um post para as redes, aqui sem o logo da Tigre que ele leva no deck. A tampa vira moldura."

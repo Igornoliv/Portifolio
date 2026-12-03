@@ -1,0 +1,32 @@
+---
+/**
+ * Módulo `virada` (Bloco 3, Petfishing, 1 por case): duas telas no mesmo lugar e dois botões nativos
+ * (rádio) que trocam uma pela outra, só com CSS (:has). O grupo tem o nome do h2 do bloco. Ao carregar,
+ * "Anúncio" vem marcado. A ordem das peças não muda: a de antes vem primeiro no HTML.
+ * `autocomplete="off"`: o Firefox não restaura o rádio marcado ao recarregar; a página
+ * sempre abre em "Anúncio" e nada toca na carga.
+ * Sem :has(), os botões somem e as duas telas ficam uma embaixo da outra. Sem aviso automático: o
+ * leitor de tela lê o botão marcado.
+ */
+import { encarte as copy } from '../../content/site';
+import Peca from './Peca.astro';
+import type { ModuloVirada } from '../../lib/encarte';
+import type { ItemGaleria } from './tipos';
+
+interface Props {
+  m: ModuloVirada<ItemGaleria>;
+  total: number;
+}
+const { m, total } = Astro.props;
+const nome = `virada-${m.antes.num}`;
+---
+<div data-modulo="virada" style={`--r:${m.antes.r.toFixed(4)}`}>
+  <fieldset class="virada__controle" aria-labelledby={`fio-${m.bloco + 1}`} data-ui>
+    <label class="virada__opcao"><input type="radio" name={nome} value="antes" autocomplete="off" checked /><span>{copy.viradaAntes}</span></label>
+    <label class="virada__opcao"><input type="radio" name={nome} value="depois" autocomplete="off" /><span>{copy.viradaDepois}</span></label>
+  </fieldset>
+  <div class="virada__palco">
+    <Peca peca={m.antes} total={total} data-tela="antes" />
+    <Peca peca={m.depois} total={total} data-tela="depois" />
+  </div>
+</div>

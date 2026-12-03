@@ -359,11 +359,15 @@ for (const vp of [DESKTOP, CELULAR]) {
         }
         expect(escondidos).toEqual([]);
         expect(focos).toBeGreaterThan(0);
-        // Passou por todos os links visíveis do main (fora os da própria barra).
+        // Passou por todos os links visíveis do main (fora os da própria barra). Bloco 3 · a tela
+        // escondida da virada (Petfishing, visibility: hidden) tem caixa mas fica fora do Tab, de
+        // propósito: visível é ter caixa e visibility visible.
         const pulados = await page.evaluate((sel) => {
           const focados = (window as unknown as { __focados: Set<Element> }).__focados;
           return [...document.querySelectorAll('main a[href]')]
-            .filter((a) => !a.closest(sel) && a.getClientRects().length > 0 && !focados.has(a))
+            .filter(
+              (a) => !a.closest(sel) && a.getClientRects().length > 0 && getComputedStyle(a).visibility === 'visible' && !focados.has(a),
+            )
             .map((a) => a.getAttribute('href'));
         }, BARRA);
         expect(pulados).toEqual([]);

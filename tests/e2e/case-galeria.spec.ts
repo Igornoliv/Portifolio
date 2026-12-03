@@ -316,7 +316,8 @@ for (const tela of TELAS) {
 test.describe('movimento (desktop, sem reduzir)', () => {
   test.use(DESKTOP);
 
-  test('texto parado: legendas, fio, cinta, dica, linhas da banda e takes nunca animam', async ({ page }) => {
+  // Bloco 3 · a exceção dita por nome: as linhas do sinal de 2047 (TransPlanet) acendem uma vez.
+  test('texto parado: legendas, fio, cinta, dica, linhas da banda e takes nunca animam, fora as linhas do sinal', async ({ page }) => {
     await page.goto(FIX);
     await carregarTudo(page);
     const h = await page.evaluate(() => document.documentElement.scrollHeight);
@@ -326,7 +327,7 @@ test.describe('movimento (desktop, sem reduzir)', () => {
       const mexendo = await page.evaluate(() =>
         [
           ...document.querySelectorAll(
-            '[data-case] figcaption, [data-case] figcaption *, .fio, .fio *, [data-cinta], [data-cinta] *, .dica, .dica__texto, .ficaram li, .take__texto, .take__nota, .takes__criterio, .takes__contador, [data-case] h2',
+            '[data-case] figcaption, [data-case] figcaption *, .fio, .fio *:not(.sinal__linha), [data-cinta], [data-cinta] *, .dica, .dica__texto, .ficaram li, .take__texto, .take__nota, .takes__criterio, .takes__contador, [data-case] h2',
           ),
         ]
           .filter((el) => el.getAnimations().length > 0 || getComputedStyle(el).transform !== 'none')
@@ -966,25 +967,32 @@ test('takes: cada cortado num <del> com "Take cortado:" anunciado, o que ficou e
 // 19 · CSP
 // ------------------------------------------------------------------------------------------------
 
-test('CSP: nenhum erro no console, nenhum script inline além do JSON-LD, style só com --r e --soma', async ({ page }) => {
-  const erros: string[] = [];
-  page.on('console', (m) => m.type() === 'error' && erros.push(m.text()));
-  page.on('pageerror', (e) => erros.push(e.message));
-  await page.goto(FIX);
-  await carregarTudo(page);
-  expect(erros.filter((e) => /Content Security Policy|CSP/i.test(e))).toEqual([]);
-  // O beacon de analytics com o ID de teste falha por CORS no localhost: não é CSP nem erro da página.
-  expect(erros.filter((e) => !/cloudflareinsights|umami|Failed to load resource/i.test(e))).toEqual([]);
-  const inline = await page.locator('script:not([src])').evaluateAll((els) =>
-    els.filter((s) => s.getAttribute('type') !== 'application/ld+json').map((s) => s.outerHTML.slice(0, 80)),
-  );
-  // Os scripts inline do Astro levam hash na CSP (plugin do astro.config); os do encarte são módulos.
-  const doEncarte = inline.filter((s) => /ver-de-perto|trilho|video-curto/.test(s));
-  expect(doEncarte).toEqual([]);
-  const estilos = await page.locator('[data-case] [style]').evaluateAll((els) => els.map((e) => e.getAttribute('style')!));
-  expect(estilos.length).toBeGreaterThan(0);
-  for (const s of estilos) expect(s).toMatch(/^(\s*--(r|soma):\s*[\d.]+;?\s*)+$/);
-});
+// Bloco 3: o véu do Seat Issue leva no style as variáveis do furo e do pano (--furo-x, --furo-y e
+// --furo-l em %, --origem com dois %, --escala com número). O teste roda também nessa página.
+for (const rota of [FIX, '/the-seat-issue/']) {
+  test(`CSP em ${rota}: nenhum erro no console, nenhum script inline além do JSON-LD, style só com --r, --soma e as variáveis do véu`, async ({ page }) => {
+    const erros: string[] = [];
+    page.on('console', (m) => m.type() === 'error' && erros.push(m.text()));
+    page.on('pageerror', (e) => erros.push(e.message));
+    await page.goto(rota);
+    await carregarTudo(page);
+    expect(erros.filter((e) => /Content Security Policy|CSP/i.test(e))).toEqual([]);
+    // O beacon de analytics com o ID de teste falha por CORS no localhost: não é CSP nem erro da página.
+    expect(erros.filter((e) => !/cloudflareinsights|umami|Failed to load resource/i.test(e))).toEqual([]);
+    const inline = await page.locator('script:not([src])').evaluateAll((els) =>
+      els.filter((s) => s.getAttribute('type') !== 'application/ld+json').map((s) => s.outerHTML.slice(0, 80)),
+    );
+    // Os scripts inline do Astro levam hash na CSP (plugin do astro.config); os do encarte são módulos.
+    const doEncarte = inline.filter((s) => /ver-de-perto|trilho|video-curto/.test(s));
+    expect(doEncarte).toEqual([]);
+    const estilos = await page.locator('[data-case] [style]').evaluateAll((els) => els.map((e) => e.getAttribute('style')!));
+    expect(estilos.length).toBeGreaterThan(0);
+    for (const s of estilos) {
+      expect(s).toMatch(/^(\s*(--(r|soma|escala):\s*[\d.]+|--furo-[xyl]:\s*[\d.]+%|--origem:\s*[\d.]+%\s+[\d.]+%);?\s*)+$/);
+    }
+    if (rota !== FIX) expect(estilos.some((s) => s.includes('--furo-x'))).toBe(true);
+  });
+}
 
 // ------------------------------------------------------------------------------------------------
 // Sem transbordo horizontal

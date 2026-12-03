@@ -412,19 +412,27 @@ describe('sizesDe e larguras', () => {
     expect(sizesDe('fileira', 0.8, { soma: 0.8 + 0.5625, celular: 'trilho' })).toBe('(min-width: 48rem) 59vw, min(86vw, 307px)');
     expect(sizesDe('fileira', 0.5625, { soma: 0.8 + 0.5625, celular: 'trilho' })).toBe('(min-width: 48rem) 41vw, min(86vw, 216px)');
     expect(sizesDe('fileira', r169, { soma: 2 * r169, celular: 'pilha' })).toBe('(min-width: 48rem) 50vw, 100vw');
+    // Bloco 3 · fileira em relógio de rua (Piraquê): desconta margem e gabinete; 2 × 2 no tablet.
+    expect(sizesDe('fileira', 1200 / 1641, { soma: 4 * (1200 / 1641), celular: 'trilho', relogio: true })).toBe(
+      '(min-width: 64rem) calc(25vw - 2rem), (min-width: 48rem) calc(50vw - 3rem), min(calc(86vw - 1rem), 265px)',
+    );
     expect(sizesDe('dupla-grande', r169)).toBe('(min-width: 64rem) 60vw, 100vw');
     expect(sizesDe('dupla-pequena', 0.8)).toBe('(min-width: 64rem) 34vw, 72vw');
     expect(sizesDe('panoramica', 2)).toBe('(min-width: 48rem) 100vw, 704px');
     expect(sizesDe('panoramica', 21 / 9)).toBe('(min-width: 48rem) 100vw, 821px');
     expect(sizesDe('parede', r169)).toBe('(min-width: 48rem) 478px, 299px');
     expect(sizesDe('parede', 0.8)).toBe('(min-width: 48rem) 215px, 134px');
+    // Bloco 3 · virada (Petfishing): a partir de 48rem, a regra do CSS (largura menos a margem do
+    // <main>, ou r × 70 de altura de tela, o que for menor); no celular, de borda a borda.
+    expect(sizesDe('virada', r169)).toBe('(min-width: 48rem) min(calc(100vw - 6rem), 124.4vh), 100vw');
     expect(() => sizesDe('fileira', 1)).toThrow();
   });
 
-  it('larguras cortadas na fonte; 2000 só em principal, sangrada e panorâmica', () => {
+  it('larguras cortadas na fonte; 2000 só em principal, sangrada, panorâmica e virada', () => {
     expect(largurasDe('principal', 2400)).toEqual([480, 800, 1200, 1600, 2000]);
     expect(largurasDe('sangrada', 2400)).toEqual([480, 800, 1200, 1600, 2000]);
     expect(largurasDe('panoramica', 1920)).toEqual([480, 800, 1200, 1600]);
+    expect(largurasDe('virada', 2400)).toEqual([480, 800, 1200, 1600, 2000]);
     expect(largurasDe('solo', 2400)).toEqual([480, 800, 1200, 1600]);
     expect(largurasDe('meia', 960)).toEqual([480, 800]);
     expect(largurasDe('fileira', 300)).toEqual([300]);
@@ -437,7 +445,9 @@ describe('sizesDe e larguras', () => {
     expect(e.principal.sizes).toBe('100vw');
     for (const m of e.modulos) {
       if (m.tipo === 'fileira') {
-        for (const p of m.pecas) expect(p.sizes).toBe(sizesDe('fileira', p.r, { soma: m.soma, celular: m.celular }));
+        for (const p of m.pecas) {
+          expect(p.sizes).toBe(sizesDe('fileira', p.r, { soma: m.soma, celular: m.celular, relogio: m.moldura === 'relogio' }));
+        }
         expect(m.soma).toBeCloseTo(m.pecas.reduce((s, p) => s + p.r, 0));
       } else {
         for (const p of m.pecas) expect(p.sizes).toBe(sizesDe(p.papel, p.r));
@@ -700,6 +710,8 @@ describe('VOC-01 · textos de interface do encarte', () => {
         'Ver de perto: ', 'Fechar', 'Pausar', 'Tocar', 'Arraste para o lado', 'Peça anterior', 'Peça seguinte',
         'Mais peças', 'Na ordem:', 'Peça 7 de 12. ', 'As que ficaram', 'Crítica', 'Créditos da faixa',
         'O problema', 'A ideia', 'Até onde foi', 'Meu papel', 'Tira da capa', 'Essa que me encantou.',
+        'Formato proposto para relógio de rua. Não foi para os relógios.', 'Anúncio', 'Reservar',
+        'Proposta · simulado',
       ]),
     );
     expect(copy.pecas(1)).toBe('1 peça');

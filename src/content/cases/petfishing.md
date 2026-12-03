@@ -84,8 +84,9 @@ gallery:
     alt: "Slide roxo com o título Petlove Rent-a-pet repetido três vezes e o texto: Para quem quer dar aquele upgrade nos perfis de relacionamento, a Petlove cria o Rent-a-Pet: alugue um pet por algumas horas, tire fotos juntos e consiga mais matches. À direita, a tela de um app com o golden retriever Oliver, porte médio, uma etiqueta R$, a descrição do aluguel e o botão vermelho Reservar."
     caption: "Na proposta, o anúncio parece lançamento de verdade até a hora de reservar."
     simulated: true
-    bloco: 2
+    bloco: 3
     peso: "grande"
+    layout: "virada"
   - src: "../../assets/cases/petfishing/operacao-cancelada.webp"
     alt: "À esquerda, a tela esmaecida do app de aluguel com um golden, o botão Reservar apagado no pé da tela e um pop-up por cima: Operação cancelada: pet não se aluga. Nenhum pet deve ser usado como isca de aplicativo. Esse serviço é fake, mas a necessidade de um lar é real: conheça os animais disponíveis para adoção responsável. Botões Adote e Fechar. À direita, sobre roxo: Pet não é acessório de perfil. É um amor para a vida."
     caption: "O que ficou no lugar deles."

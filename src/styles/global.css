@@ -6,8 +6,9 @@
  * font-display: swap vem do próprio CSS do pacote.
  * TC-01: Archivo variável, só o eixo de peso, para título, rótulo e texto (um arquivo latin,
  * o único pré-carregado: FontPreload.astro).
- * TC-02: Courier Prime só na voz do narrador (itálico 400) e nos roteiros (400 e 700). Sem
- * pré-carga: o arquivo só baixa na página que tem fala ou roteiro.
+ * TC-02: Courier Prime só na voz do narrador (itálico 400), nos roteiros (400 e 700) e no sinal
+ * de 2047 da TransPlanet (400). Sem pré-carga: o arquivo só baixa na página que tem fala, roteiro
+ * ou sinal.
  */
 @import '@fontsource-variable/archivo/wght.css';
 @import '@fontsource/courier-prime/400-italic.css';

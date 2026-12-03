@@ -29,9 +29,13 @@ export const CANTOS = ['topo-esq', 'topo-dir', 'pe-esq', 'pe-dir'] as const;
 export type Canto = (typeof CANTOS)[number];
 export const SELO_PADRAO: Canto = 'topo-esq';
 
-export const LAYOUTS = ['sangrada', 'solo', 'meia', 'fileira', 'dupla', 'panoramica', 'parede'] as const;
+export const LAYOUTS = ['sangrada', 'solo', 'meia', 'fileira', 'dupla', 'panoramica', 'parede', 'virada'] as const;
 /** Layout pedido no case (o Igor manda); sem ele, o montador escolhe. */
 export type Layout = (typeof LAYOUTS)[number];
+
+/** Bloco 3 · moldura de uma fileira: o cartaz dentro de um gabarito de relógio de rua (Piraquê). */
+export const MOLDURAS = ['relogio'] as const;
+export type Moldura = (typeof MOLDURAS)[number];
 
 export const PESOS = ['abre', 'grande', 'media', 'detalhe'] as const;
 /** Peso como vem do case. `abre` é o peso da `cover` nos textos; na galeria vale como `grande`. */
@@ -44,7 +48,17 @@ export const TIPOS_VIDEO = ['loop', 'filme'] as const;
 export type TipoVideo = (typeof TIPOS_VIDEO)[number];
 
 export type Formato = 'larga' | 'horizontal' | 'quadrada' | 'vertical' | 'story';
-export type TipoModulo = 'principal' | 'texto' | 'meia' | 'sangrada' | 'solo' | 'fileira' | 'dupla' | 'panoramica' | 'parede';
+export type TipoModulo =
+  | 'principal'
+  | 'texto'
+  | 'meia'
+  | 'sangrada'
+  | 'solo'
+  | 'fileira'
+  | 'dupla'
+  | 'panoramica'
+  | 'parede'
+  | 'virada';
 /** Papel da peça dentro do módulo: decide `sizes` e larguras. */
 export type Papel =
   | 'principal'
@@ -55,7 +69,8 @@ export type Papel =
   | 'dupla-grande'
   | 'dupla-pequena'
   | 'panoramica'
-  | 'parede';
+  | 'parede'
+  | 'virada';
 /** Lado da peça em `meia` e `dupla` (`data-lado`). */
 export type Lado = 'dir' | 'esq';
 /** Fileira no celular (`data-celular`): horizontais empilhadas ou trilho com rolagem lateral. */
@@ -93,6 +108,10 @@ export interface PecaEntrada {
   /** Nome curto para o "Na ordem:" da parede. */
   titulo?: string;
   selo?: Canto;
+  /** Só em `layout: 'fileira'`: a fileira inteira ganha a moldura (todas do bloco iguais). */
+  moldura?: Moldura;
+  /** Bloco 3 · véu com furo de tampa (The Seat Issue). Em % da peça. */
+  veu?: { x: number; y: number; largura: number };
 }
 
 /** Um bloco do fio (o texto do case). */
@@ -102,6 +121,8 @@ export interface FioEntrada {
   /** h2 do bloco; sem ele, o heading vira o h2. */
   titulo?: string;
   body: string;
+  /** Bloco 3 · TransPlanet: linhas projetadas, copiadas do coverAlt (o build confere). */
+  sinal?: readonly string[];
 }
 
 export interface TakesEntrada {
@@ -210,6 +231,8 @@ export interface ModuloFileira<G extends PecaEntrada = PecaEntrada> extends Modu
   /** Soma das proporções (`--soma`). */
   soma: number;
   celular: Celular;
+  /** Bloco 3 · a fileira em gabaritos de relógio de rua (`data-moldura`). */
+  moldura?: Moldura;
 }
 
 export interface ModuloDupla<G extends PecaEntrada = PecaEntrada> extends ModuloBase<G> {
@@ -219,12 +242,22 @@ export interface ModuloDupla<G extends PecaEntrada = PecaEntrada> extends Modulo
   lado: Lado;
 }
 
+/** Bloco 3 · virada (1 por case): duas telas no mesmo lugar, trocadas por dois botões (CSS). */
+export interface ModuloVirada<G extends PecaEntrada = PecaEntrada> extends ModuloBase<G> {
+  tipo: 'virada';
+  /** A tela de antes (o botão "Anúncio", marcado ao carregar). */
+  antes: PecaMontada<G>;
+  /** A tela de depois (o botão "Reservar"). */
+  depois: PecaMontada<G>;
+}
+
 export type Modulo<G extends PecaEntrada = PecaEntrada> =
   | ModuloTexto<G>
   | ModuloMeia<G>
   | ModuloUnico<G>
   | ModuloFileira<G>
-  | ModuloDupla<G>;
+  | ModuloDupla<G>
+  | ModuloVirada<G>;
 
 export interface Encarte<G extends PecaEntrada = PecaEntrada> {
   /** A peça 01 (`cover`), de borda a borda. */
@@ -302,13 +335,13 @@ const LARGURAS_PAREDE = [240, 360, 480, 720];
 
 /**
  * Larguras do srcset por papel, cortadas na largura da fonte (sem
- * nenhuma que caiba, fica a da fonte). 2000 só em principal, sangrada e panorâmica.
+ * nenhuma que caiba, fica a da fonte). 2000 só em principal, sangrada, panorâmica e virada.
  */
 export function largurasDe(papel: Papel, larguraFonte: number): number[] {
   const base =
     papel === 'parede'
       ? LARGURAS_PAREDE
-      : papel === 'principal' || papel === 'sangrada' || papel === 'panoramica'
+      : papel === 'principal' || papel === 'sangrada' || papel === 'panoramica' || papel === 'virada'
         ? LARGURAS_BORDA
         : LARGURAS;
   const cabem = base.filter((w) => w <= larguraFonte);
@@ -319,7 +352,11 @@ export function largurasDe(papel: Papel, larguraFonte: number): number[] {
  * `sizes` de cada papel (spec §3, passo 6). Tela de referência 1440×900.
  * `soma` e `celular` só valem na fileira.
  */
-export function sizesDe(papel: Papel, r: number, fileira?: { soma: number; celular: Celular }): string {
+export function sizesDe(
+  papel: Papel,
+  r: number,
+  fileira?: { soma: number; celular: Celular; relogio?: boolean },
+): string {
   const md = '(min-width: 48rem)';
   // Bloco 2: o que põe duas colunas lado a lado (meia, dupla) só abre a partir de 64rem; no tablet
   // a peça vai de borda a borda, como no celular.
@@ -335,7 +372,13 @@ export function sizesDe(papel: Papel, r: number, fileira?: { soma: number; celul
     case 'fileira': {
       if (!fileira) throw new Error('sizesDe("fileira") precisa de soma e celular');
       const celular = fileira.celular === 'pilha' ? '100vw' : `min(86vw, ${Math.round(384 * r)}px)`;
-      return `${md} ${Math.round((r / fileira.soma) * 100)}vw, ${celular}`;
+      const pct = `${Math.round((r / fileira.soma) * 100)}vw`;
+      if (!fileira.relogio) return `${md} ${pct}, ${celular}`;
+      // Relógio: o navegador escolhe o arquivo pelo sizes, então ele desconta a margem e o gabinete
+      // (~2,5rem por cartaz no desktop; 2rem deixa folga). 2 × 2 no tablet (encarte.css); os quatro
+      // numa fileira só a partir de 64rem. No trilho, o cartaz é o da fileira menos o gabinete (16 px).
+      const trilho = `min(calc(86vw - 1rem), ${Math.round(384 * r) - 16}px)`;
+      return `${lg} calc(${pct} - 2rem), ${md} calc(50vw - 3rem), ${trilho}`;
     }
     case 'dupla-grande':
       return `${lg} 60vw, 100vw`;
@@ -345,6 +388,11 @@ export function sizesDe(papel: Papel, r: number, fileira?: { soma: number; celul
       return `${md} 100vw, ${Math.round(352 * r)}px`;
     case 'parede':
       return `${md} ${Math.round(192 * r * 1.4)}px, ${Math.round(120 * r * 1.4)}px`;
+    case 'virada':
+      // Bloco 3: a partir de 48rem o módulo é min(100%, r × 70svh) (encarte.css), dentro do <main>
+      // com 3rem de cada lado (md:px-12). O sizes repete essa regra com a altura da tela, para não
+      // ampliar a imagem em telas mais estreitas ou mais altas que 1440×900. No celular, de borda a borda.
+      return `${md} min(calc(100vw - 6rem), ${(70 * r).toFixed(1)}vh), 100vw`;
   }
 }
 
@@ -356,7 +404,16 @@ export function sizesDe(papel: Papel, r: number, fileira?: { soma: number; celul
 export interface CaseParaConferir {
   slug: string;
   story: readonly unknown[];
-  gallery: readonly { bloco?: number; layout?: Layout; video?: unknown; selo?: Canto }[];
+  gallery: readonly {
+    bloco?: number;
+    layout?: Layout;
+    video?: unknown;
+    selo?: Canto;
+    /** Bloco 3 · Piraquê. */
+    moldura?: Moldura;
+    /** Bloco 3 · Seat Issue (passo 2). */
+    veu?: unknown;
+  }[];
 }
 
 /**
@@ -372,6 +429,8 @@ export function pecasNoPalco(gallery: CaseParaConferir['gallery']): number {
 /**
  * Problemas do case que quebram o build (o `superRefine` do esquema). Vazio = tudo certo.
  * - `bloco` dentro do fio; no máximo 1 `dupla` explícita;
+ * - Bloco 3: no máximo 1 `virada` explícita; vídeo nunca em virada; véu nunca em vídeo nem em
+ *   parede; moldura só em fileira;
  * - vídeo nunca em `parede` nem `panoramica`, e o selo dele nunca em `pe-dir` (lá fica o Pausar);
  * - de 1 a 16 peças (cover + gallery); no máximo 10 no palco.
  */
@@ -389,14 +448,47 @@ export function conferirCase(c: CaseParaConferir): string[] {
     if (g.video !== undefined && g.selo === 'pe-dir') {
       erros.push(`${onde}: o selo de vídeo não vai em pe-dir (lá fica o Pausar)`);
     }
+    if (g.moldura !== undefined && g.layout !== 'fileira') {
+      erros.push(`${onde}: moldura ${g.moldura} só vale em fileira`);
+    }
+    if (g.veu !== undefined && (g.video !== undefined || g.layout === 'parede')) {
+      erros.push(`${onde}: véu não entra em vídeo nem em parede`);
+    }
+    if (g.layout === 'virada' && g.video !== undefined) {
+      erros.push(`${onde}: vídeo não entra em virada`);
+    }
   });
+  // Bloco 3 · "A câmera fica": um véu por case, no máximo.
+  const veus = c.gallery.filter((g) => g.veu !== undefined).length;
+  if (veus > 1) erros.push(`${c.slug}: ${veus} peças com véu; o máximo é 1`);
+  // Bloco 3 · a moldura vale para a fileira inteira: no mesmo bloco, ou todas com ou nenhuma.
+  const molduras = new Map<number | undefined, Set<string>>();
+  for (const g of c.gallery) {
+    if (g.layout !== 'fileira') continue;
+    const s = molduras.get(g.bloco) ?? new Set<string>();
+    s.add(g.moldura ?? '');
+    molduras.set(g.bloco, s);
+  }
+  for (const [bloco, s] of molduras) {
+    if (s.size > 1) erros.push(`${c.slug}: a fileira do bloco ${bloco ?? '?'} mistura moldura e peça sem moldura`);
+  }
   const duplas = c.gallery.filter((g) => g.layout === 'dupla').length;
   if (duplas > 1) erros.push(`${c.slug}: ${duplas} peças com layout dupla; o máximo é 1 (ela já leva a seguinte)`);
+  // Bloco 3 · "Reservar": uma virada por case (ela já leva a seguinte).
+  const viradas = c.gallery.filter((g) => g.layout === 'virada').length;
+  if (viradas > 1) erros.push(`${c.slug}: ${viradas} peças com layout virada; o máximo é 1 (ela já leva a seguinte)`);
   const total = 1 + c.gallery.length;
   if (total > TETO_PECAS) erros.push(`${c.slug}: ${total} peças (cover + gallery); o máximo é ${TETO_PECAS}`);
   const palco = pecasNoPalco(c.gallery);
   if (palco > TETO_PALCO) erros.push(`${c.slug}: ${palco} peças no palco; o teto é ${TETO_PALCO}`);
   return erros;
+}
+
+/** Bloco 3 · toda linha do `sinal` está no coverAlt, entre aspas curvas, sem mudar uma letra. */
+export function conferirSinal(slug: string, story: readonly { sinal?: readonly string[] }[], coverAlt: string): string[] {
+  return story.flatMap((s, i) =>
+    (s.sinal ?? []).filter((l) => !coverAlt.includes(`“${l}”`)).map((l) => `${slug}: story[${i}].sinal: "${l}" não está no coverAlt`),
+  );
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -430,7 +522,8 @@ type Plano<G extends PecaEntrada> =
   | { tipo: 'meia'; bloco: number; fio: Fio; pecas: [Bruta<G>] }
   | { tipo: 'sangrada' | 'solo' | 'panoramica'; bloco: number; pecas: [Bruta<G>]; auto: boolean }
   | { tipo: 'fileira'; bloco: number; pecas: Bruta<G>[] }
-  | { tipo: 'dupla'; bloco: number; pecas: [Bruta<G>, Bruta<G>] };
+  | { tipo: 'dupla'; bloco: number; pecas: [Bruta<G>, Bruta<G>] }
+  | { tipo: 'virada'; bloco: number; pecas: [Bruta<G>, Bruta<G>] };
 
 const BORDA: ReadonlySet<string> = new Set(['principal', 'sangrada', 'panoramica']);
 
@@ -592,6 +685,16 @@ export function montarEncarte<G extends PecaEntrada>(e: EntradaEncarte<G>): Enca
             planos.push(unico('solo', p, false));
             j++;
           }
+        } else if (p.layout === 'virada') {
+          const seguinte = resto[j + 1];
+          // Leva a seguinte, como a dupla; sem seguinte livre (ou com vídeo), vira solo.
+          if (seguinte && !seguinte.layout && !seguinte.video) {
+            planos.push({ tipo: 'virada', bloco: b, pecas: [p, seguinte] });
+            j += 2;
+          } else {
+            planos.push(unico('solo', p, false));
+            j++;
+          }
         } else {
           // meia que não ficou com o texto (segunda do grupo, ou case sem fio) vira solo.
           const tipo = p.layout === 'sangrada' || p.layout === 'panoramica' ? p.layout : 'solo';
@@ -626,7 +729,11 @@ export function montarEncarte<G extends PecaEntrada>(e: EntradaEncarte<G>): Enca
 
   // Passos 5 e 6 · numeração, papel, sizes e larguras.
   let contador = 0;
-  const monta = (p: Bruta<G>, papel: Papel, fileira?: { soma: number; celular: Celular }): PecaMontada<G> => {
+  const monta = (
+    p: Bruta<G>,
+    papel: Papel,
+    fileira?: { soma: number; celular: Celular; relogio?: boolean },
+  ): PecaMontada<G> => {
     const { blocoPedido: _pedido, ...resto } = p;
     const num = ++contador;
     return {
@@ -684,13 +791,20 @@ export function montarEncarte<G extends PecaEntrada>(e: EntradaEncarte<G>): Enca
       case 'fileira': {
         const soma = pl.pecas.reduce((s, p) => s + p.r, 0);
         const celular: Celular = pl.pecas.every((p) => p.r >= 1.25) ? 'pilha' : 'trilho';
-        const pecas = pl.pecas.map((p) => monta(p, 'fileira', { soma, celular }));
-        return { tipo: 'fileira', bloco: pl.bloco, pecas, soma, celular };
+        const moldura = pl.pecas[0]!.item?.moldura;
+        const relogio = moldura === 'relogio';
+        const pecas = pl.pecas.map((p) => monta(p, 'fileira', { soma, celular, relogio }));
+        return { tipo: 'fileira', bloco: pl.bloco, pecas, soma, celular, moldura };
       }
       case 'dupla': {
         const grande = monta(pl.pecas[0], 'dupla-grande');
         const pequena = monta(pl.pecas[1], 'dupla-pequena');
         return { tipo: 'dupla', bloco: pl.bloco, grande, pequena, pecas: [grande, pequena], lado: proximoLado() };
+      }
+      case 'virada': {
+        const antes = monta(pl.pecas[0], 'virada');
+        const depois = monta(pl.pecas[1], 'virada');
+        return { tipo: 'virada', bloco: pl.bloco, antes, depois, pecas: [antes, depois] };
       }
     }
   });

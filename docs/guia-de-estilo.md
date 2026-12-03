@@ -45,3 +45,8 @@ Uma página. Vale para todo texto e cor do site. Em dúvida, a clareza ganha da 
 - Os fatos moram em `src/content/curriculo.ts`. Empresas, cargos e marcas só aparecem ali (OK do Igor, 02/12/2026).
 - Mudou o currículo, a foto ou o contato: `pnpm build && node scripts/gerar-curriculo.mjs` refaz o PDF (um teste avisa).
 - O WhatsApp é um link com mensagem pronta; o número não aparece escrito.
+
+## Interações dos cases (Bloco 3)
+- No máximo uma por case, só em CSS, com material e texto que já estão no case.
+- Rótulo novo mora em `src/content/site.ts` (`encarte`), passa na trava de vocabulário e não traz
+  fato novo. O texto em inglês das perguntas da TransPlanet é cópia do `coverAlt` (o build confere).

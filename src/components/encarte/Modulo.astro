@@ -6,6 +6,7 @@ import Sangria from './Sangria.astro';
 import Fileira from './Fileira.astro';
 import Dupla from './Dupla.astro';
 import Panoramica from './Panoramica.astro';
+import Virada from './Virada.astro';
 import type { ModuloDoCase } from './tipos';
 
 interface Props {
@@ -20,3 +21,4 @@ const { m, total } = Astro.props;
 {m.tipo === 'panoramica' && <Panoramica peca={m.peca} total={total} />}
 {m.tipo === 'fileira' && <Fileira m={m} total={total} />}
 {m.tipo === 'dupla' && <Dupla m={m} total={total} />}
+{m.tipo === 'virada' && <Virada m={m} total={total} />}

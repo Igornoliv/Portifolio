@@ -48,6 +48,45 @@ test.describe('sem JS e sem analytics', () => {
     await expect(page.getByRole('region', { name: 'Créditos da faixa' })).toBeVisible();
   });
 
+  // Bloco 3 · "A câmera fica": o véu é um gesto com JS. Sem script, o alvo fica com data-revela
+  // vazio mesmo depois de rolar a página inteira, e a peça aparece limpa, sem véu.
+  test('Seat Issue: o véu não aparece e a peça fica limpa', async ({ page }) => {
+    await page.goto('/the-seat-issue/');
+    const alvo = page.locator('[data-peca="7"] .veu__alvo');
+    await alvo.scrollIntoViewIfNeeded();
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect(alvo).toHaveAttribute('data-revela', '');
+    const pano = page.locator('[data-peca="7"] .veu__pano');
+    expect(await pano.evaluate((el) => getComputedStyle(el).visibility)).toBe('hidden');
+    expect(await pano.evaluate((el) => el.getAnimations().length)).toBe(0);
+  });
+
+  test('Petfishing: "Reservar" troca a tela sem JS (só CSS)', async ({ page }) => {
+    await page.goto('/petfishing/');
+    const antes = page.locator('[data-modulo="virada"] .peca[data-tela="antes"]');
+    const depois = page.locator('[data-modulo="virada"] .peca[data-tela="depois"]');
+    await antes.scrollIntoViewIfNeeded();
+    await expect(page.getByRole('radio', { name: 'Anúncio' })).toBeChecked();
+    expect(await depois.evaluate((el) => getComputedStyle(el).visibility)).toBe('hidden');
+    await page.locator('.virada__opcao', { hasText: 'Reservar' }).click();
+    await expect(page.getByRole('radio', { name: 'Reservar' })).toBeChecked();
+    expect(await depois.evaluate((el) => getComputedStyle(el).visibility)).toBe('visible');
+    expect(await antes.evaluate((el) => getComputedStyle(el).visibility)).toBe('hidden');
+  });
+
+  // Bloco 3 · "Sinal de 2047": sem script, o painel fica com data-revela vazio e as três linhas à vista.
+  test('TransPlanet: as linhas do sinal ficam à vista, sem animação', async ({ page }) => {
+    await page.goto('/transplanet/');
+    const sinal = page.locator('.sinal');
+    await sinal.scrollIntoViewIfNeeded();
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect(sinal).toHaveAttribute('data-revela', '');
+    const linhas = await page.locator('.sinal__linha').evaluateAll((els) =>
+      els.map((el) => ({ opacidade: getComputedStyle(el).opacity, animacoes: el.getAnimations().length })),
+    );
+    expect(linhas).toEqual(Array.from({ length: 3 }, () => ({ opacidade: '1', animacoes: 0 })));
+  });
+
   test('contato renderiza e os links têm href correto', async ({ page }) => {
     await page.goto('/contato/');
     // CTT-01: o h1 é o convite; a aba segue "Contato".

@@ -32,6 +32,23 @@ test('assets /_astro/ têm cache imutável de um ano', async ({ page, request })
   expect(res.headers()['cache-control']).toBe('public, max-age=31536000, immutable');
 });
 
+// A CSP e os outros cabeçalhos de documento só valem para páginas. Num script, numa fonte ou numa
+// imagem de /_astro/ eles eram ~700 B a mais por arquivo, contados no orçamento de JS do Lighthouse
+// (o /transplanet/ passou do teto por 2 bytes no CI do Bloco 2). O nosniff e o HSTS continuam.
+test('assets /_astro/ não repetem os cabeçalhos que só valem para páginas', async ({ page, request }) => {
+  await page.goto('/transplanet/');
+  const src = await page.locator('script[src^="/_astro/"]').first().getAttribute('src');
+  expect(src).toBeTruthy();
+  const h = (await request.get(src!)).headers();
+  expect(h['content-security-policy']).toBeUndefined();
+  expect(h['permissions-policy']).toBeUndefined();
+  expect(h['cross-origin-opener-policy']).toBeUndefined();
+  expect(h['x-frame-options']).toBeUndefined();
+  expect(h['x-content-type-options']).toBe('nosniff');
+  expect(h['strict-transport-security']).toBe('max-age=63072000; includeSubDomains; preload');
+  expect(h['cache-control']).toBe('public, max-age=31536000, immutable');
+});
+
 test('a CSP não bloqueia nenhum recurso nas páginas principais', async ({ page }) => {
   const violations: string[] = [];
   page.on('console', (m) => {

@@ -2,9 +2,14 @@
 /**
  * Um bloco do fio (o texto do case, spec §1.2 e §4): o `heading` é o rótulo pequeno (micro), o
  * `titulo` é o h2, a frase de abertura do bloco; sem `titulo`, o próprio `heading` vira o h2 (os
- * cases de hoje). O texto nunca se move.
+ * cases de hoje). O texto nunca se move; a única exceção são as linhas do sinal (Bloco 3).
+ * Bloco 3 · com `sinal` (TransPlanet), o bloco termina num painel em tinta com as linhas projetadas
+ * (texto real, copiado do coverAlt), que chegam uma a uma, uma vez (visto.ts). O resto do fio
+ * continua parado. O `role="list"` fica na `ul`: sem marcador (o reset do Tailwind), o VoiceOver
+ * deixaria de anunciar a lista.
  */
 import type { Fio } from '../../lib/encarte';
+import { encarte as copy } from '../../content/site';
 
 interface Props {
   fio: Fio;
@@ -21,4 +26,14 @@ const paragrafos = fio.body.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean
   <div class="fio__texto">
     {paragrafos.map((p) => <p>{p}</p>)}
   </div>
+  {
+    fio.sinal && (
+      <figure class="sinal" data-revela="">
+        <figcaption class="sinal__rotulo" data-ui>{copy.sinal}</figcaption>
+        <ul class="sinal__linhas" lang="en" role="list">
+          {fio.sinal.map((l) => <li class="sinal__linha">{l}</li>)}
+        </ul>
+      </figure>
+    )
+  }
 </div>
