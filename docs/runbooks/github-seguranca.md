@@ -1,7 +1,7 @@
 # Runbook: segurança do repositório no GitHub
 
 Quem executa: Igor (precisa de login no GitHub). Quem confere: Claude, pela captura de tela do ponto de conferência.
-Pré-requisito: os passos do começo de `cloudflare-deploy.md` (commit sem histórico, branch `publicacao` empurrada como `main`); o repositório público `igornoliv.com` já existe e o primeiro push da `main` já foi feito (com o workflow `.github/workflows/ci.yml`).
+Pré-requisito: os passos do começo de `cloudflare-deploy.md` (commit sem histórico, branch `publicacao` empurrada como `main`); o repositório público `Portifolio` já existe e o primeiro push da `main` já foi feito (com o workflow `.github/workflows/ci.yml`).
 
 Ordem importa: o check `ci` só aparece na lista de checks obrigatórios depois de ter rodado ao menos uma vez (passo 1).
 

@@ -1,9 +1,9 @@
 # Runbook: publicação na Cloudflare (URL de pré-visualização)
 
 Quem executa: Igor (precisa de login na Cloudflare, no GitHub e no Umami). Quem verifica: Claude, depois que a URL existir.
-Pré-requisitos, nesta ordem (nenhum foi feito até 02/12/2026; o push só com o OK do Igor):
+Pré-requisitos, nesta ordem (os três feitos em 02/12/2026; cada novo push só com o OK do Igor):
 1. Histórico: o Igor decidiu (02/12/2026) publicar um commit novo, sem histórico, porque commits antigos guardam rascunhos. A branch local `publicacao` é esse commit; refaça-a a partir de `onda-1-navegacao` se algo mudar: `git branch -f publicacao $(git commit-tree "onda-1-navegacao^{tree}" -m "Portfólio igornoliv.com")`.
-2. Criar o repositório `igornoliv.com` no GitHub.
+2. Criar o repositório `Portifolio` no GitHub (https://github.com/Igornoliv/Portifolio).
 3. Primeiro push só dessa branch: `git push <remoto> publicacao:main`. Nunca `--all`, `--mirror` nem tags. A `main` local é o site antigo e não vai.
 
  O domínio `igornoliv.com` ainda **não** é ligado aqui: esta etapa publica só em `igornoliv.<conta>.workers.dev`. A virada do domínio é outro runbook.
@@ -18,8 +18,8 @@ A prévia em `workers.dev` pode ser indexada até a virada do domínio (aceito p
 
 ## 2. Importar o repositório (build automático a cada push)
 
-1. **Workers & Pages** › **Create** › **Import a repository** (Workers Builds) › autorize o app da Cloudflare no GitHub, limitando o acesso ao repositório `igornoliv.com`.
-2. Selecione `igornoliv.com`, branch de produção `main`.
+1. **Workers & Pages** › **Create** › **Import a repository** (Workers Builds) › autorize o app da Cloudflare no GitHub, limitando o acesso ao repositório `Portifolio`.
+2. Selecione `Igornoliv/Portifolio`, branch de produção `main`.
 3. Nome do projeto: `igornoliv` (precisa ser igual ao campo `name` do `wrangler.jsonc`; se divergir, o build falha e a Cloudflare mostra o erro no log).
 4. Comandos:
    - **Build command**: `pnpm build`

@@ -40,7 +40,8 @@ test('abre na mesma página, com texto selecionável e sem iframe; Esc fecha e d
   await page.keyboard.press('Escape');
   await expect(janela).toBeHidden();
   await expect(page.locator(LINK)).toBeFocused();
-  expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe('');
+  // O evento `close` pode vir depois de a janela sumir: espera por ele.
+  await expect.poll(() => page.evaluate(() => document.documentElement.style.overflow)).toBe('');
 });
 
 test('"Fechar" e o clique no fundo fecham; reabrir funciona', async ({ page }) => {

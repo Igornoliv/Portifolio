@@ -450,10 +450,11 @@ test.describe('Revisão do e1', () => {
           r.setEnd(no, i + 1);
           const caixa = r.getBoundingClientRect();
           if (!caixa.width || !tops.some((t) => t > caixa.top + linha * 0.5)) continue; // última linha: nada embaixo
-          ctx.font = `${cs.fontWeight} ${corpo}px ${cs.fontFamily}`;
+          // Em 1000 px: no corpo real, o Linux arredonda a tinta para o pixel inteiro.
+          ctx.font = `${cs.fontWeight} 1000px ${cs.fontFamily}`;
           const desce = ctx.measureText('Ç').actualBoundingBoxDescent;
           const sobe = ctx.measureText('E').actualBoundingBoxAscent;
-          achados.push({ texto: (el.textContent ?? '').trim().slice(0, 40), folgaEm: (linha - desce - sobe) / corpo, entrelinha: linha / corpo });
+          achados.push({ texto: (el.textContent ?? '').trim().slice(0, 40), folgaEm: linha / corpo - (desce + sobe) / 1000, entrelinha: linha / corpo });
         }
       }
     }

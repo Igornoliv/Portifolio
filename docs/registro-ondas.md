@@ -113,3 +113,17 @@ Nesta máquina, dois tropeços:
 
 - `pnpm dlx` não instala o `@lhci/cli` (erro ao abrir o pacote no cache). Com `npm install @lhci/cli@0.14.0` numa pasta fora do repo, instala e roda.
 - O antivírus (Kaspersky) injeta um script de 208 KB em toda página aberta no Chrome. Com ele, a medida não vale: desempenho 0,88, LCP 3.228 ms, script 216.491 B na home. A rodada que vale bloqueia esse endereço: `settings.blockedUrlPatterns: ["*kaspersky-labs.com*"]` numa cópia local do `lighthouserc.json`. No CI não existe antivírus, e a configuração do repo segue sem o bloqueio.
+
+## Prévia publicada (02/12/2026)
+
+Worker `igornoliv` na Cloudflare, build automático a cada push na `main` de https://github.com/Igornoliv/Portifolio, com `NODE_VERSION`, `PUBLIC_CF_BEACON_TOKEN` e `PUBLIC_UMAMI_WEBSITE_ID` como variáveis de build. URL: https://igornoliv.oliveiraigor54.workers.dev. O primeiro build levou cerca de 11 minutos, a maior parte gerando 1.253 imagens.
+
+Conferido na URL: 17 rotas respondem (404 no endereço inexistente), cabeçalhos de segurança e cache iguais aos do `public/_headers`, redirecionamentos, sitemap, canonical para igornoliv.com, os dois scripts de analytics no HTML e nenhum cookie. `BASE_URL=... pnpm e2e`: 741 passaram, 5 pulados e 2 reprovados, os dois do console limpo, porque o Kaspersky bloqueia `beacon.min.js` nesta máquina (resposta 499, "forbidden by antivirus").
+
+Achado: os arquivos estáticos dos Workers não respondem a pedidos de trecho (`Range`): devolvem 200 com o arquivo inteiro, em vez de 206. O Safari precisa disso para tocar vídeo (documentação da Cloudflare, "Static assets, billing and limitations"). Afeta os dois vídeos de `/media/`. Correção proposta: `run_worker_first` em `/media/*` com um Worker que devolve 206.
+
+Lighthouse mobile na URL publicada, com o Kaspersky bloqueado (mediana de 3): / 0,93 e LCP 2.339 ms; /trabalhos/ 0,97 e 2.211 ms; /sobre/ 0,97 e 2.422 ms; /contato/ 0,98 e 2.183 ms; /transplanet/ 0,95 e 2.683 ms; /lispoa/ 0,96 e 2.545 ms. Acessibilidade e SEO: 1,00. Boas práticas: 0,96 em todas, só pelo erro de console do analytics bloqueado pelo antivírus; fora desta máquina, o esperado é 1,00. Script de 10,7 a 16,8 KB (TransPlanet passa do orçamento de 16 KB com os dois analytics). Fonte da home: 111 KB, acima do orçamento.
+
+### Vídeo no Safari: Worker de /media/ (02/12/2026, OK do Igor)
+
+`worker/index.ts` roda só em `/media/*` (`assets.run_worker_first`) e devolve 206 com `Content-Range` a pedidos de trecho; HEAD e pedidos sem Range recebem o arquivo inteiro, trecho fora do arquivo recebe 416. As regras de `public/_headers` não valem para respostas de Worker, então o Worker importa o mesmo arquivo como texto (regra `Text` no `wrangler.jsonc`) e aplica as regras: uma lista só. Testes: `tests/unit/worker-trecho.test.ts` (leitura do Range e do `_headers`) e `tests/e2e/media.spec.ts` (206, 416, HEAD, cabeçalhos de segurança, 404), que rodam também contra a URL publicada. Revisão independente em três ângulos (HTTP, plataforma, segurança) achou o HEAD com Range (corrigido) e o custo da cota, registrado no comentário do Worker: pedidos que não são navegação a endereços inexistentes também passam pelo Worker, e no plano grátis, passada a cota diária da conta, `/media/` responderia 429. Saída definitiva, se um dia precisar: vídeos num bucket R2.
