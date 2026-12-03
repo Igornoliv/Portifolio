@@ -1,22 +1,22 @@
 import { expect, test, type Page } from '@playwright/test';
 import { publishedSlugs } from './routes';
 
-// O risco dos takes cortados tem que aparecer em pixels, não só no CSS computado. O .risco tem as
-// letras transparentes (-webkit-text-fill-color) e só o line-through à vista; com
-// text-decoration-color: currentColor, o Chromium resolvia a cor pelo preenchimento transparente e o
-// risco sumia sem nenhum teste notar (visual-4 só confere line-through e data-texto).
+// O risco dos takes cortados tem que aparecer em pixels, não só no CSS computado. Bloco 4: o risco é
+// a caneta (Traco.astro, forma risca). A tinta repete o texto com as letras transparentes e o traço
+// é uma máscara com a curva da caneta, recortada por linha; se a máscara ou o recorte falharem, o
+// traço some ou vira uma faixa, e nenhum teste de CSS computado notaria.
 //
-// Como mede: esconde as letras do take (o texto base) e tira duas fotos do <del>, uma com o .risco
-// e outra com o .risco em visibility: hidden. A diferença entre as duas é o traço. Em cada linha do
-// take, alguma fileira de pixels na faixa do meio da linha tem que estar riscada em quase toda a
-// largura da linha.
+// Como mede: esconde as letras do take (o texto base) e tira duas fotos do <del>, uma com a caneta e
+// outra com a caneta em visibility: hidden. A diferença entre as duas é o traço. A curva sobe e
+// desce, então nenhuma fileira de pixels sozinha cobre a linha: em cada linha do take, conta as
+// colunas que têm pelo menos um pixel riscado na faixa de 20 a 80 % da altura da linha.
 const TELAS = [
   { nome: '390', use: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } },
   { nome: '1440', use: { viewport: { width: 1440, height: 900 } } },
 ] as const;
 
-/** Fração mínima da largura de uma linha que a fileira mais riscada tem que cobrir. */
-const COBERTURA_MINIMA = 0.85;
+/** Fração mínima das colunas de uma linha com algum pixel riscado na faixa do meio. */
+const COBERTURA_MINIMA = 0.9;
 
 type Linha = { left: number; top: number; width: number; height: number };
 
@@ -57,10 +57,10 @@ async function mascaraDiferenca(page: Page, a: Buffer, b: Buffer) {
 
 for (const tela of TELAS) {
   test.describe(`risco dos takes em ${tela.nome}`, () => {
-    // Reduzir movimento: o risco já vem inteiro (estado final), sem depender da rolagem.
+    // Reduzir movimento: a caneta já vem inteira (estado final), sem depender da rolagem.
     test.use({ ...tela.use, reducedMotion: 'reduce' });
 
-    test('cada take cortado mostra o traço por cima de cada linha', async ({ page }) => {
+    test('cada take cortado mostra a curva da caneta em cada linha', async ({ page }) => {
       const comTakes: string[] = [];
       for (const slug of publishedSlugs()) {
         await page.goto(`/${slug}/`);
@@ -75,7 +75,7 @@ for (const tela of TELAS) {
           await del.scrollIntoViewIfNeeded();
           const onde = `${slug} (${tela.nome}), take ${i + 1}`;
 
-          // Esconde só as letras do texto base; a cor do <del> (e o currentColor) não muda.
+          // Esconde só as letras do texto base; a cor do <del> (e o --cor-take) não muda.
           await del.evaluate((el) => el.style.setProperty('-webkit-text-fill-color', 'transparent'));
           const estado = await del.evaluate((el) => {
             const r = el.getBoundingClientRect();
@@ -89,38 +89,46 @@ for (const tela of TELAS) {
                 linhas.push({ left: l.left - r.left, top: l.top - r.top, width: l.width, height: l.height });
               }
             }
-            const risco = el.querySelector<HTMLElement>('.risco')!;
-            const cs = getComputedStyle(risco);
-            return { largura: r.width, linhas, transform: cs.transform, animacao: cs.animationName };
+            const caneta = el.querySelector<HTMLElement>(':scope > .caneta')!;
+            const tinta = caneta.querySelector<HTMLElement>('.caneta__tinta')!;
+            return {
+              largura: r.width,
+              linhas,
+              transform: [getComputedStyle(caneta).transform, getComputedStyle(tinta).transform],
+              animacao: [getComputedStyle(caneta).animationName, getComputedStyle(tinta).animationName],
+            };
           });
-          // Com reduzir movimento, o risco está no estado final.
-          expect(estado.transform, onde).toBe('none');
-          expect(estado.animacao, onde).toBe('none');
+          // Com reduzir movimento, a caneta está no estado final.
+          expect(estado.transform, onde).toEqual(['none', 'none']);
+          expect(estado.animacao, onde).toEqual(['none', 'none']);
           expect(estado.linhas.length, onde).toBeGreaterThan(0);
 
           const com = await del.screenshot({ animations: 'disabled' });
-          await del.evaluate((el) => (el.querySelector<HTMLElement>('.risco')!.style.visibility = 'hidden'));
+          await del.evaluate((el) => (el.querySelector<HTMLElement>(':scope > .caneta')!.style.visibility = 'hidden'));
           const sem = await del.screenshot({ animations: 'disabled' });
           await del.evaluate((el) => {
             el.style.removeProperty('-webkit-text-fill-color');
-            el.querySelector<HTMLElement>('.risco')!.style.removeProperty('visibility');
+            el.querySelector<HTMLElement>(':scope > .caneta')!.style.removeProperty('visibility');
           });
 
           const { w, h, m } = await mascaraDiferenca(page, com, sem);
           const escala = w / estado.largura;
           for (const [k, l] of estado.linhas.entries()) {
-            // Faixa do meio da linha, onde o line-through passa.
+            // Faixa do meio da linha, onde a curva passa.
             const y0 = Math.max(0, Math.floor((l.top + l.height * 0.2) * escala));
             const y1 = Math.min(h - 1, Math.ceil((l.top + l.height * 0.8) * escala));
             const x0 = Math.max(0, Math.floor(l.left * escala));
             const x1 = Math.min(w - 1, Math.ceil((l.left + l.width) * escala) - 1);
-            let melhor = 0;
-            for (let y = y0; y <= y1; y++) {
-              let n = 0;
-              for (let x = x0; x <= x1; x++) n += m[y * w + x];
-              melhor = Math.max(melhor, n / (x1 - x0 + 1));
+            let colunas = 0;
+            for (let x = x0; x <= x1; x++) {
+              for (let y = y0; y <= y1; y++) {
+                if (m[y * w + x]) {
+                  colunas++;
+                  break;
+                }
+              }
             }
-            expect(melhor, `${onde}, linha ${k + 1}: fração riscada da linha`).toBeGreaterThanOrEqual(COBERTURA_MINIMA);
+            expect(colunas / (x1 - x0 + 1), `${onde}, linha ${k + 1}: fração riscada da linha`).toBeGreaterThanOrEqual(COBERTURA_MINIMA);
           }
         }
       }
@@ -132,12 +140,10 @@ for (const tela of TELAS) {
 test.describe('risco dos takes com movimento', () => {
   test.use({ viewport: { width: 1440, height: 900 }, reducedMotion: 'no-preference' });
 
-  test('a animação encarte-risca continua e só mexe no transform', async ({ page }) => {
-    const suporte = await page.evaluate(() => CSS.supports('animation-timeline: view()'));
-    test.skip(!suporte, 'sem animation-timeline, o risco já vem inteiro');
+  test('a caneta desenha com caneta-janela e caneta-tinta, que só mexem no transform', async ({ page }) => {
     await page.goto('/the-seat-issue/');
-    const r = await page.locator('del.take__texto .risco').first().evaluate((el) => {
-      const props = new Set<string>();
+    const props = await page.evaluate(() => {
+      const achadas: Record<string, string[]> = { 'caneta-janela': [], 'caneta-tinta': [] };
       for (const sheet of document.styleSheets) {
         let regras: CSSRuleList;
         try {
@@ -147,10 +153,10 @@ test.describe('risco dos takes com movimento', () => {
         }
         const visitar = (lista: CSSRuleList) => {
           for (const regra of lista) {
-            if (regra instanceof CSSKeyframesRule && regra.name === 'encarte-risca') {
+            if (regra instanceof CSSKeyframesRule && regra.name in achadas) {
               for (const q of regra.cssRules) {
                 const st = (q as CSSKeyframeRule).style;
-                for (let i = 0; i < st.length; i++) props.add(st[i]);
+                for (let i = 0; i < st.length; i++) achadas[regra.name]!.push(st[i]!);
               }
             } else if ('cssRules' in regra) {
               visitar((regra as CSSGroupingRule).cssRules);
@@ -159,9 +165,17 @@ test.describe('risco dos takes com movimento', () => {
         };
         visitar(regras);
       }
-      return { nome: getComputedStyle(el).animationName, props: [...props] };
+      return achadas;
     });
-    expect(r.nome).toBe('encarte-risca');
-    expect(r.props).toEqual(['transform']);
+    expect(props['caneta-janela']).toEqual(['transform']);
+    expect(props['caneta-tinta']).toEqual(['transform']);
+
+    // Um take que entra na tela ganha a animação da caneta.
+    const del = page.locator('del.take__texto').first();
+    await del.scrollIntoViewIfNeeded();
+    const caneta = del.locator(':scope > .caneta');
+    await expect(caneta).toHaveAttribute('data-visto', 'sim');
+    expect(await caneta.evaluate((el) => getComputedStyle(el).animationName)).toBe('caneta-janela');
+    expect(await caneta.locator('.caneta__tinta').evaluate((el) => getComputedStyle(el).animationName)).toBe('caneta-tinta');
   });
 });

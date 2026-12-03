@@ -121,7 +121,7 @@
   --dur-troca: 150ms; /* de uma página para outra, no mesmo lado: troca curta, sem giro */
   --dur-sai: 180ms; /* virar o disco: o lado velho sai */
   --dur-entra: 220ms; /* virar o disco: o lado novo entra */
-  --dur-gesto: 900ms; /* o gesto do momento (take do 404): uma vez, até 1 s */
+  --dur-gesto: 900ms; /* o gesto do momento: uma vez, até 1 s. O véu usa inteiro; os outros gestos contam em passos dele */
   --passo-gesto: calc(var(--dur-gesto) / 18); /* o gesto conta em 18 passos de 50 ms */
   --dur-letreiro: 40s; /* uma volta do letreiro do topo */
   --ease-constante: linear; /* o letreiro anda sem acelerar */
@@ -250,10 +250,14 @@
 }
 
 /*
- * EXP-02 · A caneta (Traco.astro). Parada, é o estado final: vale sem JS, com "reduzir movimento",
- * na impressão e sem suporte. Para desenhar, a janela (o <span>) e a tinta (o <svg>) andam juntas
- * em sentidos opostos: a tinta e a caixa do <svg> ficam paradas e a borda da janela corre sobre a
- * curva. Só transform. Cor: a do texto (vermelho-tinta na capa, tinta no Sobre).
+ * EXP-02 · A caneta (Traco.astro). Parada, é o estado final: vale sem JS, com "reduzir movimento"
+ * e sem suporte. Para desenhar, a janela (o <span>) e a tinta (o filho: o <svg> do sublinhado ou a
+ * camada de texto do risco) andam juntas em sentidos opostos: a tinta fica parada e a borda da
+ * janela corre sobre ela. Só transform. Cor: a do texto (vermelho-tinta na capa, tinta no Sobre).
+ * risca (takes e 404): a mesma curva, uma vez por linha do texto. A tinta repete o texto
+ * (data-texto) com as letras transparentes, por cima dele, com as mesmas quebras; o traço é uma
+ * máscara com a curva de lib/traco.ts (traco.test.ts confere que é a mesma), recortada por linha
+ * (box-decoration-break: clone) e pintada em --cor-take.
  */
 .caneta {
   position: absolute;
@@ -265,8 +269,26 @@
   pointer-events: none;
 }
 .caneta[data-forma='risca'] {
-  top: calc(50% - 0.1em);
-  rotate: -3deg;
+  --traco-mascara: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 14' preserveAspectRatio='none'%3E%3Cpath d='M3 8 C 70 3, 150 12, 230 6 S 345 4, 397 9' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E");
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+.caneta__tinta {
+  display: block;
+  height: 100%;
+  -webkit-text-fill-color: transparent;
+  user-select: none;
+}
+/* Faixa da cor do risco, recortada pela curva em cada linha. 58 %: o traço cruza a altura do x. */
+.caneta__tinta::before {
+  content: attr(data-texto);
+  background-color: var(--cor-take, currentColor);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  -webkit-mask: var(--traco-mascara) 0 58% / 100% 0.36em no-repeat;
+  mask: var(--traco-mascara) 0 58% / 100% 0.36em no-repeat;
 }
 .caneta > svg {
   display: block;
@@ -296,14 +318,14 @@
   .caneta[data-visto='nao'] {
     transform: translateX(-101%);
   }
-  .caneta[data-visto='nao'] > svg {
+  .caneta[data-visto='nao'] > * {
     transform: translateX(101%);
   }
   .caneta:is([data-gatilho='carga'], [data-visto='sim']) {
     animation: caneta-janela calc(var(--caneta-passos, 10) * var(--passo-gesto)) var(--ease-saida)
       calc(var(--caneta-espera, 0) * var(--passo-gesto)) both;
   }
-  .caneta:is([data-gatilho='carga'], [data-visto='sim']) > svg {
+  .caneta:is([data-gatilho='carga'], [data-visto='sim']) > * {
     animation: caneta-tinta calc(var(--caneta-passos, 10) * var(--passo-gesto)) var(--ease-saida)
       calc(var(--caneta-espera, 0) * var(--passo-gesto)) both;
   }
@@ -315,9 +337,13 @@
 }
 @media print {
   .caneta.caneta[data-gatilho],
-  .caneta.caneta[data-gatilho] > svg {
+  .caneta.caneta[data-gatilho] > * {
     animation: none;
     transform: none;
+  }
+  /* O navegador não imprime fundo: a risca some e cada lugar volta ao line-through. */
+  .caneta[data-forma='risca'] {
+    display: none;
   }
 }
 

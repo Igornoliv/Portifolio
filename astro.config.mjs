@@ -6,7 +6,7 @@ import { cpSync, existsSync, readdirSync, readFileSync, rmSync, statSync, writeF
 import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// Rede de segurança (o React saiu na onda 2 e hoje nenhum script do site sai inline): a CSP não
+// Rede de segurança (nenhum script do site sai inline): a CSP não
 // aceita 'unsafe-inline' em script-src; se algum <script> inline aparecer, o hash sha256 dele
 // (exceto JSON-LD, que é dado e não executa) entra no script-src do dist/_headers.
 // public/_headers continua com os valores-base; só a cópia em dist ganha os hashes.

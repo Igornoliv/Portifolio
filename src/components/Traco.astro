@@ -1,20 +1,25 @@
 ---
 /**
- * EXP-02 · A caneta. Um desenho só (lib/traco.ts), reusado onde marca autoria ou escolha (mapa
- * no §2.5 da spec do Bloco 1). Marca solta, posicionada pelo pai (position: relative). Só o <svg>
- * é aria-hidden: o <span> não tem texto, não entra no nome acessível e pode morar dentro do h1
- * (onda3.spec.ts:106). Estilo e gesto em global.css (.caneta).
+ * EXP-02 · A caneta. Um desenho só (lib/traco.ts), reusado onde marca autoria ou escolha: a capa da
+ * home e o nome no Sobre (sublinha), os takes e o 404 (risca). Marca solta, posicionada pelo pai
+ * (position: relative). Estilo e gesto em global.css (.caneta).
+ * sublinha: só o <svg> é aria-hidden; o <span> não tem texto, não entra no nome acessível e pode
+ * morar dentro do h1 (teste da chamada em onda3.spec.ts).
+ * risca: o <span> inteiro é aria-hidden e mora dentro de um <del> que já diz o texto. A tinta repete
+ * o texto riscado (`texto`, lido pelo CSS em content: attr()), para o traço seguir as linhas dele.
  */
 import { TRACO_D, TRACO_VIEWBOX } from '../lib/traco';
 
 interface Props {
-  /** sublinha: assinar, escolher. risca: descartar (takes e 404, Bloco 4). */
+  /** sublinha: assinar. risca: descartar (takes e 404). */
   forma?: 'sublinha' | 'risca';
   /** parado: nunca anima. carga: desenha na carga, com os tempos do lugar (--caneta-espera e
       --caneta-passos, em passos de 50 ms). visto: desenha uma vez quando entra na tela (scripts/visto.ts). */
   gatilho?: 'parado' | 'carga' | 'visto';
+  /** risca: o mesmo texto do <del>. No 404 vem vazio e o script escreve o endereço. */
+  texto?: string;
   class?: string;
 }
-const { forma = 'sublinha', gatilho = 'parado', class: extra } = Astro.props;
+const { forma = 'sublinha', gatilho = 'parado', texto = '', class: extra } = Astro.props;
 ---
-<span class:list={['caneta', extra]} data-forma={forma} data-gatilho={gatilho}><svg viewBox={TRACO_VIEWBOX} preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d={TRACO_D} /></svg></span>
+{forma === 'risca' ? <span class:list={['caneta', extra]} data-forma="risca" data-gatilho={gatilho} aria-hidden="true"><span class="caneta__tinta" data-texto={texto}></span></span> : <span class:list={['caneta', extra]} data-forma={forma} data-gatilho={gatilho}><svg viewBox={TRACO_VIEWBOX} preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d={TRACO_D} /></svg></span>}

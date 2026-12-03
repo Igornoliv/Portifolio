@@ -97,17 +97,22 @@ for (const tela of CELULARES) {
               range.selectNodeContents(no);
               linhas.push(...[...range.getClientRects()].filter((l) => l.width >= 1));
             }
-            const risco = texto.querySelector<HTMLElement>('.risco');
+            // Bloco 4: o risco é a caneta (forma risca), filha direta do <del>.
+            const caneta = texto.querySelector<HTMLElement>(':scope > .caneta[data-forma="risca"]');
+            const tinta = caneta?.querySelector<HTMLElement>('.caneta__tinta');
+            const antes = tinta ? getComputedStyle(tinta, '::before') : null;
             return {
               linhas: linhas.length,
               primeira: linhas[0] ? { top: linhas[0].top, bottom: linhas[0].bottom } : null,
               num: { top: num.top, bottom: num.bottom },
-              risco: risco
+              del: texto.tagName === 'DEL',
+              risco: caneta
                 ? {
-                    texto: risco.dataset.texto ?? '',
+                    oculto: caneta.getAttribute('aria-hidden'),
+                    texto: tinta?.dataset.texto ?? null,
                     proprio: [...texto.childNodes].filter((c) => c.nodeType === Node.TEXT_NODE).map((c) => c.textContent).join('').trim(),
-                    fundo: getComputedStyle(risco).backgroundImage,
-                    linha: getComputedStyle(risco).textDecorationLine,
+                    mascara: antes ? antes.getPropertyValue('mask-image') || antes.getPropertyValue('-webkit-mask-image') : 'none',
+                    clone: antes ? antes.getPropertyValue('box-decoration-break') || antes.getPropertyValue('-webkit-box-decoration-break') : '',
                   }
                 : null,
             };
@@ -117,11 +122,14 @@ for (const tela of CELULARES) {
           // O número fica na altura da primeira linha do take.
           expect(r.num.top, `${slug}, take ${i + 1}`).toBeGreaterThanOrEqual(r.primeira.top - 2);
           expect(r.num.bottom, `${slug}, take ${i + 1}`).toBeLessThanOrEqual(r.primeira.bottom + 2);
+          // Todo take cortado leva a caneta; a tinta repete o texto do take e o traço é a máscara
+          // com a curva, recortada por linha (não uma faixa que cobre a caixa toda).
+          if (r.del) expect(r.risco, `${slug}, take ${i + 1}`).not.toBeNull();
           if (r.risco) {
-            // O risco é o próprio texto, com line-through, e não uma faixa que cobre a caixa toda.
+            expect(r.risco.oculto).toBe('true');
             expect(r.risco.texto).toBe(r.risco.proprio);
-            expect(r.risco.fundo).toBe('none');
-            expect(r.risco.linha).toContain('line-through');
+            expect(r.risco.mascara).not.toBe('none');
+            expect(r.risco.clone).toBe('clone');
           }
         }
       }

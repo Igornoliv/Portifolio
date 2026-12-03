@@ -246,16 +246,21 @@ test.describe('home · do Lado B ao rodapé', () => {
     }
   });
 
-  test('HOM-10: "Mais faixas bônus", se existir, abre pelo teclado; se não, estão todas à vista', async ({ page }) => {
-    await page.goto('/');
-    const mais = page.locator('[data-bonus-mais]');
-    if ((await mais.count()) === 0) {
-      for (const f of await page.locator('[data-bonus-faixa]').all()) await expect(f).toBeVisible();
-      return;
+  // Decisão do Igor (Bloco 4): as bônus ficam todas abertas, sem accordion, em qualquer largura.
+  test('HOM-10: fichas sempre abertas, sem accordion, em 1440, 820, 390 e 320', async ({ page }) => {
+    for (const [w, h] of [[1440, 900], [820, 1180], [390, 844], [320, 640]] as const) {
+      await page.setViewportSize({ width: w, height: h });
+      await page.goto('/');
+      await expect(page.locator('[data-bonus] :is(details, summary)'), `${w}`).toHaveCount(0);
+      const fichas = await page.locator('[data-bonus-faixa]').all();
+      expect(fichas.length, `${w}`).toBeGreaterThan(0);
+      for (const f of fichas) {
+        await f.scrollIntoViewIfNeeded();
+        await expect(f, `${w}`).toBeVisible();
+        await expect(f.locator('[data-bonus-frases] li, [data-roteiro] li').first(), `${w}`).toBeVisible();
+        await expect(f.locator('[data-bonus-selo]'), `${w}`).toBeVisible();
+      }
     }
-    await mais.locator('summary').focus();
-    await page.keyboard.press('Enter');
-    await expect(mais.locator('[data-bonus-faixa]').first()).toBeVisible();
   });
 
   test('HOM-12: um fechamento só, com a fala, a pergunta do Igor em três linhas, "Contato →" e o e-mail', async ({ page }) => {
@@ -572,11 +577,14 @@ test.describe('404-02 · o take que não entrou', () => {
     await expect(take).toBeVisible();
     await expect(take.locator('[data-take-texto]')).toHaveText('/um-take-qualquer/');
     await expect(take.locator('del')).toHaveCount(1);
-    // Com "reduzir movimento" já vem riscado: o risco cobre o texto, sem animação.
-    const risco = (await take.locator('svg').boundingBox())!;
-    const texto = (await take.locator('[data-take-texto]').boundingBox())!;
-    expect(risco.width).toBeGreaterThanOrEqual(texto.width - 1);
-    expect(await take.locator('svg').evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
+    // Com "reduzir movimento" já vem riscado: a caneta (forma risca) cobre o <del> inteiro, a tinta
+    // repete o endereço e nada anima.
+    await expect(take.locator('.caneta__tinta')).toHaveAttribute('data-texto', '/um-take-qualquer/');
+    const caneta = (await take.locator('.caneta').boundingBox())!;
+    const del = (await take.locator('del').boundingBox())!;
+    for (const k of ['x', 'y', 'width', 'height'] as const) expect(Math.abs(caneta[k] - del[k]), k).toBeLessThanOrEqual(1);
+    expect(await take.locator('.caneta').evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
+    expect(await take.locator('.caneta__tinta').evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
   });
 
   test('nada do endereço vira HTML', async ({ page }) => {
@@ -606,15 +614,23 @@ test.describe('404-02 · o take que não entrou', () => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.goto('/outro-take/');
     await expect(page.locator('[data-take-perdido]')).toBeVisible();
-    const t = await page.locator('[data-take-perdido] svg').evaluate((el) => {
-      const a = el.getAnimations()[0];
-      const c = a?.effect?.getComputedTiming();
-      return c ? { fim: Number(c.endTime), vezes: c.iterations } : null;
-    });
-    expect(t).not.toBeNull();
-    expect(t!.fim).toBeLessThanOrEqual(1000);
-    expect(t!.vezes).toBe(1);
-    await page.waitForTimeout(t!.fim + 200);
+    // A caneta: a janela e a tinta, cada uma com a sua animação, uma volta, 750 ms no total.
+    const anima = (sel: string) =>
+      page.locator(sel).evaluate((el) =>
+        el.getAnimations().map((a) => {
+          const c = a.effect!.getComputedTiming();
+          return { nome: (a as CSSAnimation).animationName, fim: Number(c.endTime), vezes: c.iterations };
+        }),
+      );
+    const janela = await anima('[data-take-perdido] .caneta');
+    const tinta = await anima('[data-take-perdido] .caneta__tinta');
+    expect(janela.map((a) => a.nome)).toEqual(['caneta-janela']);
+    expect(tinta.map((a) => a.nome)).toEqual(['caneta-tinta']);
+    for (const a of [...janela, ...tinta]) {
+      expect(a.fim).toBeLessThanOrEqual(1000);
+      expect(a.vezes).toBe(1);
+    }
+    await page.waitForTimeout(Math.max(...[...janela, ...tinta].map((a) => a.fim)) + 200);
     // O letreiro do topo anda em loop por desenho (tem botão de pausa); o resto para.
     expect(await page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running' && (a as CSSAnimation).animationName !== 'letreiro-anda').length)).toBe(0);
   });

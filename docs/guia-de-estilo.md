@@ -50,3 +50,10 @@ Uma página. Vale para todo texto e cor do site. Em dúvida, a clareza ganha da 
 - No máximo uma por case, só em CSS, com material e texto que já estão no case.
 - Rótulo novo mora em `src/content/site.ts` (`encarte`), passa na trava de vocabulário e não traz
   fato novo. O texto em inglês das perguntas da TransPlanet é cópia do `coverAlt` (o build confere).
+
+## Bônus, caneta e créditos (Bloco 4)
+- Bônus: fichas sempre abertas, sem accordion. O selo é o fim do crédito ("spec, não veiculado"),
+  separado no código, em contorno (a caixa cheia é do "Simulado"); nenhum texto novo.
+- Caneta: sublinha (assinar: capa da home e Sobre) e risca (descartar: takes e 404), a mesma curva.
+  Não vira cursor nem aparece em outro lugar.
+- Créditos da faixa no formato de créditos de TV. Nenhum nome destacado, nem o do Igor.

@@ -25,9 +25,17 @@ describe('EXP-02 · o traço de caneta mora num lugar só', () => {
     expect(TRACO_VIEWBOX).toBe('0 0 400 14');
   });
 
-  it('"M3 8 C 70 3" aparece uma vez só em src/, em lib/traco.ts', () => {
+  it('"M3 8 C 70 3" aparece em lib/traco.ts e, uma vez, na máscara da risca em global.css', () => {
     const com = fonte.filter((p) => ler(p).includes('M3 8 C 70 3'));
-    expect(com).toEqual(['src/lib/traco.ts']);
+    expect(com.sort()).toEqual(['src/lib/traco.ts', 'src/styles/global.css']);
+    const global = ler('src/styles/global.css');
+    expect(global.split('M3 8 C 70 3')).toHaveLength(2);
+    // Bloco 4: a máscara da risca é a mesma curva, na mesma caixa (decodificada do data: URI).
+    const mascara = global.match(/--traco-mascara:\s*url\("data:image\/svg\+xml,([^"]+)"\)/);
+    expect(mascara).not.toBeNull();
+    const svg = decodeURIComponent(mascara![1]!);
+    expect(svg.match(/\bd='([^']+)'/)?.[1]).toBe(TRACO_D);
+    expect(svg.match(/viewBox='([^']+)'/)?.[1]).toBe(TRACO_VIEWBOX);
   });
 
   it('a capa da home não desenha o traço à mão: usa o componente, com gatilho de carga', () => {
@@ -50,13 +58,21 @@ describe('EXP-02 · o traço de caneta mora num lugar só', () => {
     expect(og).not.toContain('M3 8 C 70 3');
   });
 
-  it('em Traco.astro, só o <svg> é aria-hidden (o <span> pode morar dentro do h1)', () => {
+  it('em Traco.astro, sublinha: só o <svg> é aria-hidden; risca: só o <span> da caneta', () => {
     const traco = ler('src/components/Traco.astro');
     const marcacao = traco.slice(traco.lastIndexOf('---') + 3);
-    const ocultos = [...marcacao.matchAll(/<(\w+)[^>]*\baria-hidden=/g)].map((m) => m[1]);
-    expect(ocultos).toEqual(['svg']);
     // Tudo numa linha só: nenhum espaço em branco vira texto entre o <span>, o <svg> e o <path>.
     expect(marcacao.trim().split('\n')).toHaveLength(1);
+    const ocultos = (trecho: string) => [...trecho.matchAll(/<(\w+)[^>]*\baria-hidden=/g)].map((m) => m[0]);
+    const [risca, sublinha] = marcacao.split(" : <span class:list={['caneta', extra]} data-forma={forma}");
+    expect(risca).toContain("forma === 'risca' ?");
+    expect(sublinha).toBeDefined();
+    // O <span> da sublinha não tem texto e pode morar dentro do h1: só o <svg> sai da leitura.
+    expect(ocultos(sublinha!).map((t) => t.slice(1, 4))).toEqual(['svg']);
+    // Na risca a tinta repete o texto do <del>: o <span> inteiro sai da leitura, e nenhum outro.
+    const r = ocultos(risca!);
+    expect(r).toHaveLength(1);
+    expect(r[0]).toMatch(/^<span class:list=\{\['caneta', extra\]\}/);
   });
 });
 

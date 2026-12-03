@@ -89,8 +89,8 @@ test.describe('Tablet · muro', () => {
     await page.goto('/');
     const altura = await page.evaluate(() => document.documentElement.scrollHeight);
     expect(altura).toBeLessThan(alturaCelular);
-    // A spec previa ~4 telas (§5.2, [A VERIFICAR]); medido no passo 3: ~6,5 telas, com o plano B da
-    // capa (§5.1). O que sobra é o "Já foi ao ar", as bônus e o rodapé, fora do muro. Teto: 7 telas.
+    // Medido: ~6,5 telas com toque, com o plano B da capa (§5.1). O que sobra é o "Já foi ao ar",
+    // as bônus e o rodapé, fora do muro. Teto: 7 telas.
     expect(altura / 1180).toBeLessThanOrEqual(7);
     await page.context().close();
   });

@@ -1,8 +1,8 @@
 /*
  * 404 (404-02): o endereço digitado, riscado como um take. Importado só por src/pages/404.astro.
- * O risco é uma curva em SVG esticada na largura do texto. O gesto: passa uma vez, em 0,5 s,
- * quando o script mostra o endereço. Com "reduzir movimento" (motion.css zera as animações), já
- * vem riscado.
+ * O risco é a caneta (Traco.astro, forma risca), a mesma curva dos takes, uma por linha. O gesto
+ * passa uma vez quando o script mostra o endereço: 5 passos de espera e 10 de traço (750 ms). Com
+ * "reduzir movimento" já vem riscado; em cores forçadas e na impressão, line-through.
  */
 .take-perdido {
   margin-top: 2rem;
@@ -11,38 +11,20 @@
   overflow-wrap: anywhere;
 }
 .take-perdido del {
+  --cor-take: var(--color-ink);
   position: relative;
   display: inline-block;
   max-width: 100%;
   color: var(--color-ink-soft);
   text-decoration: none;
 }
-.take-perdido svg {
-  position: absolute;
-  top: 50%;
-  left: -0.1em;
-  width: calc(100% + 0.2em);
-  height: 0.5em;
-  overflow: visible;
-  color: var(--color-ink);
-  transform: translateY(-50%);
-  transform-origin: left center;
-  pointer-events: none;
+.take-perdido .caneta {
+  --caneta-espera: 5;
+  --caneta-passos: 10;
 }
-.take-perdido path {
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-width: 0.1em;
-  vector-effect: non-scaling-stroke;
-}
-@keyframes take-risca {
-  from {
-    transform: translateY(-50%) scaleX(0);
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .take-perdido svg {
-    animation: take-risca calc(10 * var(--passo-gesto)) var(--ease-saida) calc(5 * var(--passo-gesto)) both;
+@media (forced-colors: active), print {
+  .take-perdido del {
+    text-decoration-line: line-through;
+    text-decoration-thickness: 3px;
   }
 }

@@ -5,8 +5,10 @@
  * geral não é anunciado), com a nota curta em itálico. O que ficou fecha a lista, destacado, e
  * embaixo vêm o critério ("Essa que me encantou.", igual em todas as páginas, pedido do Igor de 03/12/2026) e o contador, calculado da lista publicada.
  *
- * O risco é uma linha `aria-hidden` que se desenha (`scaleX`) quando o take passa do meio da tela
- * (`view()`). Sem suporte ou com "reduzir movimento", tudo já vem riscado. Sem narrador neste
+ * O risco é a caneta (Traco, forma risca, `aria-hidden`): a mesma curva do site, uma por linha, que
+ * se desenha uma vez quando o take entra inteiro na tela (scripts/visto.ts) e não volta ao rolar
+ * para cima. Sem JS, com "reduzir movimento", já na tela ao carregar ou na impressão, já vem
+ * riscado. A caneta é filha direta do <del>: o visto.ts observa o pai dela. Sem narrador neste
  * bloco. Takes ilustrativos não levam o rótulo "sobras de estúdio" nem o contador: não são sobras. Com menos de 3 takes, o montador nem manda o bloco para cá (`temTakes`).
  *
  * No fim, a fórmula de crédito (D17, opção a): "Escrita, cortada e defendida por Igor Oliveira." e
@@ -16,6 +18,7 @@
 import { encarte as copy } from '../../content/site';
 import { doisDigitos } from '../../lib/encarte';
 import { formulaDeCredito, type TakeItem } from '../../lib/takes';
+import Traco from '../Traco.astro';
 
 interface Props {
   takes: {
@@ -45,7 +48,7 @@ const credito = formulaDeCredito(credits, takes);
             <del class="take__texto">
               <span class="sr-only">{copy.takeCortado}</span>
               {t.texto}
-              <span class="risco" aria-hidden="true" data-texto={t.texto} />
+              <Traco forma="risca" gatilho="visto" texto={t.texto} />
             </del>
             {t.autoria === 'dupla' && <span class="take__nota" data-take-dupla>{copy.takeDaDupla}</span>}
             {t.nota && (

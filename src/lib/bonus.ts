@@ -14,3 +14,13 @@ export function tipoNoCabecalho(kind: BonusKind, credits: string): BonusKind | n
   const palavra = new RegExp(`(^|[^\\p{L}])${kind}($|[^\\p{L}])`, 'iu');
   return palavra.test(credits) ? null : kind;
 }
+
+/**
+ * O estado da bônus é o fim do crédito: tudo depois do último " · spec" ("spec, não veiculado").
+ * A ficha mostra o estado no selo e o resto do crédito embaixo. O texto é o mesmo, em dois lugares:
+ * `${credito} · ${estado}` devolve o crédito inteiro. Sem " · spec", nada se separa.
+ */
+export function separarEstado(credits: string): { credito: string; estado: string | null } {
+  const i = credits.lastIndexOf(' · spec');
+  return i < 0 ? { credito: credits, estado: null } : { credito: credits.slice(0, i), estado: credits.slice(i + 3) };
+}

@@ -1,78 +1,68 @@
 ---
 /**
- * Faixas bônus (HOM-10): a frase em display, do tamanho de um h3 para cima; nome e marca pequenos,
- * em Archivo 700; tipo e crédito. O tipo sai do cabeçalho quando o crédito já diz (R16: "spot" e
- * "spot de rádio"). Sem capa e sem subtítulo. Bônus é título e roteiro, prova de
- * redator: por isso ficam todas abertas enquanto a home couber na meta (AC-13: 7 telas no desktop,
- * 10 no celular). `aVista` limita quantas aparecem; o resto vai para "Mais faixas bônus", um
- * <details> que abre sem JavaScript.
+ * Faixas bônus (HOM-10): fichas de encarte, todas abertas, em qualquer largura (decisão do Igor:
+ * nada de accordion). Cada ficha: o cabeçalho pequeno ("Bônus N", nome e marca, em Archivo 700),
+ * o selo com o estado (o fim do crédito, separado por lib/bonus.ts), a frase em display e, embaixo
+ * de um fio, o resto do crédito. O tipo sai do cabeçalho quando o crédito já diz (R16: "spot" e
+ * "spot de rádio"). Sem capa e sem subtítulo. Bônus é título e roteiro, prova de redator.
  * Spot e roteiro saem em formato de roteiro (CASE-08): Courier Prime, quem fala em negrito.
  */
 import { getCollection } from 'astro:content';
 import { home } from '../content/site';
-import { tipoNoCabecalho } from '../lib/bonus';
+import { separarEstado, tipoNoCabecalho } from '../lib/bonus';
 import { ehFala, partesDaFala } from '../lib/roteiro';
 
-interface Props {
-  /** Quantas faixas ficam à vista. Sem o valor, todas. */
-  aVista?: number;
-}
-const { aVista } = Astro.props;
 const tracks = (await getCollection('bonus'))
   .sort((a, b) => a.data.order - b.data.order)
-  .map((t, i) => ({ ...t.data, n: i + 1, tipo: tipoNoCabecalho(t.data.kind, t.data.credits) }));
-const abertas = aVista === undefined ? tracks : tracks.slice(0, aVista);
-const fechadas = aVista === undefined ? [] : tracks.slice(aVista);
+  .map((t, i) => ({
+    ...t.data,
+    n: i + 1,
+    tipo: tipoNoCabecalho(t.data.kind, t.data.credits),
+    ...separarEstado(t.data.credits),
+  }));
 type Faixa = (typeof tracks)[number];
 const emRoteiro = (t: Faixa) =>
   (t.kind === 'spot' || t.kind === 'roteiro' || t.kind === 'roteiro autoral') && t.lines.some(ehFala);
+// Nenhuma linha do cabeçalho começa com "·": o espaço antes do ponto não quebra (como a linha de
+// ficha dos cases).
+const PONTO = ' · ';
 ---
 {/* BASE-09: sem faixa bônus, a seção não aparece. */}
 {
   tracks.length > 0 && (
     <section aria-labelledby="faixas-bonus" class="mt-20 md:mt-24" data-bonus>
       <h2 id="faixas-bonus" data-ui class="border-b-4 border-ink pb-4 font-display text-4xl uppercase leading-none md:text-5xl">{home.bonus}</h2>
-      {[abertas, fechadas].map((grupo, g) => {
-        if (grupo.length === 0) return null;
-        const lista = (
-          <ol class="bonus__lista" start={grupo[0]!.n}>
-            {grupo.map((t) => (
-              <li class="bonus__faixa" data-bonus-faixa>
-                <article>
-                  {/* <div>, não <p>: tem um h3 dentro, em linha com a marca e o tipo. */}
-                  <div class="bonus__cabeca">
-                    <span aria-hidden="true">{home.bonusN(t.n)} · </span>
-                    <h3>{t.title}</h3>
-                    <span> · {t.brand}{t.tipo && ` · ${t.tipo}`}</span>
-                  </div>
-                  {emRoteiro(t) ? (
-                    <ul class="bonus__roteiro" data-roteiro>
-                      {t.lines.map((linha) => {
-                        const { quem, texto } = partesDaFala(linha);
-                        return <li>{quem ? <><b>{quem}:</b>{' '}{texto}</> : texto}</li>;
-                      })}
-                    </ul>
-                  ) : (
-                    <ul class="bonus__frases" data-bonus-frases>
-                      {t.lines.map((linha) => <li>{linha}</li>)}
-                    </ul>
-                  )}
-                  {t.context && <p class="bonus__credito">{t.context}</p>}
-                  <p class="bonus__credito">{t.credits}</p>
-                </article>
-              </li>
-            ))}
-          </ol>
-        );
-        return g === 0 ? (
-          lista
-        ) : (
-          <details class="bonus__mais" data-bonus-mais>
-            <summary data-ui>{home.maisBonus}</summary>
-            {lista}
-          </details>
-        );
-      })}
+      <ol class="bonus__lista">
+        {tracks.map((t) => (
+          <li class="bonus__faixa" data-bonus-faixa>
+            <article>
+              {/* <div>, não <p>: tem um h3 dentro, em linha com a marca e o tipo. */}
+              <div class="bonus__cabeca">
+                <span aria-hidden="true">{home.bonusN(t.n)}{PONTO}</span>
+                <h3>{t.title}</h3>
+                <span>{PONTO}{t.brand}{t.tipo && `${PONTO}${t.tipo}`}</span>
+              </div>
+              {/* Depois do h3 no DOM (o título abre a ficha no leitor de tela); na tela, sobe
+                  para o fio de cima da ficha (home.css). */}
+              {t.estado && <p class="bonus__selo" data-bonus-selo>{t.estado}</p>}
+              {emRoteiro(t) ? (
+                <ul class="bonus__roteiro" data-roteiro>
+                  {t.lines.map((linha) => {
+                    const { quem, texto } = partesDaFala(linha);
+                    return <li>{quem ? <><b>{quem}:</b>{' '}{texto}</> : texto}</li>;
+                  })}
+                </ul>
+              ) : (
+                <ul class="bonus__frases" data-bonus-frases>
+                  {t.lines.map((linha) => <li>{linha}</li>)}
+                </ul>
+              )}
+              {t.context && <p class="bonus__credito">{t.context}</p>}
+              <p class="bonus__credito" data-bonus-credito>{t.credito}</p>
+            </article>
+          </li>
+        ))}
+      </ol>
     </section>
   )
 }

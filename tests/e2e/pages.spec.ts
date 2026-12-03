@@ -46,8 +46,7 @@ test.describe('home (álbum)', () => {
     await expect(bonus).toContainText('O maior segredo de julho.');
   });
 
-  // Era "no celular a tracklist da capa continua visível". A tracklist saiu (HOM-04): no celular,
-  // o que fica à vista na capa é o link da A1.
+  // A capa não tem tracklist (HOM-04): no celular, o que fica à vista na capa é o link da A1.
   test('no celular a capa não tem tracklist, e o link da A1 fica visível', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto('/');

@@ -1,13 +1,15 @@
 ---
 /**
  * 404 (404-02): o take que não entrou. O endereço digitado aparece como um take, em texto puro, e
- * um risco passa por ele uma vez (até 600 ms; com "reduzir movimento" já vem riscado). Uma fala do
- * narrador e duas saídas. Sem script, fica o título, o apoio e os links.
+ * a caneta risca uma vez (Traco, forma risca, na carga: 250 ms de espera e 500 ms de traço; com
+ * "reduzir movimento" já vem riscado). Uma fala do narrador e duas saídas. Sem script, fica o
+ * título, o apoio e os links.
  */
 import Base from '../layouts/Base.astro';
 import { capa, encarte, faixas, perdido, seo } from '../content/site';
 import { buildTracks, getPublishedCases, nomePublico } from '../lib/cases';
 import '../styles/perdido.css';
+import Traco from '../components/Traco.astro';
 
 // "Comece pela A1": o código e o nome vêm do disco, não de texto fixo.
 const primeira = buildTracks(await getPublishedCases())[0] ?? null;
@@ -21,10 +23,7 @@ const linkSistema = 'inline-flex min-h-11 items-center text-rotulo font-bold upp
   <p class="take-perdido" data-take-perdido hidden>
     <span class="sr-only">{encarte.takeCortado}</span>
     <del>
-      <span data-take-texto></span>
-      <svg viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-        <path d="M3 15 C 60 6, 128 19, 205 10 S 338 7, 397 13" />
-      </svg>
+      <span data-take-texto></span><Traco forma="risca" gatilho="carga" />
     </del>
   </p>
 

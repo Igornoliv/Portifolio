@@ -149,9 +149,9 @@ export const encarte = {
   asQueFicaram: 'As que ficaram',
   /** Rótulo do accordion das linhas: a primeira fica à vista. */
   verOutras: (n: number) => (n === 1 ? 'Ver a outra' : `Ver as outras ${n}`),
-  /** h2 da crítica (era "O que disse o júri"). */
+  /** h2 da crítica. */
   critica: 'Crítica',
-  /** h2 do fim do case (era "Ficha técnica"). */
+  /** h2 do fim do case. */
   creditos: 'Créditos da faixa',
   /** Nota no fim dos créditos dos cases com imagem de IA, que não leva selo (pedido do Igor, 02/12/2026). */
   notaIa: 'Nota: há imagens geradas com IA nesta faixa.',
@@ -217,7 +217,6 @@ export const home = {
   /** HOM-10: sem subtítulo. */
   bonus: 'Faixas bônus',
   bonusN: (n: number) => `Bônus ${n}`,
-  maisBonus: 'Mais faixas bônus',
 } as const;
 
 /**

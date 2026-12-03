@@ -109,4 +109,14 @@ test.describe('sem JS e sem analytics', () => {
     await expect(page.locator('[data-take-perdido]')).toBeHidden();
     await expect(page.locator('[data-perdido-saidas] a')).toHaveCount(2);
   });
+
+  // Bloco 4: sem script nada marca a caneta dos takes; ela fica parada, já riscada.
+  test('takes sem JS: a caneta já vem riscada', async ({ page }) => {
+    await page.goto('/the-seat-issue/');
+    const canetas = await page
+      .locator('.take .caneta')
+      .evaluateAll((els) => els.map((e) => ({ visto: e.getAttribute('data-visto'), t: getComputedStyle(e).transform })));
+    expect(canetas.length).toBeGreaterThan(0);
+    for (const c of canetas) expect(c).toEqual({ visto: null, t: 'none' });
+  });
 });

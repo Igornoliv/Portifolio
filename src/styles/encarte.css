@@ -309,7 +309,7 @@
   fill-opacity: 0.45;
 }
 
-/* Legenda: Roboto 15/16 px em caixa normal; mono só no número.
+/* Legenda: Archivo 15/16 px em caixa normal; o número em 700, no tamanho micro.
    position: relative segura o "Peça N de M" (sr-only, absoluto) dentro da peça: sem isso, no
    trilho ele escapa do contêiner de rolagem lateral e alarga a página. */
 .legenda {
@@ -1077,7 +1077,7 @@
 .take__corpo {
   min-width: 0;
 }
-/* O take cortado fica legível: o risco é uma linha por cima de cada linha do texto. */
+/* O take cortado fica legível: o risco (a caneta) segue cada linha do texto. */
 /* Bloco do tamanho do texto (fit-content): a primeira linha dá a linha de base do take, e o número
    (align-items: baseline) acompanha a primeira linha, não a última. */
 .take__texto {
@@ -1091,32 +1091,15 @@
   text-decoration: none;
   text-wrap: balance;
 }
-/* A cor do take cortado fica numa variável: o risco usa a mesma cor pelo nome, sem currentColor. */
+/* A cor do take cortado fica numa variável: a caneta pinta o risco com ela (global.css). */
 del.take__texto {
   --cor-take: var(--color-paper-deep);
   color: var(--cor-take);
 }
-/* O risco repete o texto do take (data-texto, num ::before) por cima dele, com as letras
-   transparentes e só o line-through à vista: as quebras são as mesmas do take, então cada linha do
-   risco acaba onde a linha do texto acaba (o gradiente antigo cobria a caixa inteira e passava do
-   fim da última linha). Fica fora da árvore de acessibilidade (aria-hidden) e da cópia.
-   A cor do traço é explícita (--cor-take): com -webkit-text-fill-color transparente, o currentColor
-   do text-decoration-color resolve, no Chromium, pela cor de preenchimento, e o risco sumia. */
-.risco {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  user-select: none;
-  transform-origin: 0 50%;
-  -webkit-text-fill-color: transparent;
-  text-decoration-line: line-through;
-  text-decoration-thickness: 3px;
-  color: var(--cor-take, var(--color-ink));
-  text-decoration-color: var(--cor-take, var(--color-ink));
-  text-decoration-skip-ink: none;
-}
-.risco::before {
-  content: attr(data-texto);
+/* O risco: espera 2 passos e corre em 10 (100 a 600 ms), uma vez, quando o take entra inteiro. */
+.take .caneta {
+  --caneta-espera: 2;
+  --caneta-passos: 10;
 }
 /* A nota vai embaixo do take, em itálico: sem travessão solto no fim da linha. */
 .take__nota {
@@ -1224,25 +1207,41 @@ del.take__texto {
   border-top: 4px solid var(--color-ink);
   padding-top: 1.5rem;
 }
+/* Formato dos créditos de TV. Cada linha é uma grade com as mesmas colunas (fr com mínimo 0): o
+   eixo fica no mesmo lugar em todas, sem subgrid. A função alinha pela direita e o nome pela
+   esquerda, na mesma linha de base. */
 .creditos dl {
   display: grid;
-  gap: 1rem;
+  gap: 0.75rem;
+}
+.creditos dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  column-gap: 1rem;
+  align-items: baseline;
 }
 .creditos dt {
   font: 700 var(--text-micro) / 1.3 var(--font-body);
   text-transform: uppercase;
   letter-spacing: 0.08em;
+  text-align: end;
+  text-wrap: balance;
 }
 .creditos dd {
-  margin-top: 0.25rem;
   line-height: 1.4;
   /* Um endereço longo (a fonte do insight do Petfishing) não pode alargar a página a 320 px. */
   overflow-wrap: anywhere;
+  text-wrap: pretty;
 }
 @media (min-width: 40rem) {
-  .creditos dl {
-    grid-template-columns: 1fr 1fr;
+  .creditos dl > div {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     column-gap: 1.5rem;
+  }
+}
+@media print {
+  .creditos dl > div {
+    break-inside: avoid;
   }
 }
 @media (min-width: 64rem) {
@@ -1405,14 +1404,6 @@ del.take__texto {
     transform: none;
   }
 }
-@keyframes encarte-risca {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: none;
-  }
-}
 /* Bloco 3 · fecha (0 a 55%), segura (55 a 80%) e some (80 a 100%): uma animação só, uma entrada só. */
 @keyframes veu-fecha {
   0% {
@@ -1458,11 +1449,6 @@ del.take__texto {
     }
     .sublinha {
       view-timeline-name: --linha;
-      view-timeline-axis: block;
-      view-timeline-inset: 0px var(--vt-pe);
-    }
-    .take {
-      view-timeline-name: --take;
       view-timeline-axis: block;
       view-timeline-inset: 0px var(--vt-pe);
     }
@@ -1596,16 +1582,6 @@ del.take__texto {
       animation-range: entry 100% cover 45%;
     }
 
-    /* TAK-01 · o risco do take se desenha quando ele chega ao meio da tela (acima da barra). */
-    .take .risco {
-      animation-name: encarte-risca;
-      animation-duration: auto;
-      animation-timing-function: linear;
-      animation-fill-mode: both;
-      animation-timeline: --take;
-      animation-range: cover 30% cover 50%;
-    }
-
     /* Bloco 3 · a peça do véu não abre (M1, M1e): uma entrada por peça, e a dela é o véu.
        0,3,1 vence `[data-modulo='fileira'] .quadro :is(img, video)` e `[data-celular='pilha'] .quadro img`. */
     .peca[data-veu] .quadro img {
@@ -1672,7 +1648,7 @@ del.take__texto {
 
 /* Reduzir movimento: o CSS base já é o estado final. Esta trava repete, só aqui, a regra global do motion.css. */
 @media (prefers-reduced-motion: reduce) {
-  [data-case] :is(img, video, .moldura, .traco svg, .rastro > span, .risco, .veu__pano, .sinal__linha) {
+  [data-case] :is(img, video, .moldura, .traco svg, .rastro > span, .veu__pano, .sinal__linha) {
     animation: none !important;
     transition: none !important;
     transform: none !important;
@@ -1682,10 +1658,10 @@ del.take__texto {
   }
 }
 
-/* Impressão: tudo no estado final (sem rolagem, o risco dos takes não se desenharia) e a banda em
-   letra de tinta, porque o navegador não imprime o fundo. */
+/* Impressão: tudo no estado final e a banda em letra de tinta, porque o navegador não imprime o
+   fundo. */
 @media print {
-  [data-case] :is(img, video, .moldura, .traco svg, .rastro > span, .risco) {
+  [data-case] :is(img, video, .moldura, .traco svg, .rastro > span) {
     animation: none !important;
     transform: none !important;
   }
@@ -1836,5 +1812,14 @@ del.take__texto {
   .sinal__linha {
     opacity: 1 !important;
     animation: none !important;
+  }
+}
+
+/* Bloco 4 · o risco dos takes em cores forçadas e na impressão: a caneta some (global.css) e o
+   <del> volta ao line-through, na cor do texto. */
+@media (forced-colors: active), print {
+  [data-case] del.take__texto {
+    text-decoration-line: line-through;
+    text-decoration-thickness: 3px;
   }
 }

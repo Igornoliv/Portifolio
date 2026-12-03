@@ -343,7 +343,7 @@ test.describe('movimento (desktop, sem reduzir)', () => {
     const r = await page.evaluate(() => {
       const erros: string[] = [];
       let vistas = 0;
-      const decoracao = new Set(['encarte-rastro', 'encarte-traco', 'encarte-risca']);
+      const decoracao = new Set(['encarte-rastro', 'encarte-traco', 'caneta-janela', 'caneta-tinta']);
       for (const a of document.getAnimations()) {
         if (!(a instanceof CSSAnimation)) continue;
         const alvo = (a.effect as KeyframeEffect).target as Element | null;
@@ -439,16 +439,18 @@ for (const tela of TELAS) {
         await page.evaluate((y) => window.scrollTo(0, y), y);
         await quadros(page);
         const mexendo = await page.evaluate(() =>
-          [...document.querySelectorAll('[data-case] :is(img, video, .moldura, .risco, .traco svg, .rastro > span)')]
+          [...document.querySelectorAll('[data-case] :is(img, video, .moldura, .take .caneta, .take .caneta__tinta, .traco svg, .rastro > span)')]
             .filter((el) => el.getAnimations().length > 0 || getComputedStyle(el).transform !== 'none')
             .map((el) => `${el.tagName}.${el.className}`),
         );
         expect(mexendo, `em y = ${y}`).toEqual([]);
       }
-      // Os takes já vêm riscados: o risco está inteiro (sem scaleX).
-      const riscos = await page.locator('.take .risco').evaluateAll((els) => els.map((e) => getComputedStyle(e).transform));
+      // Os takes já vêm riscados: a caneta parada, sem transform e sem marca do "já visto".
+      const riscos = await page
+        .locator('.take .caneta')
+        .evaluateAll((els) => els.map((e) => ({ t: getComputedStyle(e).transform, visto: e.getAttribute('data-visto') })));
       expect(riscos).toHaveLength(3);
-      expect(riscos.every((t) => t === 'none')).toBe(true);
+      expect(riscos.every((r) => r.t === 'none' && r.visto === null)).toBe(true);
     });
 
     test('o vídeo nasce parado, com "Tocar"', async ({ page }) => {
@@ -513,7 +515,7 @@ for (const tela of TELAS) {
       expect(b.x - q.x).toBeGreaterThan(q.width / 2);
     });
 
-    test('legenda: dentro da própria figure, Roboto ≥ 15 px em caixa normal, "NN / 12" e "Peça N de 12"', async ({ page }) => {
+    test('legenda: dentro da própria figure, Archivo ≥ 15 px em caixa normal, "NN / 12" e "Peça N de 12"', async ({ page }) => {
       await page.goto(FIX);
       const legendas = await page.locator('[data-case] figure.peca > figcaption').evaluateAll((els) =>
         els.map((f) => {

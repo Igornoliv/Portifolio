@@ -1,5 +1,10 @@
 ---
-/** "Créditos da faixa" (era "Ficha técnica"): quem fez o quê, no fim do case. */
+/**
+ * "Créditos da faixa": quem fez o quê, no fim do case, no formato dos créditos de TV: a função à
+ * esquerda, alinhada à direita; o nome à direita, alinhado à esquerda; o eixo no meio, igual em
+ * todas as linhas. Todos os nomes com o mesmo peso, a mesma cor e o mesmo lugar: nenhum nome se
+ * destaca, nem o do Igor. A decisão dele é para trabalhos coletivos; o site aplica a todos os cases.
+ */
 import { contato, encarte as copy } from '../../content/site';
 
 interface Props {
@@ -9,9 +14,12 @@ interface Props {
 }
 const { credits, notaIa = false } = Astro.props;
 // Crédito que termina em " · https://…": o texto vira o link e o endereço não aparece escrito.
+// Na tela, o espaço antes do "·" não quebra: nenhuma linha do nome começa com "·" (a mesma regra do
+// cabeçalho das bônus). O dado não muda.
+const juntaPonto = (t: string) => t.replaceAll(' · ', '\u00a0· ');
 const separa = (nome: string) => {
   const m = nome.match(/^(.*) · (https:\/\/\S+)$/);
-  return m ? { texto: m[1]!, href: m[2]! } : { texto: nome, href: null };
+  return m ? { texto: juntaPonto(m[1]!), href: m[2]! } : { texto: juntaPonto(nome), href: null };
 };
 ---
 <section class="creditos" aria-labelledby="creditos">

@@ -45,7 +45,12 @@ for (const largura of [1024, 1280, 1366, 1440]) {
 test('na impressão, os takes saem riscados e legíveis', async ({ page }) => {
   await page.goto('/petfishing/');
   await page.emulateMedia({ media: 'print', reducedMotion: 'no-preference' });
-  const riscos = await page.locator('.risco').evaluateAll((els) => els.map((el) => [getComputedStyle(el).transform, getComputedStyle(el).animationName]));
-  expect(riscos.length).toBeGreaterThan(0);
-  for (const r of riscos) expect(r).toEqual(['none', 'none']);
+  // Bloco 4: a caneta some na impressão (o navegador não imprime o fundo dela) e o <del> volta ao
+  // line-through.
+  const canetas = await page.locator('.take .caneta').evaluateAll((els) => els.map((el) => getComputedStyle(el).display));
+  expect(canetas.length).toBeGreaterThan(0);
+  for (const d of canetas) expect(d).toBe('none');
+  const dels = await page.locator('del.take__texto').evaluateAll((els) => els.map((el) => getComputedStyle(el).textDecorationLine));
+  expect(dels.length).toBeGreaterThan(0);
+  for (const l of dels) expect(l).toContain('line-through');
 });

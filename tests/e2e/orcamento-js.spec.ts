@@ -83,7 +83,7 @@ test(`toda página: JS próprio (fora o roteador) ≤ ${TETO_PAGINA} B gzip, sem
     const m = await medir(request, rota);
     resumo[rota] = m.totalPagina;
     expect(m.totalPagina, `${rota}: ${JSON.stringify(m.todos)}`).toBeLessThanOrEqual(TETO_PAGINA);
-    // O menu está em toda página, num arquivo só, e é pequeno (era 1,2 KB + 67 KB de React).
+    // O menu está em toda página, num arquivo só, e é pequeno.
     const menu = m.todos.filter((a) => a.modulos.includes('menu'));
     expect(menu, rota).toHaveLength(1);
     expect(menu[0]!.gzip, rota).toBeLessThanOrEqual(700);

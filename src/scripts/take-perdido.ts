@@ -7,7 +7,11 @@ function mostrar(): void {
   const take = document.querySelector<HTMLElement>('[data-take-perdido]');
   const texto = take?.querySelector<HTMLElement>('[data-take-texto]');
   if (!take || !texto) return;
-  texto.textContent = enderecoPerdido(location.pathname);
+  const endereco = enderecoPerdido(location.pathname);
+  texto.textContent = endereco;
+  // A tinta do risco repete o endereço (atributo lido pelo CSS em content: attr(), nunca HTML).
+  const tinta = take.querySelector<HTMLElement>('[data-texto]');
+  if (tinta) tinta.dataset.texto = endereco;
   take.hidden = false;
 }
 

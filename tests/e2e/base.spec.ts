@@ -213,7 +213,7 @@ test.describe('TC-05 e TC-06: cor', () => {
       achou++;
       expect(await riscados.first().evaluate((el) => getComputedStyle(el).color), c.slug).toBe(PAPER_DEEP);
     }
-    // D20: hoje só The Seat Issue publica takes.
+    // Basta um case com takes para o teste valer.
     expect(achou).toBeGreaterThan(0);
   });
 });
