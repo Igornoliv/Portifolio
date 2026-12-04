@@ -91,7 +91,7 @@ const quebra = 'whitespace-nowrap max-[19rem]:whitespace-normal max-[19rem]:text
             data-astro-prefetch={avanco.tipo === 'proxima' ? 'load' : undefined}
             data-umami-event={avanco.tipo === 'proxima' ? 'proxima-faixa' : undefined}
             data-umami-event-origem={avanco.tipo === 'proxima' ? 'barra' : undefined}
-            class:list={[linkClass, 'group bg-paper font-bold text-ink hover:underline md:min-w-0 md:max-w-full [--focus:var(--color-ink)] focus-visible:[outline-offset:-6px]']}
+            class:list={[linkClass, 'group bg-paper font-bold text-ink hover:underline md:min-w-0 md:max-w-full [--focus:var(--color-ink)] focus-visible:outline-offset-[-6px]']}
           >
             <span data-rotulo class="flex items-center gap-2 md:min-w-0"><span class:list={[quebra, 'md:truncate']}>{`${avanco.rotulo}: ${avanco.track.code}`}<span class="max-md:sr-only">{` · ${nomePublico(avanco.track.entry)}`}</span></span><span aria-hidden="true" class="shrink-0 motion-safe:transition-transform motion-safe:group-hover:translate-x-1 motion-safe:group-focus-visible:translate-x-0">→</span></span><span data-carregando hidden class={quebra}>{`${faixas.carregando} ${avanco.track.code}…`}</span>
           </a>

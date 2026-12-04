@@ -1,4 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
 
 /**
  * Bloco 5 (otimizações técnicas), no navegador. Nada aqui muda o que se vê: A2 marca a língua das
@@ -125,6 +127,29 @@ test.describe('P2 · /contato/ sem deslocamento', () => {
       expect(depois).toBe(antes);
       await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
       expect(await page.evaluate(() => (window as unknown as { cls: number }).cls)).toBe(0);
+    });
+  }
+});
+
+test.describe('P3 · HTML das páginas do Lighthouse na primeira janela do TCP', () => {
+  // O Lighthouse do CI (lighthouserc.json) simula a rede: a primeira janela do TCP leva 10 pacotes
+  // de 1460 B. Se o HTML, com cabeçalhos e gzip, passa de 14600 B, ele pede mais uma ida e volta
+  // (150 ms no celular simulado) e o FCP e o LCP sobem juntos. Foi o que derrubou /transplanet/ no
+  // Bloco 5 (14644 B, LCP 2516 ms contra o teto de 2500).
+  test.skip(!!process.env.BASE_URL, 'mede o wrangler local, como o CI');
+  const JANELA = 10 * 1460;
+  const rc = JSON.parse(readFileSync('lighthouserc.json', 'utf8')) as { ci: { collect: { url: string[] } } };
+  for (const url of rc.ci.collect.url) {
+    const caminho = new URL(url).pathname;
+    test(`${caminho}: cabeçalhos + corpo gzip cabem em ${JANELA} B`, async ({ request }) => {
+      const res = await request.get(caminho, { headers: { 'Accept-Encoding': 'gzip, deflate, br, zstd' } });
+      expect(res.status()).toBe(200);
+      // O wrangler local comprime o HTML com gzip nível 6 (conferido byte a byte com o curl).
+      const corpo = gzipSync(await res.body(), { level: 6 }).length;
+      const linhas = res.headersArray().reduce((s, h) => s + h.name.length + 2 + h.value.length + 2, 0);
+      // Linha de status, linha em branco e o enquadramento do Transfer-Encoding: chunked (~18 B).
+      const total = 'HTTP/1.1 200 OK\r\n'.length + linhas + 2 + 18 + corpo;
+      expect(total, `${caminho}: ${total} B na rede`).toBeLessThanOrEqual(JANELA);
     });
   }
 });
