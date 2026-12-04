@@ -37,7 +37,9 @@ const onde = resto.join(' · ').replace(/\s*\([^)]*\)$/, '');
     primeira tela (8,5rem = cabeçalho e respiro acima dela), para a peça da A1 não subir para a
     primeira tela. Vale também a partir de 64rem (iPad Pro em pé, 1024 × 1366), porque o muro põe a
     peça ao lado da ficha em todo toque a partir de 48rem. A chamada fica em cima e a prova e o CTA
-    descem para o pé da capa. Mouse não muda. */}
+    descem para o pé da capa. A partir de 64rem (Bloco 6) a fileira única da grade estica até o pé
+    e a coluna da direita (justify-end) leva a prova, o apoio e o CTA para baixo: o vão de ~650 px
+    ficava embaixo do botão. Mouse não muda. */}
 <section aria-labelledby="capa" data-capa-home class="relative border-y-4 border-ink pb-7 pt-4 md:pb-8 md:pt-5 md:pointer-coarse:flex md:pointer-coarse:min-h-[calc(100svh-8.5rem)] md:pointer-coarse:flex-col">
   <div class="flex flex-wrap items-center justify-between gap-x-6">
     <p class="text-rotulo font-bold uppercase" data-capa-papel data-ui>{site.role} · {site.city}</p>
@@ -50,7 +52,7 @@ const onde = resto.join(' · ').replace(/\s*\([^)]*\)$/, '');
 
   <p class="capa-home__logo mt-3 md:mt-4" data-capa-logo><Logotipo /><Mark /></p>
 
-  <div class="mt-5 grid gap-x-12 gap-y-6 md:mt-7 md:pointer-coarse:flex-1 md:pointer-coarse:content-between lg:grid-cols-12">
+  <div class="mt-5 grid gap-x-12 gap-y-6 md:mt-7 md:pointer-coarse:flex-1 md:pointer-coarse:content-between lg:grid-cols-12 lg:pointer-coarse:content-stretch">
     <div class="bordao-coluna lg:col-span-7">
       {/* Três linhas, um h1 só. Cada linha leva a tarja da sua função (data-tarja, desenhada em
           home.css como conteúdo gerado, fora do texto lido). A última leva o destaque em

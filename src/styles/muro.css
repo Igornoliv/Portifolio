@@ -202,6 +202,38 @@
     grid-column: 2;
   }
 }
+/* Lado B no toque (Bloco 6): as duas células de uma fileira dividem as mesmas três linhas (frase,
+   ficha, peça), pela subgrid. A ficha mais baixa não desce mais que a vizinha: os nomes da fileira
+   ficam na mesma altura (antes, 27 px de diferença a 820 e 47 px a 768). A frase fica em cima e a
+   sobra da fileira cai entre ela e a ficha, como fazia a margem automática. Sem subgrid, fica como
+   era. Um contêiner de consulta não pode ser subgrid (a contenção o isola): aqui o contêiner passa
+   da faixa para a frase, que tem a mesma largura (a da faixa sem o padding), então o cqi da letra
+   não muda. */
+@supports (grid-template-rows: subgrid) {
+  @media (hover: none) and (min-width: 48rem) {
+    .muro__faixa[data-muro='B'] {
+      display: grid;
+      grid-row: span 3;
+      grid-template-rows: subgrid;
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 0;
+      container-type: normal;
+    }
+    .muro__faixa[data-muro='B'] .muro__frase {
+      grid-row: 1;
+      container-type: inline-size;
+    }
+    .muro__faixa[data-muro='B'] .muro__ficha {
+      grid-row: 2;
+      align-self: start;
+      margin-top: 0;
+    }
+    .muro__faixa[data-muro='B'] .muro__foto {
+      grid-row: 3;
+      align-self: start;
+    }
+  }
+}
 
 /* Prensa (Bloco 2): a placa de registro sai do lugar, para cima e à esquerda, só depois que a peça
    apareceu. Com mouse, a peça aparece no hover e no foco, e a placa sai junto (prensa.css dá os
