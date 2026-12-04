@@ -35,6 +35,9 @@ const avanco: { track: Track; rotulo: string; tipo: 'proxima' | 'do-comeco' } | 
 // da borda da tela nem da barra.
 // Links da barra: 44 px de altura; pressionado (toque ou clique) inverte as cores na hora, sem
 // transição. O -mx-2/px-2 dá folga ao fundo invertido sem ocupar largura na grade.
+// O link de avanço é rosa dentro da barra em tinta: o anel de foco dele volta a ser tinta (o rosa
+// da barra sumiria no fundo do link) e entra 6 px, com 3 px de rosa por fora. A -3 px o anel
+// encostava na tinta da barra e só parecia o link encolher.
 // No link de avanço, abaixo de 768 px aparece só o código ("Próxima: B1 →"); o nome continua no
 // nome acessível. No desktop o nome aparece e, se faltar espaço, trunca com reticências.
 // Os <span> de cada link ficam colados: o nome acessível não ganha espaço sobrando nas pontas.
@@ -88,9 +91,9 @@ const quebra = 'whitespace-nowrap max-[19rem]:whitespace-normal max-[19rem]:text
             data-astro-prefetch={avanco.tipo === 'proxima' ? 'load' : undefined}
             data-umami-event={avanco.tipo === 'proxima' ? 'proxima-faixa' : undefined}
             data-umami-event-origem={avanco.tipo === 'proxima' ? 'barra' : undefined}
-            class:list={[linkClass, 'group bg-paper font-bold text-ink hover:underline md:min-w-0 md:max-w-full']}
+            class:list={[linkClass, 'group bg-paper font-bold text-ink hover:underline md:min-w-0 md:max-w-full [--focus:var(--color-ink)] focus-visible:[outline-offset:-6px]']}
           >
-            <span data-rotulo class="flex items-center gap-2 md:min-w-0"><span class:list={[quebra, 'md:truncate']}>{`${avanco.rotulo}: ${avanco.track.code}`}<span class="max-md:sr-only">{` · ${nomePublico(avanco.track.entry)}`}</span></span><span aria-hidden="true" class="shrink-0 motion-safe:transition-transform motion-safe:group-hover:translate-x-1">→</span></span><span data-carregando hidden class={quebra}>{`${faixas.carregando} ${avanco.track.code}…`}</span>
+            <span data-rotulo class="flex items-center gap-2 md:min-w-0"><span class:list={[quebra, 'md:truncate']}>{`${avanco.rotulo}: ${avanco.track.code}`}<span class="max-md:sr-only">{` · ${nomePublico(avanco.track.entry)}`}</span></span><span aria-hidden="true" class="shrink-0 motion-safe:transition-transform motion-safe:group-hover:translate-x-1 motion-safe:group-focus-visible:translate-x-0">→</span></span><span data-carregando hidden class={quebra}>{`${faixas.carregando} ${avanco.track.code}…`}</span>
           </a>
         )
       }

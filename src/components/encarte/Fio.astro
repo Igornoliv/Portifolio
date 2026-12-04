@@ -22,7 +22,8 @@ const paragrafos = fio.body.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean
 ---
 <div class="fio">
   {fio.titulo && <p class="fio__rotulo">{fio.heading}</p>}
-  <h2 class="fio__titulo" id={id}>{fio.titulo ?? fio.heading}</h2>
+  {/* A2 · o `idioma` vale só para o `titulo`: o `heading` (rótulo) segue em português. */}
+  <h2 class="fio__titulo" id={id} lang={fio.titulo ? fio.idioma : undefined}>{fio.titulo ?? fio.heading}</h2>
   <div class="fio__texto">
     {paragrafos.map((p) => <p>{p}</p>)}
   </div>

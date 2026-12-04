@@ -1091,10 +1091,19 @@
   text-decoration: none;
   text-wrap: balance;
 }
-/* A cor do take cortado fica numa variável: a caneta pinta o risco com ela (global.css). */
+/* A cor do take cortado fica numa variável (a impressão troca por tinta). O risco da caneta é a
+   curva já pintada na mesma cor (--traco-risca-rosa, global.css). */
 del.take__texto {
   --cor-take: var(--color-paper-deep);
+  --traco-risca: var(--traco-risca-rosa);
   color: var(--cor-take);
+}
+/* Onde o clone só existe com prefixo (hoje, o WebKit), ele desliga o balance da cópia da caneta e
+   o traço sai das linhas do texto. Lá o take quebra sem equilíbrio, igual à cópia. */
+@supports not (box-decoration-break: clone) {
+  del.take__texto {
+    text-wrap: wrap;
+  }
 }
 /* O risco: espera 2 passos e corre em 10 (100 a 600 ms), uma vez, quando o take entra inteiro. */
 .take .caneta {

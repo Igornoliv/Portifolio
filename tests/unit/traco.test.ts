@@ -25,17 +25,47 @@ describe('EXP-02 · o traço de caneta mora num lugar só', () => {
     expect(TRACO_VIEWBOX).toBe('0 0 400 14');
   });
 
-  it('"M3 8 C 70 3" aparece em lib/traco.ts e, uma vez, na máscara da risca em global.css', () => {
+  it('a curva aparece em lib/traco.ts e, pintada, em global.css (uma por cor)', () => {
     const com = fonte.filter((p) => ler(p).includes('M3 8 C 70 3'));
     expect(com.sort()).toEqual(['src/lib/traco.ts', 'src/styles/global.css']);
     const global = ler('src/styles/global.css');
-    expect(global.split('M3 8 C 70 3')).toHaveLength(2);
-    // Bloco 4: a máscara da risca é a mesma curva, na mesma caixa (decodificada do data: URI).
-    const mascara = global.match(/--traco-mascara:\s*url\("data:image\/svg\+xml,([^"]+)"\)/);
-    expect(mascara).not.toBeNull();
-    const svg = decodeURIComponent(mascara![1]!);
-    expect(svg.match(/\bd='([^']+)'/)?.[1]).toBe(TRACO_D);
-    expect(svg.match(/viewBox='([^']+)'/)?.[1]).toBe(TRACO_VIEWBOX);
+    // Bloco 5: a risca é a mesma curva, na mesma caixa, já pintada (sem máscara, que o WebKit não
+    // pinta em caixa inline quebrada em linhas). Duas: tinta (404) e rosa (takes).
+    const uris = [...global.matchAll(/url\("data:image\/svg\+xml,([^"]+)"\)/g)]
+      .map((m) => decodeURIComponent(m[1]!))
+      .filter((svg) => svg.includes('M3 8 C 70 3'));
+    expect(uris).toHaveLength(2);
+    expect(global.split('M3 8 C 70 3')).toHaveLength(3);
+    const cor = (nome: string) => global.match(new RegExp(`--color-${nome}:\\s*(#[0-9A-Fa-f]{6})`))?.[1]?.toUpperCase();
+    const tinta = cor('ink');
+    const rosa = cor('paper-deep');
+    expect(tinta).toMatch(/^#[0-9A-F]{6}$/);
+    expect(rosa).toMatch(/^#[0-9A-F]{6}$/);
+    for (const svg of uris) {
+      expect(svg.match(/\bd='([^']+)'/)?.[1]).toBe(TRACO_D);
+      expect(svg.match(/viewBox='([^']+)'/)?.[1]).toBe(TRACO_VIEWBOX);
+    }
+    expect(uris.map((svg) => svg.match(/stroke='([^']+)'/)?.[1]?.toUpperCase()).sort()).toEqual([tinta, rosa].sort());
+    // Cada cor no seu nome: a de tinta é o padrão (404), a rosa vai para os takes.
+    const curvaDe = (nome: string) =>
+      decodeURIComponent(global.match(new RegExp(`--traco-risca-${nome}:\\s*url\\("data:image/svg\\+xml,([^"]+)"\\)`))?.[1] ?? '')
+        .match(/stroke='([^']+)'/)?.[1]
+        ?.toUpperCase();
+    expect(curvaDe('tinta')).toBe(tinta);
+    expect(curvaDe('rosa')).toBe(rosa);
+    // O ::before pinta a curva como fundo, sem máscara, com a de tinta como padrão.
+    const antes = global.match(/\.caneta__tinta::before\s*\{([^}]*)\}/)?.[1] ?? '';
+    expect(antes).toMatch(/background:\s*var\(--traco-risca,\s*var\(--traco-risca-tinta\)\)\s+0 58% \/ 100% 0\.36em no-repeat;/);
+    expect(antes).toMatch(/(^|\s)box-decoration-break:\s*clone;/);
+    expect(antes).not.toMatch(/mask/);
+    expect(global).not.toContain('--traco-mascara');
+    // Os takes trocam para a rosa; onde o clone só tem prefixo, o take quebra sem balance (N2).
+    const encarte = ler('src/styles/encarte.css');
+    const delTake = encarte.match(/\ndel\.take__texto\s*\{([^}]*)\}/)?.[1] ?? '';
+    expect(delTake).toMatch(/--traco-risca:\s*var\(--traco-risca-rosa\);/);
+    expect(encarte).toMatch(
+      /@supports not \(box-decoration-break: clone\)\s*\{\s*del\.take__texto\s*\{\s*text-wrap:\s*wrap;\s*\}\s*\}/,
+    );
   });
 
   it('a capa da home não desenha o traço à mão: usa o componente, com gatilho de carga', () => {

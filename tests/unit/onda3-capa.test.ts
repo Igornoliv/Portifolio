@@ -107,7 +107,7 @@ describe('BASE-09 · guardas de estado vazio', () => {
   });
 
   it('capa-single sem linha não desenha a linha; card do fim sem linha não deixa um vazio', () => {
-    expect(ler('src/components/CapaSingle.astro')).toContain('{linha && <p class="capa__linha">');
+    expect(ler('src/components/CapaSingle.astro')).toContain('{linha && <p class="capa__linha" lang={c.idioma}>');
     expect(ler('src/components/ProximaFaixa.astro')).toContain('trackLine(next.entry) && <');
   });
 });

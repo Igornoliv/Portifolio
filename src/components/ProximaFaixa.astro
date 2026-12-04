@@ -55,7 +55,7 @@ const card =
         <span class="proxima__nome text-balance font-display text-[clamp(2rem,8vw,6.5rem)] uppercase leading-titulo [overflow-wrap:anywhere] group-hover:underline">
           {nomePublico(next.entry)}<span aria-hidden="true" class="inline-block motion-safe:transition-transform motion-safe:duration-200 motion-safe:group-hover:translate-x-3"> →</span>
         </span>
-        {trackLine(next.entry) && <span class="proxima__linha text-xl font-bold">{trackLine(next.entry)}</span>}
+        {trackLine(next.entry) && <span class="proxima__linha text-xl font-bold" lang={next.entry.data.idioma}>{trackLine(next.entry)}</span>}
       </a>
     )
   }

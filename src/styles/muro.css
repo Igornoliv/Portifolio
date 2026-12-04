@@ -45,8 +45,25 @@
   padding-inline: 1rem;
 }
 @media (min-width: 48rem) {
-  .muro__faixa[data-muro='B']:nth-child(even) {
+  /* O fio entre as colunas do Lado B fica fora do fluxo, centrado na divisa: as duas células têm a
+     mesma largura útil (com a borda dentro da par, ela perdia 3 px e a peça descia 1,7 px). O fio
+     ocupa 1,5 px da folga de cada lado (fica 14,5 px até o texto); compensar na folga estreitaria a
+     ímpar e quebraria o pé da B1 a 820. Borda e não fundo, para seguir visível em cores forçadas.
+     As duas células desenham o mesmo fio, no mesmo lugar: com mouse, a faixa em hover ou foco sobe
+     (z-index 3) e o fundo dela cobriria a metade do fio que mora na vizinha. */
+  .muro__faixa[data-muro='B']:nth-child(even)::before,
+  .muro__faixa[data-muro='B']:nth-child(odd):not(:last-child)::after {
+    content: '';
+    position: absolute;
+    inset-block: -3px 0; /* cobre a quina com o fio de cima, como a borda cobria */
     border-left: 3px solid var(--color-paper);
+    pointer-events: none;
+  }
+  .muro__faixa[data-muro='B']:nth-child(even)::before {
+    left: -1.5px;
+  }
+  .muro__faixa[data-muro='B']:nth-child(odd):not(:last-child)::after {
+    right: -1.5px;
   }
 }
 /* Sem hover, a ordem na faixa é frase, ficha e peça; com mouse, a peça se ancora na frase. */

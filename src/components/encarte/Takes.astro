@@ -15,7 +15,7 @@
  * a direção de arte, tirada dos créditos do case. Só aparece onde a redação é só dele
  * (src/lib/takes.ts); é o único lugar do site em que ela mora. Take da dupla sai marcado (TAK-03).
  */
-import { encarte as copy } from '../../content/site';
+import { encarte as copy, site } from '../../content/site';
 import { doisDigitos } from '../../lib/encarte';
 import { formulaDeCredito, type TakeItem } from '../../lib/takes';
 import Traco from '../Traco.astro';
@@ -28,8 +28,15 @@ interface Props {
     ilustrativo?: boolean | undefined;
   };
   credits?: readonly { role: string; name: string }[];
+  /**
+   * A2 · língua dos takes, quando não é a do site (TransPlanet: inglês). O `lang` fica no <del> e
+   * no <strong> inteiros, para a caneta (filha deles) herdar a mesma língua; o rótulo oculto de
+   * dentro volta ao português.
+   */
+  idioma?: 'en' | undefined;
 }
-const { takes, credits = [] } = Astro.props;
+const { takes, credits = [], idioma } = Astro.props;
+const rotuloLang = idioma ? site.lang : undefined;
 const riscados = takes.itens.length;
 const credito = formulaDeCredito(credits, takes);
 ---
@@ -45,8 +52,8 @@ const credito = formulaDeCredito(credits, takes);
         <li class="take">
           <span class="take__num" aria-hidden="true">{doisDigitos(i + 1)}</span>
           <span class="take__corpo">
-            <del class="take__texto">
-              <span class="sr-only">{copy.takeCortado}</span>
+            <del class="take__texto" lang={idioma}>
+              <span class="sr-only" lang={rotuloLang}>{copy.takeCortado}</span>
               {t.texto}
               <Traco forma="risca" gatilho="visto" texto={t.texto} />
             </del>
@@ -61,8 +68,8 @@ const credito = formulaDeCredito(credits, takes);
     <li class="take take--ficou">
       <span class="take__num" aria-hidden="true">{doisDigitos(riscados + 1)}</span>
       <span class="take__corpo">
-        <strong class="take__texto">
-          <span class="sr-only">{copy.takeFicou}</span>
+        <strong class="take__texto" lang={idioma}>
+          <span class="sr-only" lang={rotuloLang}>{copy.takeFicou}</span>
           {takes.ficou}
           <span class="circulo" aria-hidden="true" />
         </strong>

@@ -75,6 +75,8 @@ const cases = defineCollection({
         label: z.string(),
         recognition: z.string().optional(),
         tagline: z.string(),
+        /** Língua das linhas da campanha (tagline, linha, frase do muro e takes), quando não é a do site. */
+        idioma: z.enum(['en']).optional(),
         /** Muro de títulos (home): a frase da campanha, em até 2 linhas. Uma das linhas, da linha ou do nome do case. */
         frase: z.array(z.string().min(1)).min(1).max(2).optional(),
         /** A linha da faixa na capa-single (até 70 caracteres). Sem ela vale o `tagline`. */
@@ -98,6 +100,8 @@ const cases = defineCollection({
             heading: z.string(),
             /** h2 do bloco (ex.: "Mesmo copo, dois pedidos."); sem ele, o heading vira o h2. */
             titulo: z.string().max(70).optional(),
+            /** Língua do h2 (titulo), quando não é a do site. */
+            idioma: z.enum(['en']).optional(),
             /** Cerca de 50 a 80 palavras. */
             body: z.string(),
             /** Bloco 3 · linhas projetadas (TransPlanet), copiadas do coverAlt: até 3, sem texto novo. */

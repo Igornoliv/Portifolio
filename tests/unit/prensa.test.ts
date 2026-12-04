@@ -231,7 +231,7 @@ describe('Prensa · próxima faixa e tablet (passo 3)', () => {
     expect(mini).toMatch(/<span class="capa"[^>]*data-mini[^>]*aria-hidden="true">/);
     expect(mini).not.toMatch(/<(div|p|a|h\d)\b|<slot|<H\b/);
     // O ramo de sempre fica intacto, com a linha.
-    expect(capa).toMatch(/\{linha && <p class="capa__linha">\{linha\}<\/p>\}/);
+    expect(capa).toMatch(/\{linha && <p class="capa__linha" lang=\{c\.idioma\}>\{linha\}<\/p>\}/);
   });
 
   it('a capa fechada do celular esconde nome, ano e adesivo; o encarte só abre duas colunas em 64rem', () => {

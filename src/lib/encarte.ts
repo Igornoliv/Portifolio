@@ -120,6 +120,8 @@ export interface FioEntrada {
   heading: string;
   /** h2 do bloco; sem ele, o heading vira o h2. */
   titulo?: string;
+  /** Língua do h2 (`titulo`), quando não é a do site (Bloco 5, A2). */
+  idioma?: 'en' | undefined;
   body: string;
   /** Bloco 3 · TransPlanet: linhas projetadas, copiadas do coverAlt (o build confere). */
   sinal?: readonly string[];

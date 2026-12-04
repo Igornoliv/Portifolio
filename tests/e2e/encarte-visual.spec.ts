@@ -111,7 +111,8 @@ for (const tela of CELULARES) {
                     oculto: caneta.getAttribute('aria-hidden'),
                     texto: tinta?.dataset.texto ?? null,
                     proprio: [...texto.childNodes].filter((c) => c.nodeType === Node.TEXT_NODE).map((c) => c.textContent).join('').trim(),
-                    mascara: antes ? antes.getPropertyValue('mask-image') || antes.getPropertyValue('-webkit-mask-image') : 'none',
+                    fundo: antes ? antes.getPropertyValue('background-image') : 'none',
+                    mascara: antes ? antes.getPropertyValue('mask-image') || antes.getPropertyValue('-webkit-mask-image') || 'none' : 'none',
                     clone: antes ? antes.getPropertyValue('box-decoration-break') || antes.getPropertyValue('-webkit-box-decoration-break') : '',
                   }
                 : null,
@@ -122,13 +123,18 @@ for (const tela of CELULARES) {
           // O número fica na altura da primeira linha do take.
           expect(r.num.top, `${slug}, take ${i + 1}`).toBeGreaterThanOrEqual(r.primeira.top - 2);
           expect(r.num.bottom, `${slug}, take ${i + 1}`).toBeLessThanOrEqual(r.primeira.bottom + 2);
-          // Todo take cortado leva a caneta; a tinta repete o texto do take e o traço é a máscara
-          // com a curva, recortada por linha (não uma faixa que cobre a caixa toda).
+          // Todo take cortado leva a caneta; a tinta repete o texto do take e o traço é a curva já
+          // pintada, como imagem de fundo, recortada por linha (não uma faixa que cobre a caixa toda).
+          // Bloco 5: sem máscara, que o WebKit não pinta em caixa inline quebrada em linhas.
           if (r.del) expect(r.risco, `${slug}, take ${i + 1}`).not.toBeNull();
           if (r.risco) {
             expect(r.risco.oculto).toBe('true');
             expect(r.risco.texto).toBe(r.risco.proprio);
-            expect(r.risco.mascara).not.toBe('none');
+            const fundo = decodeURIComponent(r.risco.fundo);
+            expect(fundo, `${slug}, take ${i + 1}`).toContain('M3 8 C 70 3');
+            // Nos takes, a curva rosa (paper-deep); a de tinta é a do 404.
+            expect(fundo.toUpperCase(), `${slug}, take ${i + 1}`).toContain("STROKE='#DE9DB2'");
+            expect(r.risco.mascara).toBe('none');
             expect(r.risco.clone).toBe('clone');
           }
         }

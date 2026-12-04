@@ -20,8 +20,10 @@ interface Props {
   };
   /** Os créditos do case: de onde sai a fórmula do fim dos takes (D17). */
   credits?: readonly { role: string; name: string }[];
+  /** A2 · língua das linhas da campanha e dos takes, quando não é a do site. */
+  idioma?: 'en' | undefined;
 }
-const { lines: todas, takes, credits = [] } = Astro.props;
+const { lines: todas, takes, credits = [], idioma } = Astro.props;
 const sublinha = !takes;
 const escolhida = takes?.ficou.trim();
 const lines = escolhida ? todas.filter((l) => l.trim() !== escolhida) : todas;
@@ -32,12 +34,12 @@ const comeco = palavras.slice(0, -2).join(' ');
 const fim = palavras.slice(-2).join(' ');
 ---
 <div data-modulo="banda" data-surface="ink">
-  {takes && <Takes takes={takes} credits={credits} />}
+  {takes && <Takes takes={takes} credits={credits} idioma={idioma} />}
   {
     lines.length > 0 && (
       <section class="ficaram" aria-labelledby="ficaram">
         <h2 class="rotulo-secao" id="ficaram">{copy.asQueFicaram}</h2>
-        <ul class="ficaram__linhas">
+        <ul class="ficaram__linhas" lang={idioma}>
           <li>
             {sublinha ? (
               <>
@@ -58,7 +60,7 @@ const fim = palavras.slice(-2).join(' ');
         {outras.length > 0 && (
           <details class="ficaram__mais">
             <summary>{copy.verOutras(outras.length)}</summary>
-            <ul class="ficaram__linhas">
+            <ul class="ficaram__linhas" lang={idioma}>
               {outras.map((l) => <li>{l}</li>)}
             </ul>
           </details>

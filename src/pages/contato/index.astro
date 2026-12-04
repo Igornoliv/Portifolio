@@ -36,7 +36,8 @@ const [usuario, dominio = ''] = site.email.split('@');
       data-email-texto
       class="group inline-block font-display text-[clamp(1.125rem,0.25rem_+_4.8vw,5rem)] leading-tight"
     ><span class="mb-2 block font-body text-rotulo font-bold uppercase">{contato.escrever} </span><span data-email-endereco class="underline decoration-[0.06em] underline-offset-[0.14em]">{usuario}<wbr />@{dominio.split('.').map((p, i) => <>{i > 0 && <><wbr />.</>}{p}</>)}</span></a>
-    <p class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
+    {/* Com JS, a linha já nasce com a altura do botão (48 px): ele aparece sem empurrar a lista. Sem JS, nada se reserva. */}
+    <p class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 [@media(scripting:enabled)]:min-h-12">
       <button
         type="button"
         data-copiar-email={site.email} hidden

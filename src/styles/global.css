@@ -255,10 +255,17 @@
  * camada de texto do risco) andam juntas em sentidos opostos: a tinta fica parada e a borda da
  * janela corre sobre ela. Só transform. Cor: a do texto (vermelho-tinta na capa, tinta no Sobre).
  * risca (takes e 404): a mesma curva, uma vez por linha do texto. A tinta repete o texto
- * (data-texto) com as letras transparentes, por cima dele, com as mesmas quebras; o traço é uma
- * máscara com a curva de lib/traco.ts (traco.test.ts confere que é a mesma), recortada por linha
- * (box-decoration-break: clone) e pintada em --cor-take.
+ * (data-texto) com as letras transparentes, por cima dele, com as mesmas quebras; o traço é a
+ * imagem de fundo com a curva de lib/traco.ts já pintada (traco.test.ts confere que é a mesma),
+ * recortada por linha (box-decoration-break: clone). A cor vem de --traco-risca: tinta no 404 (o
+ * padrão), rosa nos takes (encarte.css).
  */
+:root {
+  /* A risca é a curva de lib/traco.ts já pintada: o WebKit não pinta máscara em caixa inline
+     quebrada em linhas (sobrava a faixa cheia). Uma por cor; traco.test.ts confere curva e cor. */
+  --traco-risca-tinta: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 14' preserveAspectRatio='none'%3E%3Cpath d='M3 8 C 70 3, 150 12, 230 6 S 345 4, 397 9' fill='none' stroke='%2318110F' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E"); /* ink: 404 */
+  --traco-risca-rosa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 14' preserveAspectRatio='none'%3E%3Cpath d='M3 8 C 70 3, 150 12, 230 6 S 345 4, 397 9' fill='none' stroke='%23DE9DB2' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E"); /* paper-deep: takes */
+}
 .caneta {
   position: absolute;
   left: -0.06em;
@@ -269,7 +276,6 @@
   pointer-events: none;
 }
 .caneta[data-forma='risca'] {
-  --traco-mascara: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 14' preserveAspectRatio='none'%3E%3Cpath d='M3 8 C 70 3, 150 12, 230 6 S 345 4, 397 9' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E");
   top: 0;
   left: 0;
   width: 100%;
@@ -281,14 +287,12 @@
   -webkit-text-fill-color: transparent;
   user-select: none;
 }
-/* Faixa da cor do risco, recortada pela curva em cada linha. 58 %: o traço cruza a altura do x. */
+/* A curva pintada, como fundo, repetida em cada linha. 58 %: o traço cruza a altura do x. */
 .caneta__tinta::before {
   content: attr(data-texto);
-  background-color: var(--cor-take, currentColor);
+  background: var(--traco-risca, var(--traco-risca-tinta)) 0 58% / 100% 0.36em no-repeat;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
-  -webkit-mask: var(--traco-mascara) 0 58% / 100% 0.36em no-repeat;
-  mask: var(--traco-mascara) 0 58% / 100% 0.36em no-repeat;
 }
 .caneta > svg {
   display: block;

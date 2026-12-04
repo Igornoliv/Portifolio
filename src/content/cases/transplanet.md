@@ -11,6 +11,7 @@ label: "Bluehook Creative Hackathon #46 · Redhook School · cliente real: Trans
 recognition: "Ouro · Bluehook Creative Hackathon #46 (Redhook School)"
 tagline: "The future doesn’t just happen. We build it."
 frase: ["Not to predict 2047.","To start building it."]
+idioma: "en"
 rotuloCurto: "Cliente real, não veiculado"
 categoria: "Festival"
 role: "Redação: manifesto e roteiro do filme"
@@ -32,6 +33,7 @@ story:
     body: "O festival está marcado para 2027, mas é ambientado em 2047. Estava no briefing do TransPlanet, em São Paulo, junto com o conceito do cliente, a [SSEX BBOX]: “um festival para um mundo em transição”. Data e frase, o cliente já trouxe. O meio ficou com a gente. O que cabe em vinte anos?"
   - heading: "A cidade pergunta"
     titulo: "Signal from 2047"
+    idioma: "en"
     body: "A saída do time foi deixar o futuro falar. Na proposta, prédios de regiões movimentadas de São Paulo receberiam, toda noite, uma pergunta vinda de 2047. Uma por fachada, com QR code. A projeção só apareceria depois de escurecer, como se a cidade falasse. Sem slogan. Só pergunta que pega você no meio do pensamento."
     sinal:
       - "What part of yourself are you ready to transform?"
@@ -44,6 +46,7 @@ story:
     body: "Do prédio, a linguagem seguiria para o metrô e para os materiais do festival. Um vagão trocaria as janelas por telas. Nelas, São Paulo chegaria a 2047 no ritmo do trajeto. Na última estação, a paisagem congelaria numa frase: “This future needs builders.” Os stories devolveriam as perguntas para quem segue o festival. E o filme levaria uma abelha de uma flor até 2047. Esse parou no animatic. As outras peças, no pitch."
   - heading: "Em inglês"
     titulo: "Does this sound natural?"
+    idioma: "en"
     body: "Detalhe que eu guardei para o fim: foi meu primeiro job 100% em inglês, com um time do Brasil e do Peru. Algumas abas abertas depois, veio meu primeiro Ouro no Bluehook. E, dessa vez, a gente construiu em inglês."
 takes:
   ilustrativo: true

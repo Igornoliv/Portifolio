@@ -71,7 +71,7 @@ const carga = capaNaPrimeiraTela({ title: nome, tagline: linha, ficha, temCinta:
       <div class="cabeca__texto">
         <p class="cabeca__micro">Lado {c.side} · Faixa {nav.current.code}</p>
         <h1 data-cedilha={/ç/i.test(nome) ? '' : undefined} data-longa={nome.split(/\s+/).some((p) => p.length > 10) ? '' : undefined}>{nome}</h1>
-        {linha && <p class="cabeca__linha">{linha}</p>}
+        {linha && <p class="cabeca__linha" lang={c.idioma}>{linha}</p>}
         <p class="cabeca__ficha" data-ficha>
           <span>{c.role}&nbsp;· {c.brand}&nbsp;· <span>{c.year}</span></span>
           {/* Espaço inquebrável antes do ponto: nenhuma linha começa com "·". */}

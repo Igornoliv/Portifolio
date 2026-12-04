@@ -3,8 +3,9 @@ import { publishedSlugs } from './routes';
 
 // O risco dos takes cortados tem que aparecer em pixels, não só no CSS computado. Bloco 4: o risco é
 // a caneta (Traco.astro, forma risca). A tinta repete o texto com as letras transparentes e o traço
-// é uma máscara com a curva da caneta, recortada por linha; se a máscara ou o recorte falharem, o
-// traço some ou vira uma faixa, e nenhum teste de CSS computado notaria.
+// é a curva da caneta já pintada, como imagem de fundo, recortada por linha (Bloco 5: era uma
+// máscara); se a imagem ou o recorte falharem, o traço some ou vira uma faixa, e nenhum teste de CSS
+// computado notaria.
 //
 // Como mede: esconde as letras do take (o texto base) e tira duas fotos do <del>, uma com a caneta e
 // outra com a caneta em visibility: hidden. A diferença entre as duas é o traço. A curva sobe e

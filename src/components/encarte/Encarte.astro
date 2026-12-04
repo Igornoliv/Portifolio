@@ -23,7 +23,7 @@ const depois = e.bandaIndice === null ? [] : e.modulos.slice(e.bandaIndice);
 ---
 <div data-gallery>
   {antes.map((m) => <Modulo m={m} total={e.total} />)}
-  {e.bandaIndice !== null && <Banda lines={caso.lines} takes={e.temTakes ? caso.takes : undefined} credits={caso.credits} />}
+  {e.bandaIndice !== null && <Banda lines={caso.lines} takes={e.temTakes ? caso.takes : undefined} credits={caso.credits} idioma={caso.idioma} />}
   {depois.map((m) => <Modulo m={m} total={e.total} />)}
   {criticas.length > 0 && <Critica criticas={criticas} />}
   {e.parede.length > 0 && <Parede pecas={e.parede} total={e.total} />}

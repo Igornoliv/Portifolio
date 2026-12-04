@@ -127,3 +127,31 @@ Lighthouse mobile na URL publicada, com o Kaspersky bloqueado (mediana de 3): / 
 ### Vídeo no Safari: Worker de /media/ (02/12/2026, OK do Igor)
 
 `worker/index.ts` roda só em `/media/*` (`assets.run_worker_first`) e devolve 206 com `Content-Range` a pedidos de trecho; HEAD e pedidos sem Range recebem o arquivo inteiro, trecho fora do arquivo recebe 416. As regras de `public/_headers` não valem para respostas de Worker, então o Worker importa o mesmo arquivo como texto (regra `Text` no `wrangler.jsonc`) e aplica as regras: uma lista só. Testes: `tests/unit/worker-trecho.test.ts` (leitura do Range e do `_headers`) e `tests/e2e/media.spec.ts` (206, 416, HEAD, cabeçalhos de segurança, 404), que rodam também contra a URL publicada. Revisão independente em três ângulos (HTTP, plataforma, segurança) achou o HEAD com Range (corrigido) e o custo da cota, registrado no comentário do Worker: pedidos que não são navegação a endereços inexistentes também passam pelo Worker, e no plano grátis, passada a cota diária da conta, `/media/` responderia 429. Saída definitiva, se um dia precisar: vídeos num bucket R2.
+
+## Bloco 5 da experiência: otimizações técnicas (03/12/2026)
+
+Só técnica: nenhum texto, fato, ordem, paleta, fonte ou desenho aprovado mudou.
+
+- Foco: o link de avanço da barra de faixas (fundo rosa) ganhou anel de tinta, recuado 6 px para o anel caber inteiro dentro do link. Antes era rosa sobre rosa. Com foco de teclado, a seta não anda no hover, para não passar por cima do anel.
+- Idioma: as frases em inglês da TransPlanet (tagline, linha, frase do muro, takes e os h2 "Signal from 2047" e "Does this sound natural?") saem com `lang="en"`, pelo campo `idioma` do case e da story. A lista "As que ficaram" também leva o `lang` quando aparece. O rótulo oculto dos takes volta a `pt-BR`.
+- Contato: com JS, a linha do "Copiar e-mail" já nasce com a altura do botão (`@media (scripting: enabled)`). O CLS local caiu de 0,014 para 0. Sem JS, nada se reserva.
+- Muro, Lado B: o fio do meio saiu de dentro da célula par e virou traço fora do fluxo, com um espelho na ímpar para seguir com 3 px no hover e no foco. As duas colunas têm a mesma largura útil; as peças da mesma fileira, a mesma largura e o mesmo topo.
+- Caneta no Safari: o risco dos takes e do 404 deixou de ser máscara e virou imagem de fundo com a curva já pintada (uma por cor). O WebKit não pinta máscara em caixa inline quebrada e mostrava uma faixa cheia. Onde o `box-decoration-break: clone` só existe com prefixo (hoje, o WebKit), o take quebra sem balance, igual à cópia da caneta. No Chromium a diferença ficou em até 2 níveis de cor por canal.
+- Desempenho da carga (`content-visibility` abaixo da dobra na home, CSS pequeno inline): não entrou. O CI do `716dc64`, o Bloco 4 publicado e mesma árvore do `c86fc0f`, passou no Lighthouse nas seis rotas, com todas as asserções em erro. Fica para quando o CI acusar; as duas medidas e os critérios de corte estão na spec do bloco.
+- Testes: `tests/unit/bloco5.test.ts` e `tests/e2e/bloco5.spec.ts` (idioma, anel, Contato sem CLS), mais casos novos em `base.spec.ts` (anel do avanço), `tablet.spec.ts` (colunas do Lado B) e `traco.test.ts` (curva e cor das duas riscas).
+
+Fechamento, uma rodada: `pnpm check` com 0 erros e 0 avisos, `pnpm test` com 631 de 631, `pnpm build` completo e `pnpm e2e` com 979 de 979. Lighthouse local (celular simulado, mediana de 3): script e fonte com os mesmos bytes do Bloco 4 em todas as rotas, CLS 0 em todas; a nota de desempenho variou dentro do ruído da máquina (a home ficou em 0,93 com LCP de 2967 ms, contra 0,94 e 2782 ms no Bloco 4).
+
+Lighthouse local depois do bloco, só como direção: Lighthouse 12.8.2, celular, 3 rodadas, mediana, `wrangler dev` na porta 8803, antivírus bloqueado (o 12.1.0 do `@lhci/cli` não acha o elemento de LCP nesta máquina). Na /lispoa/ uma rodada falhou e a mediana é de duas.
+
+| Rota | Desempenho | LCP | TBT | CLS | Script | Fonte |
+|---|---|---|---|---|---|---|
+| / | 0,93 | 2.931 ms | 0 | 0 | 9.164 B | 106.508 B |
+| /trabalhos/ | 0,97 | 2.224 ms | 34 ms | 0 | 8.519 B | 35.268 B |
+| /sobre/ | 0,98 | 2.088 ms | 0 | 0 | 10.256 B | 57.164 B |
+| /contato/ | 0,99 | 1.887 ms | 0 | 0 | 9.322 B | 35.268 B |
+| /transplanet/ | 0,94 | 2.851 ms | 82 ms | 0 | 11.991 B | 54.248 B |
+| /lispoa/ | 0,96 | 2.476 ms | 86 ms | 0 | 10.947 B | 35.268 B |
+| /piraque/ | 0,96 | 2.559 ms | 108 ms | 0 | 10.947 B | 35.268 B |
+
+Antes do bloco, na mesma máquina: / 0,94 e 2.782 ms, /transplanet/ 0,95 e 2.726 ms, /piraque/ 0,96 e 2.566 ms. A diferença está dentro da oscilação local, que fica de 300 a 500 ms acima do CI (o antivírus tira a compressão do HTML). O bloco não mexeu no caminho de carga; a fonte da home segue em 106.508 B.

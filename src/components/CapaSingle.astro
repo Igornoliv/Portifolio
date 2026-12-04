@@ -71,7 +71,7 @@ const comPeca = Astro.slots.has('peca');
         </p>
         <div class="capa__meio">
           <H class="capa__nome"><a href={`/${c.slug}/`}><span class="sr-only">{`${code} · `}</span>{nome}<span class="sr-only">{depois}</span></a></H>
-          {linha && <p class="capa__linha">{linha}</p>}
+          {linha && <p class="capa__linha" lang={c.idioma}>{linha}</p>}
         </div>
         <slot name="peca" />
         <p class="capa__pe">

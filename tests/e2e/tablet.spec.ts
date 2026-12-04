@@ -77,8 +77,57 @@ test.describe('Tablet · muro', () => {
     const tops = await page.locator('.muro__faixa[data-muro="B"]').evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
     expect(tops.length % 2).toBe(0);
     for (let i = 0; i < tops.length; i += 2) expect(tops[i + 1], `fileira ${i / 2 + 1}`).toBe(tops[i]);
+    // T-b3 (Bloco 5): as duas peças de cada fileira do Lado B com a mesma largura e o mesmo top. Com
+    // a borda dentro da célula par, a peça dela perdia 3 px e descia 1,7 px.
+    const pecasB = await page
+      .locator('.muro__faixa[data-muro="B"] [data-capa-foto]')
+      .evaluateAll((els) => els.map((el) => { const r = el.getBoundingClientRect(); return { w: r.width, top: r.top + scrollY }; }));
+    expect(pecasB.length).toBe(tops.length);
+    for (let i = 0; i < pecasB.length; i += 2) {
+      expect(Math.abs(pecasB[i + 1].w - pecasB[i].w), `fileira ${i / 2 + 1}: largura`).toBeLessThanOrEqual(0.5);
+      expect(Math.abs(pecasB[i + 1].top - pecasB[i].top), `fileira ${i / 2 + 1}: top`).toBeLessThanOrEqual(0.5);
+    }
     await page.context().close();
   });
+
+  for (const [largura, altura, toque] of [
+    [1440, 900, false],
+    [820, 1180, true],
+  ] as const) {
+    test(`${largura} ${toque ? 'com toque' : 'com mouse'}: no Lado B a célula ímpar e a par têm a mesma largura útil; o fio de 3 px fica centrado na divisa`, async ({ browser }) => {
+      const page = await tablet(browser, largura, altura, toque);
+      await page.goto('/');
+      const celulas = await page.locator('.muro__faixa[data-muro="B"]').evaluateAll((els) =>
+        els.map((el) => {
+          const cs = getComputedStyle(el);
+          const r = el.getBoundingClientRect();
+          const antes = getComputedStyle(el, '::before');
+          const depois = getComputedStyle(el, '::after');
+          return {
+            util: el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight),
+            borda: cs.borderLeftWidth,
+            x: r.left,
+            direita: r.right,
+            antes: antes.content === 'none' ? null : { largura: antes.borderLeftWidth, esquerda: parseFloat(antes.left) },
+            depois: depois.content === 'none' ? null : { largura: depois.borderLeftWidth, direita: parseFloat(depois.right) },
+          };
+        }),
+      );
+      expect(celulas.length % 2).toBe(0);
+      for (let i = 0; i < celulas.length; i += 2) {
+        const [impar, par] = [celulas[i], celulas[i + 1]];
+        const f = `fileira ${i / 2 + 1}`;
+        expect(Math.abs(par.util - impar.util), `${f}: largura útil`).toBeLessThanOrEqual(0.5);
+        expect(par.borda, f).toBe('0px');
+        expect(par.antes?.largura, `${f}: fio da par`).toBe('3px');
+        expect(impar.depois?.largura, `${f}: o mesmo fio, pela ímpar`).toBe('3px');
+        // Os dois desenham o mesmo fio: de 1,5 px antes a 1,5 px depois da divisa.
+        expect(par.x + par.antes!.esquerda, f).toBeCloseTo(par.x - 1.5, 1);
+        expect(impar.direita - impar.depois!.direita, f).toBeCloseTo(par.x + 1.5, 1);
+      }
+      await page.context().close();
+    });
+  }
 
   test('820×1180 com toque: a home fica mais curta que no celular', async ({ browser }) => {
     const celular = await tablet(browser, 390, 844);

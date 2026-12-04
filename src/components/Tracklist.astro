@@ -42,7 +42,7 @@ const { label, labelledby, class: className, tracks } = Astro.props;
               {/* Cada palavra inteira numa linha: nome com hífen não quebra no hífen ("GAI- / CO."). */}
               <span data-faixa-nome class="block text-balance font-display text-lg uppercase leading-tight [overflow-wrap:anywhere]">{nomePublico(entry).split(' ').map((p, k) => <>{k > 0 && ' '}<span class="inline-block max-w-full">{p}</span></>)}</span>
               {linha && <span class="sr-only"> · </span>}
-              {linha && <span data-faixa-linha class="mt-1 block text-pretty leading-snug">{linha}</span>}
+              {linha && <span data-faixa-linha class="mt-1 block text-pretty leading-snug" lang={c.idioma}>{linha}</span>}
               {/* Duas linhas: marca, categoria e leitura; embaixo, o rótulo curto e o selo. Os pontos ficam
                   colados ao item de antes (espaço inquebrável): nenhuma linha começa com "·". */}
               <span class="mt-1.5 block text-micro font-semibold tracking-normal">

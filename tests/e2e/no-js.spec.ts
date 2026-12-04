@@ -95,6 +95,8 @@ test.describe('sem JS e sem analytics', () => {
     const main = page.locator('main');
     // Sem JS não há o que copiar: o botão não aparece, e o e-mail segue como texto e link.
     await expect(main.locator('button[data-copiar-email]')).toBeHidden();
+    // Bloco 5 · P2: a linha do botão só se reserva com JS; sem ele, nada fica vazio no lugar.
+    expect(await main.locator('p:has(> button[data-copiar-email])').evaluate((el) => getComputedStyle(el).minHeight)).toBe('0px');
     await expect(main.locator('[data-email-texto]')).toHaveText(`Escrever para ${EMAIL}`);
     await expect(main.locator('a[href^="mailto:"]')).toHaveAttribute('href', `mailto:${EMAIL}`);
     await expect(main.locator('a[href*="linkedin.com"]')).toHaveAttribute('href', 'https://www.linkedin.com/in/igornoliv/');

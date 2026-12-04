@@ -39,7 +39,7 @@ const linhas = (c.frase ?? []).map((texto) => {
   <div class="muro__topo">
   {
     linhas.length > 0 && (
-      <p class="muro__frase" data-muro-frase>
+      <p class="muro__frase" data-muro-frase lang={c.idioma}>
         {linhas.map((l) => (
           <span class="muro__linha" style={`--f:${l.tamanho};--s:${l.largura}%`}>{l.texto} </span>
         ))}

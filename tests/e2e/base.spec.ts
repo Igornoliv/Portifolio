@@ -336,6 +336,32 @@ test.describe('TC-08: anel de foco por superfície', () => {
     ).toEqual({ na: PAPER, fora: INK });
   });
 
+  // Bloco 5 · A1: o link de avanço é rosa dentro da barra em tinta. Com o anel rosa da barra, o
+  // foco sumia (rosa sobre rosa, 1:1); o token dele volta a tinta (10,38:1), ainda por dentro, e
+  // entra 6 px: com 3 px de rosa por fora, o anel não se funde com a tinta da barra.
+  test('na barra, o link de avanço (fundo rosa) tem anel de tinta, por dentro', async ({ page }) => {
+    const ultimo = `/${ordem.at(-1)!.slug}/`;
+    for (const [rota, tipo] of [
+      [semNarrador, 'proxima'],
+      [ultimo, 'do-comeco'],
+    ] as const) {
+      await page.goto(rota);
+      const avanco = page.locator('#faixas-nav [data-faixa-link]');
+      await expect(avanco, rota).toHaveAttribute('data-faixa-link', tipo);
+      await page.getByRole('link', { name: 'Pular para as faixas' }).focus();
+      await page.keyboard.press('Enter');
+      for (let i = 0; i < 4; i++) {
+        await page.keyboard.press('Tab');
+        if (await avanco.evaluate((el) => el === document.activeElement)) break;
+      }
+      await expect(avanco, rota).toBeFocused();
+      const a = await anel(page);
+      expect(a, rota).toMatchObject({ cor: INK, largura: '3px', estilo: 'solid', afastamento: -6 });
+      // O fundo do link é o rosa: o anel contrasta com ele.
+      expect(await avanco.evaluate((el) => getComputedStyle(el).backgroundColor), rota).toBe(PAPER);
+    }
+  });
+
   test('no menu do celular (janela em tinta), o anel é rosa', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto('/');
