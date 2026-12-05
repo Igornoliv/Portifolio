@@ -12,7 +12,7 @@
  *   </figure>
  *
  * Com `relogio` (Bloco 3, Piraquê), a moldura vira o gabarito de um relógio de rua em traço:
- * visor com o número da peça antes do Quadro e poste depois dos Selos, os dois `aria-hidden`.
+ * visor vazio (decisão do Igor) antes do Quadro e poste depois dos Selos, os dois `aria-hidden`.
  *
  * Bloco 3 · véu da câmera (The Seat Issue): `.veu`, aria-hidden, entre o Quadro e os Selos; acima
  * da imagem, abaixo dos selos e do anel de foco; fecha, segura e some uma vez, pelo alvo interno
@@ -22,7 +22,6 @@
  * `--escala` vão no atributo `style` (a CSP permite estilo inline; nada de script inline).
  */
 import { encarte as copy } from '../../content/site';
-import { doisDigitos } from '../../lib/encarte';
 import { veuDe } from '../../lib/veu';
 import Quadro from './Quadro.astro';
 import Selos from './Selos.astro';
@@ -54,7 +53,7 @@ const veu = !parede && !p.video && p.item?.veu ? { ...veuDe(p.item.veu, p.w, p.h
   {...rest}
 >
   <div class="moldura">
-    {relogio && <span class="relogio__visor" aria-hidden="true">{doisDigitos(p.num)}</span>}
+    {relogio && <span class="relogio__visor" aria-hidden="true"></span>}
     {
       pan ? (
         <div class="pan" id={pan.id} role="group" aria-label={pan.rotulo}>

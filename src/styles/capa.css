@@ -61,6 +61,14 @@
 .capa[data-com-peca] .capa__pe {
   margin-top: 0;
 }
+/* Tablet em duas colunas: o pé de uma capa quebra em duas linhas e o da vizinha não, e as peças da
+   mesma fileira começavam em alturas diferentes (16 a 18 px). Aqui o pé reserva sempre duas linhas. */
+@media (min-width: 40rem) and (max-width: 63.999rem) {
+  [data-parede-capas] .capa[data-com-peca] .capa__pe {
+    align-items: flex-start;
+    min-height: calc(2lh + clamp(0.5rem, 2.5cqi, 0.875rem) + 2px);
+  }
+}
 [data-parede-capas] [data-case-card] {
   display: flex;
   flex-direction: column;
@@ -243,6 +251,17 @@
     display: inline-flex;
     align-items: center;
     min-height: 2.75rem;
+  }
+}
+
+/* Tablet em duas colunas: o rótulo de fora quebrava em duas linhas numa capa e na vizinha não, e a
+   fileira ficava em degrau. Aqui ele sai sempre em duas linhas, uma embaixo da outra. Vem depois do
+   bloco de toque para valer também nele. */
+@media (min-width: 40rem) and (max-width: 63.999rem) {
+  [data-parede-capas] .capa-fora {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: flex-start;
   }
 }
 

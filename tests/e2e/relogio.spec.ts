@@ -9,7 +9,7 @@ import { expect, test, type Browser, type Page } from '@playwright/test';
 
 const URL = '/piraque/';
 const MODULO = '[data-modulo="fileira"][data-moldura="relogio"]';
-const LEGENDA = 'Formato proposto para relógio de rua. Não foi para os relógios.';
+const LEGENDA = 'Formato proposto para relógio de rua, não veiculado.';
 const ALTS = [
   'Cartaz da Piraquê: um biscoito de chocolate no lugar da lua cheia',
   'Cartaz da Piraquê: um biscoito de chocolate no centro de um círculo',
@@ -56,7 +56,7 @@ test.describe('Piraquê · rua de relógios', () => {
     alts.forEach((a, i) => expect(a.startsWith(ALTS[i]!), a).toBe(true));
 
     const visores = modulo.locator('.relogio__visor');
-    await expect(visores).toHaveText(['03', '04', '05', '06']);
+    await expect(visores).toHaveText(['', '', '', '']);
     for (const v of await visores.all()) await expect(v).toHaveAttribute('aria-hidden', 'true');
     for (const p of await modulo.locator('.relogio__poste').all()) await expect(p).toHaveAttribute('aria-hidden', 'true');
 
@@ -142,7 +142,7 @@ test.describe('Piraquê · rua de relógios', () => {
     await page.context().close();
   });
 
-  test('320 × 700: o número cabe no visor e nada rola para o lado', async ({ browser }) => {
+  test('320 × 700: o visor não transborda e nada rola para o lado', async ({ browser }) => {
     const page = await abrir(browser, 320, 700, { toque: true });
     const cabem = await page.locator('.relogio__visor').evaluateAll((vs) => vs.every((v) => v.scrollWidth <= v.clientWidth));
     expect(cabem).toBe(true);

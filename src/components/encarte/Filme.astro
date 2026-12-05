@@ -19,7 +19,8 @@ const poster = await getImage({ src, format: 'webp', width: Math.min(src.width, 
 ---
 <div class="quadro quadro--filme">
   <video data-filme controls playsinline preload="none" poster={poster.src} width={src.width} height={src.height} aria-label={alt}>
-    <source src={webm} type="video/webm" />
+    {/* MP4 (H.264) primeiro: o Safari do Mac escolhia o WebM (VP9) e não tocava. */}
     <source src={mp4} type="video/mp4" />
+    <source src={webm} type="video/webm" />
   </video>
 </div>

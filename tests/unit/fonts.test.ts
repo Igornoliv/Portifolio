@@ -65,15 +65,14 @@ describe('fontes e tokens', () => {
     const comNarrador = fonteDoSite.filter((f) => /font-narrador/.test(ler(f)) && !f.endsWith('global.css'));
     // Onda 4: as quatro falas do narrador (entre os lados e fim do disco na home, fim da última
     // faixa, Sobre e 404), o roteiro das bônus (home.css) e, no Bloco 1, a nota "REDAÇÃO" da
-    // abertura da capa (também em home.css, a Courier itálica que a home já carrega) e, no Bloco 3,
-    // o sinal de 2047 da TransPlanet (encarte.css, Courier 400, a mesma da home). Nenhum outro lugar.
+    // abertura da capa (também em home.css, a Courier itálica que a home já carrega). O sinal de 2047
+    // da TransPlanet passou para a Archivo (decisão do Igor). Nenhum outro lugar.
     expect(comNarrador.map((f) => f.replace(/\\/g, '/').split('/src/')[1]).sort()).toEqual([
       'components/FimDoDisco.astro',
       'components/ProximaFaixa.astro',
       'pages/404.astro',
       'pages/index.astro',
       'pages/sobre/index.astro',
-      'styles/encarte.css',
       'styles/home.css',
     ]);
   });

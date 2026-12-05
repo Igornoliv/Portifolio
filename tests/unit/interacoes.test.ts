@@ -109,12 +109,12 @@ describe('Bloco 3 · Piraquê, rua de relógios', () => {
     ).toEqual([]);
   });
 
-  it('3 · a legenda só diz o que o case já diz (exceção registrada à AC-08 na 2ª frase)', () => {
+  it('3 · a legenda só diz o que o case já diz, sem repetir frase dele', () => {
     const comRelogio = cases.filter((c) => c.data.gallery.some((g) => g.moldura === 'relogio'));
     expect(comRelogio.map((c) => c.data.slug)).toEqual(['piraque']);
     for (const c of comRelogio) expect(c.data.label).toContain('não veiculado');
 
-    const [primeira, segunda, ...resto] = frases(copy.relogio);
+    const [primeira, ...resto] = frases(copy.relogio);
     expect(resto).toEqual([]);
     const d = piraque.data;
     const doCase = [
@@ -124,20 +124,17 @@ describe('Bloco 3 · Piraquê, rua de relógios', () => {
       ...d.gallery.map((g) => g.caption ?? ''),
       ...d.lines,
     ].flatMap(frases);
-    // 1ª frase: nova, mas apoiada no case ("relógio de rua", piraque.md:26 e :33).
+    // Frase única, nova, apoiada no case ("relógio de rua" e o rótulo "não veiculado").
     expect(doCase).not.toContain(primeira);
     expect(norm(d.cinta!.problema)).toContain('relogio de rua');
     expect(norm(d.story[0]!.body)).toContain('relogios de rua');
-    // 2ª frase: igual a uma frase do bloco "O resultado" (piraque.md:42), de propósito. Se o Igor
-    // escolher a alternativa (", não veiculado."), esta linha passa a exigir nenhuma repetição.
-    expect(frases(d.story[3]!.body)).toContain(segunda);
     // Sem travessão nem meia-risca.
     expect(copy.relogio).not.toMatch(/[—–]/);
   });
 
   it('4 · marcação: visor e poste fora do leitor de tela; a legenda descreve o grupo', () => {
     const peca = ler('src/components/encarte/Peca.astro');
-    expect(peca).toMatch(/<span class="relogio__visor" aria-hidden="true">\{doisDigitos\(p\.num\)\}<\/span>/);
+    expect(peca).toMatch(/<span class="relogio__visor" aria-hidden="true"><\/span>/);
     expect(peca).toMatch(/<span class="relogio__poste" aria-hidden="true"><\/span>/);
     // O visor vem antes do Quadro; o poste, depois dos Selos.
     expect(peca.indexOf('relogio__visor')).toBeLessThan(peca.indexOf('<Quadro'));
@@ -306,7 +303,7 @@ describe('Bloco 3 · The Seat Issue, a câmera fica', () => {
 
     const gesto = regra(".veu__alvo[data-revela='sim'] + .veu__pano");
     expect(gesto).toMatch(/opacity:\s*0;/);
-    expect(gesto).toMatch(/animation:\s*veu-fecha var\(--dur-gesto\) var\(--ease-saida\) backwards;/);
+    expect(gesto).toMatch(/animation:\s*veu-fecha calc\(2 \* var\(--dur-gesto\)\) var\(--ease-saida\) backwards;/);
     // A regra do gesto mora no no-preference.
     const iGesto = css.indexOf(".veu__alvo[data-revela='sim'] + .veu__pano");
     const noPref = [...css.matchAll(/@media \(prefers-reduced-motion: no-preference\) \{/g)].map((m) => ({
@@ -524,7 +521,7 @@ describe('Bloco 3 · TransPlanet, sinal de 2047', () => {
     expect(copy.sinal).toBe('Proposta · simulado');
   });
 
-  it('18 · CSS: Courier do roteiro; só opacity; 300/600/900 ms em passos do gesto; reduzir, impressão e módulo texto', () => {
+  it('18 · CSS: Archivo do texto; só opacity; 300/600/900 ms em passos do gesto; reduzir, impressão e módulo texto', () => {
     const css = semComentario(ler('src/styles/encarte.css'));
     const regra = (sel: string) => {
       const i = css.indexOf(`${sel} {`);
@@ -532,7 +529,7 @@ describe('Bloco 3 · TransPlanet, sinal de 2047', () => {
       return blocoDe(css, i);
     };
     const linhas = regra('.sinal__linhas');
-    expect(linhas).toContain('var(--font-narrador)');
+    expect(linhas).toContain('var(--font-body)');
     expect(linhas).toContain('var(--text-roteiro)');
     expect(linhas).toMatch(/font:\s*400 /);
     const painel = regra('.sinal');

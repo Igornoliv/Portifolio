@@ -710,7 +710,7 @@ describe('VOC-01 · textos de interface do encarte', () => {
         'Ver de perto: ', 'Fechar', 'Pausar', 'Tocar', 'Arraste para o lado', 'Peça anterior', 'Peça seguinte',
         'Mais peças', 'Na ordem:', 'Peça 7 de 12. ', 'As que ficaram', 'Crítica', 'Créditos da faixa',
         'O problema', 'A ideia', 'Até onde foi', 'Meu papel', 'Tira da capa', 'Essa que me encantou.',
-        'Formato proposto para relógio de rua. Não foi para os relógios.', 'Anúncio', 'Reservar',
+        'Formato proposto para relógio de rua, não veiculado.', 'Anúncio', 'Reservar',
         'Proposta · simulado',
       ]),
     );

@@ -182,7 +182,7 @@ export const encarte = {
    * .md); "não veiculado" no rótulo, :10. [CONFIRMAR a repetição; alternativa: ", não veiculado."]
    * O teste 3 de interacoes.test.ts confere as duas frases contra o case e o rótulo.
    */
-  relogio: 'Formato proposto para relógio de rua. Não foi para os relógios.',
+  relogio: 'Formato proposto para relógio de rua, não veiculado.',
   /** Bloco 3 · os dois botões da virada (Petfishing): palavras do próprio case (petfishing.md:37, :84, :85). */
   viradaAntes: 'Anúncio',
   viradaDepois: 'Reservar',

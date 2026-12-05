@@ -3,7 +3,7 @@ import { expect, test, type Browser, type Locator, type Page } from '@playwright
 /**
  * Bloco 3, passo 4 · TransPlanet, "Sinal de 2047" (spec-bloco3 §4 e §7.2). No fim do bloco "A cidade
  * pergunta", um painel em tinta com as três perguntas das fachadas em texto (cópia do coverAlt), na
- * Courier Prime 400 do roteiro, com o rótulo "Proposta · simulado". As linhas acendem uma a uma
+ * Archivo 400 do texto, com o rótulo "Proposta · simulado". As linhas acendem uma a uma
  * (300, 600 e 900 ms), uma vez, quando o painel entra (data-revela, visto.ts). Sem JS, com "reduzir
  * movimento", já na tela, em cores forçadas e na impressão: as três à vista. Nada sobre a capa. As
  * fontes da rota estão em base.spec.ts (TC-01 e TC-02); a leitura do código, em
@@ -93,7 +93,7 @@ const acabar = (page: Page) =>
   );
 
 test.describe('TransPlanet · sinal de 2047', () => {
-  test('1 · 1440 × 900: as três perguntas do coverAlt, em inglês, na Courier 400, no fim do bloco 2 e longe da capa', async ({ browser }) => {
+  test('1 · 1440 × 900: as três perguntas do coverAlt, em inglês, na Archivo 400, no fim do bloco 2 e longe da capa', async ({ browser }) => {
     const page = await abrir(browser, 1440, 900);
     const sinal = page.locator('section[aria-labelledby="fio-2"] .sinal');
     await expect(sinal).toHaveCount(1);
@@ -109,9 +109,8 @@ test.describe('TransPlanet · sinal de 2047', () => {
       const c = getComputedStyle(el);
       return { familia: c.fontFamily, peso: c.fontWeight, estilo: c.fontStyle, tamanho: c.fontSize };
     });
-    expect(s.familia).toMatch(/^"?Courier Prime/);
+    expect(s.familia).toMatch(/^"?Archivo/);
     expect(s).toMatchObject({ peso: '400', estilo: 'normal', tamanho: '17px' });
-    expect(await page.evaluate(() => document.fonts.check('400 17px "Courier Prime"'))).toBe(true);
     // Abaixo do fim da capa, e fora dela.
     const r = await page.evaluate(() => {
       const capa = document.querySelector('[data-case-cover]')!;

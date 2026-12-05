@@ -3,7 +3,7 @@ import { expect, test, type Browser, type Locator, type Page } from '@playwright
 /**
  * Bloco 3, passo 2 · The Seat Issue, "A câmera fica" (spec-bloco3 §2 e §7.2). Na peça 07 / 12
  * (arquivo 10, banheiro de ônix e nogueira), um véu com furo no contorno da tampa (o da peça 14)
- * parte do quadro inteiro, fecha no assento, segura e some, uma vez, em 900 ms, quando o topo da
+ * parte do quadro inteiro, fecha no assento, segura e some, uma vez, em 1.800 ms, quando o topo da
  * tampa entra na tela. No fim, a peça limpa, igual para todos. Sem véu com "reduzir movimento", sem
  * JS, já na tela ao carregar, em cores forçadas e na impressão. A leitura do código está em
  * tests/unit/interacoes.test.ts (6 a 10).
@@ -46,7 +46,7 @@ const esperarMarca = (alvo: Locator, valor: string) =>
 
 /**
  * Rola aos poucos até o alvo virar `sim`. No mesmo quadro em que a marca chega, lê onde está o topo
- * do alvo e a animação do pano, pausa a animação a 495 ms (o fim do fechamento) e lê o pano ali.
+ * do alvo e a animação do pano, pausa a animação a 990 ms (o fim do fechamento) e lê o pano ali.
  */
 const rolarAteOGesto = (page: Page) =>
   page.evaluate(
@@ -55,7 +55,7 @@ const rolarAteOGesto = (page: Page) =>
         topo: number;
         altura: number;
         animacoes: { nome: string; vezes: number; duracao: number; fill: string }[];
-        aos495: { transform: string; opacidade: string };
+        aos990: { transform: string; opacidade: string };
       }>((pronto, falha) => {
         const alvo = document.querySelector<HTMLElement>(alvoSel)!;
         const pano = document.querySelector<HTMLElement>(panoSel)!;
@@ -75,12 +75,12 @@ const rolarAteOGesto = (page: Page) =>
             });
             as.forEach((a) => {
               a.pause();
-              a.currentTime = 495;
+              a.currentTime = 990;
             });
             const s = getComputedStyle(pano);
-            const aos495 = { transform: s.transform, opacidade: s.opacity };
+            const aos990 = { transform: s.transform, opacidade: s.opacity };
             as.forEach((a) => a.play());
-            pronto({ topo, altura: innerHeight, animacoes, aos495 });
+            pronto({ topo, altura: innerHeight, animacoes, aos990 });
             return;
           }
           if (++passos > 2000) return falha(new Error('o véu não disparou'));
@@ -110,10 +110,10 @@ async function gestoUmaVez(page: Page) {
   const g = await rolarAteOGesto(page);
   // O topo do alvo (o topo da tampa) já está acima do pé da raiz do observador (88% da tela).
   expect(g.topo).toBeLessThan(g.altura * 0.88);
-  expect(g.animacoes).toEqual([{ nome: 'veu-fecha', vezes: 1, duracao: 900, fill: 'backwards' }]);
-  // Aos 495 ms o furo já fechou no assento (escala 1) e o véu ainda está inteiro.
-  expect(g.aos495.transform).toMatch(/^(none|matrix\(1, 0, 0, 1, 0, 0\))$/);
-  expect(g.aos495.opacidade).toBe('1');
+  expect(g.animacoes).toEqual([{ nome: 'veu-fecha', vezes: 1, duracao: 1800, fill: 'backwards' }]);
+  // Aos 990 ms o furo já fechou no assento (escala 1) e o véu ainda está inteiro.
+  expect(g.aos990.transform).toMatch(/^(none|matrix\(1, 0, 0, 1, 0, 0\))$/);
+  expect(g.aos990.opacidade).toBe('1');
 
   await acabar(pano);
   expect((await estiloDo(pano)).opacidade).toBe('0');

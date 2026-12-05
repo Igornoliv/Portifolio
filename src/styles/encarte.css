@@ -401,8 +401,8 @@
 }
 
 /* ---------- sinal de 2047 (Bloco 3, TransPlanet): as perguntas das fachadas, em texto ---------- */
-/* Um painel em tinta (a fachada à noite) no fim do bloco, com a letra do roteiro (Courier Prime 400,
-   a mesma da home). As linhas chegam uma a uma, uma vez, quando o painel entra (data-revela, visto.ts). */
+/* Um painel em tinta (a fachada à noite) no fim do bloco, com a letra do texto (Archivo 400:
+   decisão do Igor, a página não baixa mais a Courier). As linhas chegam uma a uma, uma vez, quando o painel entra (data-revela, visto.ts). */
 .sinal {
   margin: 1.5rem 0 0;
   padding: 1.25rem 1.25rem 1.5rem;
@@ -420,7 +420,7 @@
   display: grid;
   gap: 0.75rem;
   margin-top: 0.75rem;
-  font: 400 var(--text-roteiro) / 1.5 var(--font-narrador);
+  font: 400 var(--text-roteiro) / 1.5 var(--font-body);
 }
 .sinal__linha {
   text-wrap: balance;
@@ -579,7 +579,7 @@
 }
 
 /* ---------- relógio de rua (Bloco 3, Piraquê): o cartaz num gabarito em traço ---------- */
-/* Desenho técnico, não foto: gabinete, visor com o número da peça e poste, em linha de 2 px na cor
+/* Desenho técnico, não foto: gabinete, visor vazio e poste, em linha de 2 px na cor
    do texto. Nada se move além do que a fileira já tem (M1e no desktop, balanço no trilho). */
 .peca[data-relogio] > .moldura {
   --gab: 0.375rem; /* folga do gabinete em volta do cartaz */
@@ -1625,12 +1625,13 @@ del.take__texto {
   [data-modulo='parede'] .quadro:focus-visible img {
     transform: scale(1.04);
   }
-  /* Bloco 3 · a câmera fica: o furo parte do quadro inteiro, fecha no assento, segura e some, uma vez.
+  /* Bloco 3 · a câmera fica: o furo parte do quadro inteiro, fecha no assento, segura e some, uma vez, em
+     dois gestos (1,8 s: decisão do Igor, acima do teto de 1 s dos outros gestos).
      A base é transparente: acabada a animação, a peça fica limpa e ela sai de getAnimations(). */
   .veu__alvo[data-revela='sim'] + .veu__pano {
     visibility: visible;
     opacity: 0;
-    animation: veu-fecha var(--dur-gesto) var(--ease-saida) backwards;
+    animation: veu-fecha calc(2 * var(--dur-gesto)) var(--ease-saida) backwards;
   }
   /* Bloco 3 · "Reservar": a tela da operação cancelada abre como o pop-up dela, 150 ms. Só ela: ao
      carregar nada toca, e voltar para "Anúncio" é corte seco. */
