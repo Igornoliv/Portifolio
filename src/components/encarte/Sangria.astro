@@ -21,7 +21,7 @@ const { tipo, peca, total, carga } = Astro.props;
 {tipo === 'sangrada' && <Peca peca={peca} total={total} data-modulo="sangrada" />}
 {
   tipo === 'solo' && (
-    <div data-modulo="solo">
+    <div data-modulo="solo" data-formato={peca.formato}>
       <Peca peca={peca} total={total} />
     </div>
   )

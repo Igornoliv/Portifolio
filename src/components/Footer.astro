@@ -33,7 +33,8 @@ const link = 'inline-flex min-h-11 items-center';
   {
     !semContato && (
       <ul data-rodape-contato class="mt-6 flex flex-wrap gap-x-8 text-rotulo font-bold">
-        <li><a class:list={[link, 'tracking-normal [overflow-wrap:anywhere]']} href={`mailto:${site.email}`} data-umami-event="contato" data-umami-event-canal="email"><span class="traco-mao">{site.email}</span></a></li>
+        {/* No celular o e-mail fica sozinho na primeira linha e LinkedIn e Instagram juntos na segunda. */}
+        <li class="basis-full sm:basis-auto"><a class:list={[link, 'tracking-normal [overflow-wrap:anywhere]']} href={`mailto:${site.email}`} data-umami-event="contato" data-umami-event-canal="email"><span class="traco-mao">{site.email}</span></a></li>
         <li><a class:list={[link, 'uppercase']} href={site.linkedin} data-umami-event="contato" data-umami-event-canal="linkedin" rel="me noopener"><span class="traco-mao">LinkedIn</span></a></li>
         <li><a class:list={[link, 'uppercase']} href={site.instagram} data-umami-event="contato" data-umami-event-canal="instagram" rel="me noopener"><span class="traco-mao">Instagram</span></a></li>
       </ul>
@@ -42,7 +43,7 @@ const link = 'inline-flex min-h-11 items-center';
 
   <!-- Navegação sem JS: o "Menu" do cabeçalho aponta para cá até o script do menu ligar. -->
   <nav id="site-nav" aria-label="Rodapé" class="mt-8 scroll-mt-4">
-    <ul class="flex flex-wrap gap-x-8 text-rotulo font-bold uppercase">
+    <ul class="flex flex-wrap justify-between gap-x-3 text-rotulo font-bold uppercase sm:justify-start sm:gap-x-8">
       {nav.map((item, i) => (
         <li>
           <a href={item.href} class:list={[link, 'gap-2']}>
@@ -55,7 +56,7 @@ const link = 'inline-flex min-h-11 items-center';
   </nav>
 
   {/* Colofão (plano §3.6). tabindex -1: o link "Nota da capa" traz o foco para cá. */}
-  <section id="colofao" tabindex="-1" aria-labelledby="colofao-titulo" class="mt-10 max-w-2xl scroll-mt-6 border-t border-ink pt-6">
+  <section id="colofao" tabindex="-1" aria-labelledby="colofao-titulo" class="mt-10 scroll-mt-6 border-t border-ink pt-6 lg:max-w-2xl [&>p]:max-w-2xl">
     <h2 id="colofao-titulo" class="flex items-center gap-1.5 text-micro uppercase"><Mark class="h-[0.9em] w-[0.9em]" />{colofao.titulo}</h2>
     <p class="mt-2 text-rotulo tracking-normal" data-colofao-nota>{colofao.nota}</p>
     <p class="mt-4 text-micro uppercase" data-prensagem>{contagem}</p>

@@ -6,7 +6,7 @@
  * `autocomplete="off"`: o Firefox não restaura o rádio marcado ao recarregar; a página
  * sempre abre em "Anúncio" e nada toca na carga.
  * Sem :has(), os botões somem e as duas telas ficam uma embaixo da outra. Sem aviso automático: o
- * leitor de tela lê o botão marcado.
+ * leitor de tela lê o botão marcado. Ao lado dos botões, uma chamada curta com seta (Bloco 8).
  */
 import { encarte as copy } from '../../content/site';
 import Peca from './Peca.astro';
@@ -21,10 +21,15 @@ const { m, total } = Astro.props;
 const nome = `virada-${m.antes.num}`;
 ---
 <div data-modulo="virada" style={`--r:${m.antes.r.toFixed(4)}`}>
-  <fieldset class="virada__controle" aria-labelledby={`fio-${m.bloco + 1}`} data-ui>
-    <label class="virada__opcao"><input type="radio" name={nome} value="antes" autocomplete="off" checked /><span>{copy.viradaAntes}</span></label>
-    <label class="virada__opcao"><input type="radio" name={nome} value="depois" autocomplete="off" /><span>{copy.viradaDepois}</span></label>
-  </fieldset>
+  <div class="virada__topo">
+    <fieldset class="virada__controle" aria-labelledby={`fio-${m.bloco + 1}`} data-ui>
+      <label class="virada__opcao"><input type="radio" name={nome} value="antes" autocomplete="off" checked /><span>{copy.viradaAntes}</span></label>
+      <label class="virada__opcao"><input type="radio" name={nome} value="depois" autocomplete="off" /><span>{copy.viradaDepois}</span></label>
+    </fieldset>
+    {/* Bloco 8 · a chamada para o segundo botão (pedido do Igor: ficar claro que é clicável). Só
+        para quem vê: o leitor de tela já tem o grupo de botões com nome. Some com "Reservar" marcado. */}
+    <p class="virada__dica" data-ui aria-hidden="true">{copy.viradaDica}</p>
+  </div>
   <div class="virada__palco">
     <Peca peca={m.antes} total={total} data-tela="antes" />
     <Peca peca={m.depois} total={total} data-tela="depois" />

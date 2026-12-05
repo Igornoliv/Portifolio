@@ -52,8 +52,8 @@ const card =
           <span data-rotulo>{`${faixas.proximaFaixa} · ${next.code}`}<span aria-hidden="true"> →</span></span>
           <span data-carregando hidden>{`${faixas.carregando} ${next.code}…`}</span>
         </span>
-        <span class="proxima__nome text-balance font-display text-[clamp(2rem,8vw,6.5rem)] uppercase leading-titulo [overflow-wrap:anywhere] group-hover:underline">
-          {nomePublico(next.entry)}<span aria-hidden="true" class="inline-block motion-safe:transition-transform motion-safe:duration-200 motion-safe:group-hover:translate-x-3"> →</span>
+        <span data-longa={nomePublico(next.entry).split(/\s+/).some((p) => p.length >= 10) ? '' : undefined} class="proxima__nome text-balance font-display text-[clamp(2rem,8vw,6.5rem)] uppercase leading-titulo [overflow-wrap:anywhere] group-hover:underline">
+          {nomePublico(next.entry)}<span aria-hidden="true" class="ml-[0.25em] inline-block motion-safe:transition-transform motion-safe:duration-200 motion-safe:group-hover:translate-x-3">→</span>
         </span>
         {trackLine(next.entry) && <span class="proxima__linha text-xl font-bold" lang={next.entry.data.idioma}>{trackLine(next.entry)}</span>}
       </a>

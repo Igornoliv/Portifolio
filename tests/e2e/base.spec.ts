@@ -61,23 +61,33 @@ test.describe('TC-01 e TC-02: fontes', () => {
     expect(monos).toEqual([]);
   });
 
-  for (const rota of ['/trabalhos/', '/contato/', semNarrador]) {
+  for (const rota of ['/contato/', semNarrador]) {
     test(`${rota} baixa um arquivo de fonte só: a Archivo de peso variável`, async ({ page }) => {
       const pedidas = await fontesPedidas(page, rota);
       expect([...new Set(pedidas)].map((f) => f.replace(/\.[\w-]+\.woff2$/, '.woff2'))).toEqual(['archivo-latin-wght-normal.woff2']);
     });
   }
 
-  // Onda 4: a home tem as duas falas do narrador (itálico) e as bônus em formato de roteiro
-  // (CASE-08: Courier 400 e 700). Nenhuma Courier é pré-carregada, e só a fala e o roteiro usam.
-  test('/ baixa a Archivo e a Courier Prime da fala e do roteiro, sem pré-carregar a Courier', async ({ page }) => {
+  // Bloco 8: as bônus (roteiro em Courier 400 e 700, CASE-08) moram em Todas as faixas.
+  test('/trabalhos/ baixa a Archivo e a Courier Prime do roteiro das bônus, sem pré-carregar a Courier', async ({ page }) => {
+    const pedidas = [...new Set(await fontesPedidas(page, '/trabalhos/'))].map((f) => f.replace(/\.[\w-]+\.woff2$/, '.woff2')).sort();
+    expect(pedidas).toEqual(['archivo-latin-wght-normal.woff2', 'courier-prime-latin-400-normal.woff2', 'courier-prime-latin-700-normal.woff2']);
+    const precarga = await page.locator('link[rel="preload"][as="font"]').evaluateAll((ls) => ls.map((l) => l.getAttribute('href') ?? ''));
+    expect(precarga).toHaveLength(1);
+    expect(precarga[0]).toMatch(/archivo/);
+    const outros = await page.evaluate(() =>
+      [...document.querySelectorAll('body *')].filter((el) => /courier/i.test(getComputedStyle(el).fontFamily) && !el.closest('[data-roteiro]')).map((el) => el.tagName),
+    );
+    expect(outros).toEqual([]);
+  });
+
+  // A home tem as falas do narrador (Courier itálica). Nenhuma Courier é pré-carregada.
+  test('/ baixa a Archivo e a Courier Prime itálica da fala, sem pré-carregar a Courier', async ({ page }) => {
     const pedidas = [...new Set(await fontesPedidas(page, '/'))].map((f) => f.replace(/\.[\w-]+\.woff2$/, '.woff2')).sort();
     expect(pedidas).toEqual([
       'archivo-latin-wght-normal.woff2',
       'archivo-muro.woff2',
       'courier-prime-latin-400-italic.woff2',
-      'courier-prime-latin-400-normal.woff2',
-      'courier-prime-latin-700-normal.woff2',
     ]);
     const precarga = await page.locator('link[rel="preload"][as="font"]').evaluateAll((ls) => ls.map((l) => l.getAttribute('href') ?? ''));
     expect(precarga).toHaveLength(1);

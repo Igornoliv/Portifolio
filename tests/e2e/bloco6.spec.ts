@@ -63,8 +63,9 @@ test.describe('Item 1 · capa da home no toque a 1024', () => {
       [768, 1024],
     ] as const) {
       const page = await abrir(browser, largura, altura, true);
+      // Bloco 8: abaixo de 64rem a capa não estica até o pé da tela; a grade fica no tamanho do conteúdo.
       const grade = await page.locator('[data-capa-prova]').evaluate((el) => getComputedStyle(el.closest('.grid')!).alignContent);
-      expect(grade, `${largura}`).toBe('space-between');
+      expect(grade, `${largura}`).toBe('normal');
       const prova = await caixa(page, '[data-capa-prova]');
       const apoio = await caixa(page, '[data-capa-apoio]');
       expect(Math.abs(prova.y - apoio.y), `${largura}`).toBeLessThanOrEqual(0.5);

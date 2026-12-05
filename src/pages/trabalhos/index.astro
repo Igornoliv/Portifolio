@@ -3,9 +3,10 @@
  * Todas as faixas (TRB-01, R9): em cima, a lista por lado (código, nome, linha, marca, categoria,
  * tempo de leitura, rótulo curto e selo do prêmio); no meio, o índice por formato (NAV-09, só o
  * que o texto de cada case nomeia); embaixo, a parede compacta de capas-single, as doze numa
- * grade só. Página de índice serve para pular: nada aqui repete os cards da home.
+ * grade só; por último, as faixas bônus (HOM-10). Página de índice serve para pular: nada aqui repete os cards da home.
  */
 import Base from '../../layouts/Base.astro';
+import BonusTracks from '../../components/BonusTracks.astro';
 import CaseCard from '../../components/CaseCard.astro';
 import IndiceFormatos from '../../components/IndiceFormatos.astro';
 import Tracklist from '../../components/Tracklist.astro';
@@ -58,4 +59,7 @@ const lados = (['A', 'B'] as const)
       </section>
     )
   }
+
+  {/* HOM-10: as faixas bônus, só aqui, embaixo das capas (decisão do Igor). */}
+  <BonusTracks />
 </Base>

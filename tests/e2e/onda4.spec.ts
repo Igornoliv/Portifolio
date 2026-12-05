@@ -169,15 +169,14 @@ test.describe('home · do Lado B ao rodapé', () => {
     }
     expect(texto).not.toMatch(/\b(mil|milh|views|visualiza|seguidores|alcance|impress)/);
     expect(texto).not.toMatch(/\d+\s?%/);
-    // Uma saída só, para as sessões do Sobre; depois do Lado B e antes das bônus.
+    // Uma saída só, para as sessões do Sobre; depois do Lado B. As bônus saíram da home (Bloco 8).
     await expect(bloco.getByRole('link')).toHaveCount(1);
     await expect(bloco.getByRole('link')).toHaveAttribute('href', '/sobre/#sessoes');
     const ordem = await page.evaluate(() => {
       const depois = (x: Element, y: Element) => !!(x.compareDocumentPosition(y) & Node.DOCUMENT_POSITION_FOLLOWING);
       const b = document.querySelector('[data-lado-disco="B"]')!;
       const j = document.querySelector('[data-ja-foi]')!;
-      const bonus = document.querySelector('[data-bonus]')!;
-      return depois(b, j) && depois(j, bonus);
+      return depois(b, j) && !document.querySelector('[data-bonus]');
     });
     expect(ordem).toBe(true);
     await page.goto('/sobre/#sessoes');
@@ -187,7 +186,7 @@ test.describe('home · do Lado B ao rodapé', () => {
   for (const largura of [1440, 375]) {
     test(`HOM-10 em ${largura} px: a frase da bônus em display, do tamanho de um h3 para cima; nome e marca pequenos`, async ({ page }) => {
       await page.setViewportSize({ width: largura, height: 800 });
-      await page.goto('/');
+      await page.goto('/trabalhos/');
       const bonus = page.locator('[data-bonus]');
       await expect(bonus.getByRole('heading', { level: 2 })).toHaveText(home.bonus);
       const h3Token = await page.evaluate(() => {
@@ -230,7 +229,7 @@ test.describe('home · do Lado B ao rodapé', () => {
 
   test('HOM-10 em 1440 px: com número ímpar de bônus, a última ocupa as duas colunas (sem buraco ao lado)', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/');
+    await page.goto('/trabalhos/');
     const listas = await page.locator('[data-bonus] .bonus__lista').evaluateAll((ls) =>
       ls.map((l) => {
         const itens = [...l.children].map((li) => li.getBoundingClientRect());
@@ -250,7 +249,7 @@ test.describe('home · do Lado B ao rodapé', () => {
   test('HOM-10: fichas sempre abertas, sem accordion, em 1440, 820, 390 e 320', async ({ page }) => {
     for (const [w, h] of [[1440, 900], [820, 1180], [390, 844], [320, 640]] as const) {
       await page.setViewportSize({ width: w, height: h });
-      await page.goto('/');
+      await page.goto('/trabalhos/');
       await expect(page.locator('[data-bonus] :is(details, summary)'), `${w}`).toHaveCount(0);
       const fichas = await page.locator('[data-bonus-faixa]').all();
       expect(fichas.length, `${w}`).toBeGreaterThan(0);

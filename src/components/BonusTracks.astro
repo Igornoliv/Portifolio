@@ -7,6 +7,7 @@
  * "spot de rádio"). Sem capa e sem subtítulo. Bônus é título e roteiro, prova de redator.
  * Spot e roteiro saem em formato de roteiro (CASE-08): Courier Prime, quem fala em negrito.
  */
+import '../styles/bonus.css';
 import { getCollection } from 'astro:content';
 import { home } from '../content/site';
 import { separarEstado, tipoNoCabecalho } from '../lib/bonus';
@@ -30,8 +31,8 @@ const PONTO = ' · ';
 {/* BASE-09: sem faixa bônus, a seção não aparece. */}
 {
   tracks.length > 0 && (
-    <section aria-labelledby="faixas-bonus" class="mt-20 md:mt-24" data-bonus>
-      <h2 id="faixas-bonus" data-ui class="border-b-4 border-ink pb-4 font-display text-4xl uppercase leading-none md:text-5xl">{home.bonus}</h2>
+    <section aria-labelledby="faixas-bonus" class="mt-16 md:mt-20" data-bonus>
+      <h2 id="faixas-bonus" data-ui class="border-b-4 border-ink pb-3 font-display text-3xl uppercase md:text-5xl">{home.bonus}</h2>
       <ol class="bonus__lista">
         {tracks.map((t) => (
           <li class="bonus__faixa" data-bonus-faixa>
@@ -43,7 +44,7 @@ const PONTO = ' · ';
                 <span>{PONTO}{t.brand}{t.tipo && `${PONTO}${t.tipo}`}</span>
               </div>
               {/* Depois do h3 no DOM (o título abre a ficha no leitor de tela); na tela, sobe
-                  para o fio de cima da ficha (home.css). */}
+                  para o fio de cima da ficha (bonus.css). */}
               {t.estado && <p class="bonus__selo" data-bonus-selo>{t.estado}</p>}
               {emRoteiro(t) ? (
                 <ul class="bonus__roteiro" data-roteiro>

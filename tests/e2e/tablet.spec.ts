@@ -241,13 +241,15 @@ test.describe('Tablet · alvos de toque', () => {
   }
 });
 
-test.describe('Tablet · nada novo acima da dobra', () => {
+// Bloco 8 (decisão do Igor): de 48 a 64rem a capa não vai mais até o pé da tela. O começo do Lado A
+// sobe para a primeira tela (a 820 × 1180 sobravam ~370 px vazios na capa). A 1024 nada mudou.
+test.describe('Tablet · o que aparece na primeira tela', () => {
   for (const [largura, altura] of [
     [820, 1180],
     [768, 1024],
     [1024, 1366], // iPad Pro em pé: já é lg, mas o muro do toque põe a peça ao lado da ficha
   ] as const) {
-    test(`${largura}×${altura} com toque: a peça da A1 fora da primeira tela; o LCP continua texto da capa`, async ({ browser }) => {
+    test(`${largura}×${altura} com toque: ${largura < 1024 ? 'o Lado A começa na primeira tela' : 'a peça da A1 fora da primeira tela'}; o LCP continua sendo texto`, async ({ browser }) => {
       // Toque sem a emulação de celular (isMobile): com ela, o Chromium pinta um primeiro quadro com a
       // janela de 980 px antes de ler o <meta viewport> (980 × 1410 a 820), e o LCP sai desse quadro,
       // que nenhum tablet mostra. Com hasTouch, (pointer: coarse) e (hover: none) valem do mesmo jeito.
@@ -263,13 +265,22 @@ test.describe('Tablet · nada novo acima da dobra', () => {
       await page.goto('/');
       await page.waitForLoadState('networkidle');
       const topo = await page.locator('[data-muro] [data-capa-foto]').first().evaluate((el) => el.getBoundingClientRect().top);
-      expect(topo).toBeGreaterThanOrEqual(altura);
+      if (largura < 1024) {
+        // A capa termina antes do pé da tela e o título do Lado A aparece inteiro.
+        const capa = (await page.locator('[data-capa-home]').boundingBox())!;
+        const ladoA = (await page.locator('#lado-a').boundingBox())!;
+        expect(capa.y + capa.height).toBeLessThan(altura - 100);
+        expect(ladoA.y + ladoA.height).toBeLessThan(altura);
+      } else {
+        expect(topo).toBeGreaterThanOrEqual(altura);
+      }
       const lcp = await page.evaluate(() => {
         const el = (window as unknown as { lcp: Element | null }).lcp;
         return el ? { naCapa: !!el.closest('[data-capa-home]'), tag: el.tagName.toLowerCase(), imagem: el.matches('img, picture, video, svg, image') } : null;
       });
       expect(lcp).not.toBeNull();
-      expect(lcp!.naCapa, JSON.stringify(lcp)).toBe(true);
+      // Abaixo de 1024 o maior texto pode ser a primeira frase do muro; imagem, nunca.
+      if (largura >= 1024) expect(lcp!.naCapa, JSON.stringify(lcp)).toBe(true);
       expect(lcp!.imagem, JSON.stringify(lcp)).toBe(false);
       await page.context().close();
     });

@@ -503,6 +503,11 @@
   width: min(100%, calc(var(--r) * 82svh));
   margin-inline: auto;
 }
+/* Bloco 8 · tira larga em solo (o print do comentário no Piraquê): no máximo 40rem. Na largura da
+   página, a letra do print ficava com ~60 px e a compressão à mostra. No celular continua 100%. */
+[data-modulo='solo'][data-formato='larga'] .peca {
+  width: min(100%, 40rem);
+}
 @media (max-width: 47.99rem) {
   [data-modulo='solo'] {
     margin-inline: calc(var(--gutter) * -1);
@@ -575,6 +580,10 @@
   }
   [data-modulo='fileira'] .trilho > .peca:last-child .legenda {
     padding-right: var(--gutter);
+  }
+  /* Bloco 8 · no tablet a legenda ia até a borda da imagem e encostava na vizinha (8 px). */
+  [data-modulo='fileira'] .trilho > .peca:not(:last-child) .legenda {
+    padding-right: 1rem;
   }
 }
 
@@ -768,6 +777,21 @@
   opacity: 0;
   cursor: inherit;
 }
+/* Bloco 8 · a chamada para o segundo botão: só existe onde os botões existem (:has, abaixo). No
+   celular os botões ocupam a linha e a chamada vem embaixo, com a seta para cima; a partir de 48rem
+   fica ao lado, com a seta para a esquerda. */
+.virada__topo {
+  display: grid;
+  gap: 0.5rem;
+}
+.virada__dica {
+  display: none;
+  font: 700 var(--text-rotulo) / 1.3 var(--font-body);
+  text-align: right; /* embaixo do "Reservar", o botão da direita */
+}
+.virada__dica::before {
+  content: '\2191\00a0';
+}
 .virada__palco {
   display: grid;
   gap: var(--respiro);
@@ -779,6 +803,13 @@
 @supports selector(:has(*)) {
   .virada__controle {
     display: flex;
+  }
+  .virada__dica {
+    display: block;
+  }
+  /* Quem já apertou não precisa mais da chamada; o lugar dela fica (nada pula). */
+  [data-modulo='virada']:has([value='depois']:checked) .virada__dica {
+    visibility: hidden;
   }
   /* As duas telas na mesma célula: a altura é a da maior, nada pula na troca (CLS zero). */
   .virada__palco > .peca {
@@ -805,6 +836,17 @@
   [data-modulo='virada'] {
     width: min(100%, calc(var(--r) * 70svh));
     margin-inline: auto;
+  }
+  .virada__topo {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+  }
+  .virada__dica {
+    text-align: left;
+  }
+  .virada__dica::before {
+    content: '\2190\00a0';
   }
   .virada__controle {
     justify-self: start;
@@ -916,7 +958,7 @@
 
 /* ---------- parede: proporção natural, linhas justificadas, sem recorte ---------- */
 [data-modulo='parede'] ul {
-  --linha: 7.5rem;
+  --linha: 5.5rem;
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
@@ -926,11 +968,11 @@
 }
 [data-modulo='parede'] ul::after {
   content: '';
-  flex: 1000 1 0%; /* a última linha não estica */
+  flex: 1000 1 60%; /* a última linha só fica solta quando ocupa pouco */
 }
 [data-modulo='parede'] li {
   flex: var(--r) 1 calc(var(--r) * var(--linha));
-  max-width: calc(var(--r) * var(--linha) * 1.6);
+  max-width: min(100%, calc(var(--r) * var(--linha) * 3));
 }
 .na-ordem {
   margin-top: 1rem;
@@ -942,6 +984,12 @@
 @media (min-width: 48rem) {
   [data-modulo='parede'] ul {
     --linha: 12rem;
+  }
+  [data-modulo='parede'] ul::after {
+    flex-basis: 35%;
+  }
+  [data-modulo='parede'] li {
+    max-width: calc(var(--r) * var(--linha) * 1.6);
   }
   .na-ordem {
     font-size: 1rem;
@@ -1119,6 +1167,7 @@ del.take__texto {
   line-height: 1.4;
 }
 .take--ficou .take__texto {
+  max-width: min(calc(100% - 0.15em), 32em);
   padding: 0.2em 0.6em;
   font-family: var(--font-display);
   font-weight: var(--font-weight-display);

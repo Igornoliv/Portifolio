@@ -11,7 +11,7 @@ const frases = faixas.perguntaFim.split(/(?<=[.?!])\s+/);
 ---
 <p data-narrador class="font-narrador text-narrador italic uppercase">{faixas.fechaCaderno}</p>
 <p data-pergunta-fim class="mt-4 font-display text-[clamp(2rem,1rem_+_5vw,5rem)] uppercase leading-titulo [overflow-wrap:anywhere]">
-  {frases.map((frase, k) => <>{k > 0 && ' '}<span class="block">{frase}</span></>)}
+  {frases.map((frase, k) => <>{k > 0 && ' '}<span class="block text-balance">{frase}</span></>)}
 </p>
 <ul class="mt-8 flex flex-wrap items-baseline gap-x-10 gap-y-2">
   <li>

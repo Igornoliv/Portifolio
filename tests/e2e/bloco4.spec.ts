@@ -41,7 +41,7 @@ test.describe('Bloco 4 · bônus em fichas de encarte', () => {
   test('1 · selo e crédito somam o crédito do YAML, moldura de 2 px, sem rolagem lateral, em 1440, 820, 390 e 320', async ({ page }) => {
     for (const [w, h] of [[1440, 900], [820, 1180], [390, 844], [320, 640]] as const) {
       await page.setViewportSize({ width: w, height: h });
-      await page.goto('/');
+      await page.goto('/trabalhos/');
       const fs = await fichas(page);
       expect(fs.length, `${w}`).toBe(bonusDoYaml.length);
       fs.forEach((f, i) => {
@@ -60,7 +60,7 @@ test.describe('Bloco 4 · bônus em fichas de encarte', () => {
   test('2 · o selo fica em cima do fio da ficha e longe do fio do h2', async ({ page }) => {
     for (const [w, h] of [[1440, 900], [390, 844]] as const) {
       await page.setViewportSize({ width: w, height: h });
-      await page.goto('/');
+      await page.goto('/trabalhos/');
       const fs = await fichas(page);
       for (const [i, f] of fs.entries()) {
         expect(f.seloTop, `${w} bônus ${i + 1}`).toBeLessThan(f.top);
@@ -73,7 +73,7 @@ test.describe('Bloco 4 · bônus em fichas de encarte', () => {
 
   test('3 · cores forçadas: o selo mantém o contorno', async ({ page }) => {
     await page.emulateMedia({ forcedColors: 'active' });
-    await page.goto('/');
+    await page.goto('/trabalhos/');
     const selos = await page.locator('[data-bonus-selo]').evaluateAll((els) =>
       els.map((el) => ({ estilo: getComputedStyle(el).borderTopStyle, cor: getComputedStyle(el).borderTopColor })),
     );
@@ -86,7 +86,7 @@ test.describe('Bloco 4 · bônus em fichas de encarte', () => {
 
   test('4 · impressão: selo em contorno de tinta, fundo branco imprimido (tampa o fio sem gastar tinta)', async ({ page }) => {
     await page.emulateMedia({ media: 'print' });
-    await page.goto('/');
+    await page.goto('/trabalhos/');
     const { selos } = await page.evaluate(() => ({
       selos: [...document.querySelectorAll('[data-bonus-selo]')].map((el) => {
         const c = getComputedStyle(el);

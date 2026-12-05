@@ -186,6 +186,8 @@ export const encarte = {
   /** Bloco 3 · os dois botões da virada (Petfishing): palavras do próprio case (petfishing.md:37, :84, :85). */
   viradaAntes: 'Anúncio',
   viradaDepois: 'Reservar',
+  /** Bloco 8 · a chamada ao lado dos botões (a seta vem do CSS). */
+  viradaDica: 'Tente reservar',
   /** Bloco 3 · rótulo do sinal de 2047 (TransPlanet): "Na proposta" (transplanet.md:35) e capa simulada (:60). */
   sinal: 'Proposta · simulado',
 } as const;

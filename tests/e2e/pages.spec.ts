@@ -18,7 +18,7 @@ async function linkHrefs(scope: Locator): Promise<string[]> {
 test.describe('home (álbum)', () => {
   // Regra nova (HOM-01, HOM-04): o IGOR✳ gigante é o logotipo, fora do h1; o h1 é o nome, o papel
   // e o bordão. A tracklist saiu da capa: as faixas do Lado A são as capas-single, em ordem.
-  test('capa IGOR✳, capas do Lado A em ordem, Lado B e faixas bônus', async ({ page }) => {
+  test('capa IGOR✳, capas do Lado A em ordem e Lado B; as faixas bônus moram em Todas as faixas', async ({ page }) => {
     await page.goto('/');
     const logo = page.locator('[data-capa-logo]');
     // TC-03: o IGOR é o logotipo desenhado (contorno em SVG, com nome "IGOR"), não texto em vw.
@@ -41,9 +41,14 @@ test.describe('home (álbum)', () => {
       await expect(ladoB.getByRole('link', { name: new RegExp(`^B${i + 1} · ${escapeRe(c.nome)} · `) })).toBeVisible();
     }
 
+    // Bloco 8 (decisão do Igor): as bônus saíram da home e ficam embaixo de "As capas".
+    await expect(page.getByRole('region', { name: /Faixas bônus/ })).toHaveCount(0);
+    await page.goto('/trabalhos/');
     const bonus = page.getByRole('region', { name: /Faixas bônus/ });
     await expect(bonus.getByRole('heading', { name: /Faixas bônus/ })).toBeVisible();
     await expect(bonus).toContainText('O maior segredo de julho.');
+    const depoisDasCapas = await page.evaluate(() => !!(document.querySelector('[data-parede-capas]')!.compareDocumentPosition(document.querySelector('[data-bonus]')!) & Node.DOCUMENT_POSITION_FOLLOWING));
+    expect(depoisDasCapas).toBe(true);
   });
 
   // A capa não tem tracklist (HOM-04): no celular, o que fica à vista na capa é o link da A1.
@@ -175,7 +180,7 @@ test('a última do Lado A (The Energy Heist) vira o disco para a B1 (LisPoa)', a
 
 // CON-01 e CON-14: as faixas bônus no ar.
 test('faixas bônus: seis, numeradas sem buraco, sem a Mamba (é a B6) e sem a StepSafe', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/trabalhos/');
   const bonus = page.getByRole('region', { name: /Faixas bônus/ });
   await expect(bonus.getByRole('article')).toHaveCount(6);
   await expect(bonus).toContainText('Burger King');
